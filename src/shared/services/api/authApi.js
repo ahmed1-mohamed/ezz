@@ -24,6 +24,10 @@ export const authApi = {
   googleLogin: async (data) => {
     try {
       const googleId = typeof data === 'string' ? data : (data?.googleId || data?.sub);
+      /* Temporarily disabled Access Token flow:
+      const accessToken = typeof data === 'string' ? data : data?.accessToken;
+      const response = await api.post('/api/v1/auth/google/login', { accessToken });
+      */
       const response = await api.post('/api/v1/auth/google/login', { googleId });
       return response.data;
     } catch (error) {
@@ -35,6 +39,10 @@ export const authApi = {
   linkGoogle: async (data) => {
     try {
       const googleId = typeof data === 'string' ? data : (data?.googleId || data?.sub);
+      /* Temporarily disabled Access Token flow:
+      const accessToken = typeof data === 'string' ? data : data?.accessToken;
+      const response = await api.post('/api/v1/auth/google/link', { accessToken });
+      */
       const response = await api.post('/api/v1/auth/google/link', { googleId });
       return response.data;
     } catch (error) {

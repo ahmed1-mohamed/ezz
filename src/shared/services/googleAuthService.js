@@ -1,6 +1,5 @@
 
 export const GOOGLE_CLIENT_ID = import.meta.env?.VITE_GOOGLE_CLIENT_ID || '669089500047-98g0u7is9m00d96qrnkk038u5vg4qc27.apps.googleusercontent.com';
-export const GOOGLE_CLIENT_SECRET = import.meta.env?.VITE_GOOGLE_CLIENT_SECRET || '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';
 export const GOOGLE_SCRIPT_URL = 'https://accounts.google.com/gsi/client';
 export const GOOGLE_USERINFO_URL = 'https://www.googleapis.com/oauth2/v3/userinfo';
 
@@ -92,6 +91,9 @@ export async function triggerGoogleAuth() {
     tokenClient.requestAccessToken({ prompt: 'select_account' });
   });
 }
+
+// Current temporary flow: read Google's userinfo `sub` in the browser and send it as googleId.
+// Server-side Access Token verification is commented out during investigation.
 
 export async function renderGoogleSignInButton(container, onCredentialSuccess, options = {}) {
   await loadGoogleScript();

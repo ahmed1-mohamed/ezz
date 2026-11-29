@@ -1,4 +1,5 @@
 import api from './axiosConfig';
+import { normalizeWeekdayKey } from '@/shared/utils/weekdayUtils';
 
 const CREATE_FIELDS = ['country', 'curriculum', 'studentLevel', 'language', 'maxStudents', 'teacher', 'type', 'startDate', 'endDate', 'status'];
 const UPDATE_FIELDS = ['country', 'maxStudents', 'startDate', 'endDate'];
@@ -15,7 +16,7 @@ const buildGroupFormData = (data = {}, fields) => {
   if (data.imageFile instanceof File) fd.append('image', data.imageFile);
   if (fields === CREATE_FIELDS) {
     (data.weeklySchedule || []).forEach((slot, i) => {
-      fd.append(`weeklySchedule[${i}][day]`, String(slot.day).toLowerCase());
+      fd.append(`weeklySchedule[${i}][day]`, normalizeWeekdayKey(slot.day));
       fd.append(`weeklySchedule[${i}][startTime]`, slot.startTime);
       fd.append(`weeklySchedule[${i}][endTime]`, slot.endTime);
     });
@@ -108,7 +109,7 @@ export const adminGroupsApi = {
       ...group,
       status: lower(group.status),
       type: lower(group.type),
-      weeklySchedule: (group.weeklySchedule || []).map((s) => ({ ...s, day: lower(s.day) })),
+      weeklySchedule: (group.weeklySchedule || []).map((s) => ({ ...s, day: normalizeWeekdayKey(s.day) || lower(s.day) })),
     };
   },
 
@@ -165,12 +166,13 @@ export const adminGroupsApi = {
   },
 
   updateGroupSchedule: async (groupId, weeklySchedule) => {
+    const normalizedSchedule = (weeklySchedule || []).map((slot) => {
+      const day = normalizeWeekdayKey(slot.day);
+      if (!day) throw new Error('Invalid weekly schedule day');
+      return { day, startTime: slot.startTime, endTime: slot.endTime };
+    });
     const body = {
-      weeklySchedule: (weeklySchedule || []).map((s) => ({
-        day: String(s.day || '').toLowerCase(),
-        startTime: s.startTime,
-        endTime: s.endTime,
-      })),
+      weeklySchedule: normalizedSchedule,
     };
     const response = await api.patch(`/api/v1/groups/private/${groupId}/schedule`, body);
     return response.data;

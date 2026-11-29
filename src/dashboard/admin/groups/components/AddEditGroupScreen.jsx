@@ -8,6 +8,7 @@ import { adminLevelsApi } from '@/shared/services/api/adminLevelsApi'
 import { teachersApi } from '@/shared/services/api/teachersApi'
 import { explanationLanguagesApi } from '@/shared/services/api/explanationLanguagesApi'
 import { normalizeCountries } from '@/shared/utils/countryUtils'
+import { normalizeWeekdayKey } from '@/shared/utils/weekdayUtils'
 import GroupInfoCard from './GroupInfoCard'
 import GroupScheduleCard from './GroupScheduleCard'
 
@@ -86,12 +87,8 @@ const normalizeScheduleList = (rawList) => {
   }
   return rawList.map((s) => {
     if (!s) return null
-    let day = 'sunday'
-    if (typeof s.day === 'object' && s.day !== null) {
-      day = (s.day.key || s.day.en || s.day.ar || 'sunday').toString().toLowerCase()
-    } else if (typeof s.day === 'string' && s.day.trim()) {
-      day = s.day.trim().toLowerCase()
-    }
+    const rawDay = s.day || 'sunday'
+    const day = normalizeWeekdayKey(rawDay) || (typeof rawDay === 'string' ? rawDay.trim().toLowerCase() : '')
     const startTime = typeof s.startTime === 'string' ? s.startTime : (s.timeFrom || '16:00')
     const endTime = typeof s.endTime === 'string' ? s.endTime : (s.timeTo || '17:30')
     return { day, startTime, endTime }
@@ -285,7 +282,7 @@ function AddEditGroupScreenContent({ group = null, isRtl, isSaving = false, onSa
       newErrors.endDate = t('adminDashboard.groups.dateOrderError', 'تاريخ الانتهاء يجب أن يكون بعد تاريخ البدء!')
     }
     if (schedule && schedule.length > 0) {
-      const invalidSlot = schedule.find((s) => !s.day || !s.startTime || !s.endTime)
+      const invalidSlot = schedule.find((s) => !normalizeWeekdayKey(s.day) || !s.startTime || !s.endTime)
       if (invalidSlot) {
         newErrors.schedule = t('adminDashboard.groups.scheduleInvalidError', 'الرجاء التأكد من صحة أوقات الحصص!')
       } else {
@@ -314,7 +311,7 @@ function AddEditGroupScreenContent({ group = null, isRtl, isSaving = false, onSa
       maxStudents: maxStudentsNum || 1,
       teacher: formData.teacher,
       weeklySchedule: (schedule || []).map((s) => ({
-        day: (s.day || '').toLowerCase(),
+        day: normalizeWeekdayKey(s.day),
         startTime: s.startTime || s.timeFrom || '16:00',
         endTime: s.endTime || s.timeTo || '17:30',
       })),

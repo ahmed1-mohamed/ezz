@@ -151,6 +151,10 @@ export const profileApi = {
   linkGoogleAccount: async (googleData = {}) => {
     try {
       const googleId = typeof googleData === 'string' ? googleData : (googleData?.googleId || googleData?.sub);
+      /* Temporarily disabled Access Token flow:
+      const accessToken = typeof googleData === 'string' ? googleData : googleData?.accessToken;
+      const response = await api.post('/api/v1/auth/google/link', { accessToken });
+      */
       const response = await api.post('/api/v1/auth/google/link', { googleId });
       return response.data;
     } catch (error) {

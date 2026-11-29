@@ -3,7 +3,7 @@ import {
   DollarSign,
   Receipt,
   Percent,
-  Clock3,
+  CreditCard,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -16,11 +16,9 @@ export default function PaymentsStats({ stats = {}, currency = '$' }) {
   const { i18n } = useTranslation()
   const isRtl = i18n.language.startsWith('ar')
   const paid = stats.paid || {}
-  const pending = stats.pending || {}
-  const expired = stats.expired || {}
   const items = [
     {
-      title: isRtl ? 'إجمالي المحصل الفعلي' : 'Total Collected Amount',
+      title: isRtl ? 'إجمالي المحصل' : 'Total Collected',
       value: formatVal(paid.totalCollectedAmount, currency),
       subValue: isRtl ? `${paid.count ?? 0} عملية مدفوعة` : `${paid.count ?? 0} paid subscriptions`,
       icon: DollarSign,
@@ -29,9 +27,8 @@ export default function PaymentsStats({ stats = {}, currency = '$' }) {
       borderColor: 'border-emerald-100 dark:border-emerald-900/30',
     },
     {
-      title: isRtl ? 'صافي الإيرادات (قبل الضريبة)' : 'Net Revenue Before Tax',
-      value: formatVal(paid.netRevenueBeforeTax, currency),
-      subValue: isRtl ? `الضريبة: ${formatVal(paid.totalTaxAmount, currency)}` : `Tax: ${formatVal(paid.totalTaxAmount, currency)}`,
+      title: isRtl ? 'صافي الإيرادات' : 'Net Revenue',
+      value: formatVal(paid.netRevenueAfterFeesAndTax, currency),
       icon: TrendingUp,
       textColor: 'text-[#005953] dark:text-emerald-400',
       iconBg: 'bg-[#005953]/10 dark:bg-emerald-950/40 text-[#005953] dark:text-emerald-400',
@@ -47,6 +44,15 @@ export default function PaymentsStats({ stats = {}, currency = '$' }) {
       borderColor: 'border-blue-100 dark:border-blue-900/30',
     },
     {
+      title: isRtl ? 'رسوم بوابة الدفع' : 'Payment Gateway Fees',
+      value: formatVal(paid.totalStripeFees ?? stats.totalStripeFees, currency),
+      subValue: isRtl ? 'رسوم Stripe على المدفوعات' : 'Stripe processing fees',
+      icon: CreditCard,
+      textColor: 'text-orange-600 dark:text-orange-400',
+      iconBg: 'bg-orange-50 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400',
+      borderColor: 'border-orange-100 dark:border-orange-900/30',
+    },
+    {
       title: isRtl ? 'الخصومات الممنوحة' : 'Discounts Given',
       value: formatVal(paid.totalDiscountGiven, currency),
       subValue: isRtl ? 'عبر الكوبونات الترويجية' : 'Via promo coupons',
@@ -54,17 +60,6 @@ export default function PaymentsStats({ stats = {}, currency = '$' }) {
       textColor: 'text-purple-600 dark:text-purple-400',
       iconBg: 'bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400',
       borderColor: 'border-purple-100 dark:border-purple-900/30',
-    },
-    {
-      title: isRtl ? 'معلقة ومنتهية الصلاحية' : 'Pending & Expired',
-      value: `${pending.count ?? 0} ${isRtl ? 'معلقة' : 'pending'} / ${expired.count ?? 0} ${isRtl ? 'منتهية' : 'expired'}`,
-      subValue: isRtl
-        ? `منتهية: ${formatVal(expired.totalExpiredAmount, currency)}`
-        : `Expired: ${formatVal(expired.totalExpiredAmount, currency)}`,
-      icon: Clock3,
-      textColor: 'text-amber-600 dark:text-amber-400',
-      iconBg: 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400',
-      borderColor: 'border-amber-100 dark:border-amber-900/30',
     },
   ]
   return (

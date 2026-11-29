@@ -175,6 +175,10 @@ export function AuthProvider({ children }) {
             const googleId = typeof googlePayload === 'string'
                 ? googlePayload
                 : (googlePayload?.googleId || googlePayload?.sub);
+            /* Temporarily disabled Access Token flow:
+            const googleAccessToken = typeof googlePayload === 'string' ? googlePayload : googlePayload?.accessToken;
+            const responseData = await authApi.googleLogin({ accessToken: googleAccessToken });
+            */
             const responseData = await authApi.googleLogin({ googleId });
             const data = responseData?.data || responseData;
             const accessToken = responseData?.token || responseData?.accessToken || responseData?.access_token || data?.token || data?.accessToken || data?.access_token;
@@ -198,7 +202,7 @@ export function AuthProvider({ children }) {
                 permissionId: userDetails.permissionId || userDetails.permission?.id || userDetails.permission?._id || (typeof userDetails.permission === 'string' ? userDetails.permission : null),
                 permissions: userDetails.permissions || userDetails.permission?.permissions || userDetails.permission?.keys || null,
                 isGoogleLinked: true,
-                googleId: googleId,
+                googleId: userDetails.googleId || null,
             };
             setUser(authUser);
             setCookie('authUser', authUser, 7);
@@ -220,6 +224,10 @@ export function AuthProvider({ children }) {
         const googleId = typeof googlePayload === 'string'
             ? googlePayload
             : (googlePayload?.googleId || googlePayload?.sub);
+        /* Temporarily disabled Access Token flow:
+        const accessToken = typeof googlePayload === 'string' ? googlePayload : googlePayload?.accessToken;
+        const res = await authApi.linkGoogle({ accessToken });
+        */
         const res = await authApi.linkGoogle({ googleId });
         if (user) {
             const updated = { ...user, isGoogleLinked: true, googleId };
