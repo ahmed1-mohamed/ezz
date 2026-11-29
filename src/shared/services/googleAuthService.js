@@ -92,9 +92,8 @@ export async function triggerGoogleAuth() {
   });
 }
 
-// Legacy client-side identity flow retained for reference:
-// the browser used to read Google's userinfo `sub` and send it as googleId.
-// The API now receives accessToken and derives the Google ID after server verification.
+// Current temporary flow: read Google's userinfo `sub` in the browser and send it as googleId.
+// Server-side Access Token verification is commented out during investigation.
 
 export async function renderGoogleSignInButton(container, onCredentialSuccess, options = {}) {
   await loadGoogleScript();

@@ -172,11 +172,14 @@ export function AuthProvider({ children }) {
     const loginWithGoogle = useCallback(async (googlePayload) => {
         setLoading(true);
         try {
-            // Legacy flow retained for reference only: the browser supplied googleId directly.
-            const googleAccessToken = typeof googlePayload === 'string'
+            const googleId = typeof googlePayload === 'string'
                 ? googlePayload
-                : googlePayload?.accessToken;
+                : (googlePayload?.googleId || googlePayload?.sub);
+            /* Temporarily disabled Access Token flow:
+            const googleAccessToken = typeof googlePayload === 'string' ? googlePayload : googlePayload?.accessToken;
             const responseData = await authApi.googleLogin({ accessToken: googleAccessToken });
+            */
+            const responseData = await authApi.googleLogin({ googleId });
             const data = responseData?.data || responseData;
             const accessToken = responseData?.token || responseData?.accessToken || responseData?.access_token || data?.token || data?.accessToken || data?.access_token;
             const refreshToken = responseData?.refresh_token || responseData?.refreshToken || data?.refresh_token || data?.refreshToken;
@@ -218,14 +221,16 @@ export function AuthProvider({ children }) {
         }
     }, [refreshProfile]);
     const linkGoogle = useCallback(async (googlePayload) => {
-        // Legacy flow retained for reference only: the browser supplied googleId directly.
-        const accessToken = typeof googlePayload === 'string'
+        const googleId = typeof googlePayload === 'string'
             ? googlePayload
-            : googlePayload?.accessToken;
+            : (googlePayload?.googleId || googlePayload?.sub);
+        /* Temporarily disabled Access Token flow:
+        const accessToken = typeof googlePayload === 'string' ? googlePayload : googlePayload?.accessToken;
         const res = await authApi.linkGoogle({ accessToken });
-        const verifiedGoogleId = res?.data?.googleId || res?.googleId || null;
+        */
+        const res = await authApi.linkGoogle({ googleId });
         if (user) {
-            const updated = { ...user, isGoogleLinked: true, googleId: verifiedGoogleId };
+            const updated = { ...user, isGoogleLinked: true, googleId };
             setUser(updated);
             setCookie('authUser', updated, 7);
             await refreshProfile(updated, 7);

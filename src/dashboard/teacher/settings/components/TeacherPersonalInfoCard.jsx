@@ -33,8 +33,11 @@ export default function TeacherPersonalInfoCard({
         showSuccessToast(isRtl ? 'تم إلغاء ربط حساب Google بنجاح' : 'Google account unlinked successfully');
       } else {
         const googleAuth = await triggerGoogleAuth();
+        /* Temporarily disabled Access Token flow:
+        await profileApi.linkGoogleAccount({ accessToken: googleAuth.accessToken });
+        */
         await profileApi.linkGoogleAccount({
-          accessToken: googleAuth.accessToken
+          googleId: googleAuth.googleId
         });
         setIsGoogleLinked(true);
         setProfileForm({ ...profileForm, isGoogleLinked: true, googleId: googleAuth.googleId });

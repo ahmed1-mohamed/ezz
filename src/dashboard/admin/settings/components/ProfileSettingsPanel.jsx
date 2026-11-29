@@ -124,8 +124,11 @@ export default function ProfileSettingsPanel({ itemVariants, onProfileLoaded }) 
                 showSuccessToast(isRtl ? 'تم إلغاء ربط حساب Google بنجاح' : 'Google account unlinked successfully');
             } else {
                 const googleAuth = await triggerGoogleAuth();
+                /* Temporarily disabled Access Token flow:
+                await profileApi.linkGoogleAccount({ accessToken: googleAuth.accessToken });
+                */
                 await profileApi.linkGoogleAccount({
-                    accessToken: googleAuth.accessToken
+                    googleId: googleAuth.googleId
                 });
                 setProfileData((prev) => ({ ...prev, isGoogleLinked: true, googleId: googleAuth.googleId }));
                 if (updateUser) updateUser({ isGoogleLinked: true, googleId: googleAuth.googleId });

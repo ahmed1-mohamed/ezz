@@ -343,8 +343,11 @@ export default function StudentProfile() {
         showSuccessToast(isRtl ? 'تم إلغاء ربط حساب Google بنجاح' : 'Google account unlinked successfully');
       } else {
         const googleAuth = await triggerGoogleAuth();
+        /* Temporarily disabled Access Token flow:
+        await studentPortalApi.linkGoogleAccount({ accessToken: googleAuth.accessToken });
+        */
         await studentPortalApi.linkGoogleAccount({
-          accessToken: googleAuth.accessToken,
+          googleId: googleAuth.googleId,
         });
         setIsGoogleLinked(true);
         if (updateUser) updateUser({ ...user, isGoogleLinked: true, googleId: googleAuth.googleId });

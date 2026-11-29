@@ -73,7 +73,10 @@ export default function Login() {
         setGoogleLoading(true)
         try {
             const googleProfile = await triggerGoogleAuth()
+            /* Temporarily disabled Access Token flow:
             const user = await loginWithGoogle({ accessToken: googleProfile.accessToken })
+            */
+            const user = await loginWithGoogle({ googleId: googleProfile.googleId })
             const successMsg = t('login.successMessage', 'تم تسجيل الدخول بنجاح!')
             toast.success(successMsg)
             setTimeout(() => {
