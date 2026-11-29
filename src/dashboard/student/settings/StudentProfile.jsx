@@ -344,7 +344,7 @@ export default function StudentProfile() {
       } else {
         const googleAuth = await triggerGoogleAuth();
         await studentPortalApi.linkGoogleAccount({
-          googleId: googleAuth.googleId,
+          accessToken: googleAuth.accessToken,
         });
         setIsGoogleLinked(true);
         if (updateUser) updateUser({ ...user, isGoogleLinked: true, googleId: googleAuth.googleId });

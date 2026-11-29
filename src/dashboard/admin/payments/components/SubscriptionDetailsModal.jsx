@@ -11,6 +11,8 @@ import {
   Clock3,
   Receipt,
   Percent,
+  CreditCard,
+  Wallet,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { adminPaymentsApi } from '@/shared/services/api/adminPaymentsApi'
@@ -19,6 +21,11 @@ import Spinner from '@/shared/components/Spinner'
 function formatVal(val, curr = '$') {
   const num = Number(val || 0)
   return `${num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} ${curr}`
+}
+
+function formatOptionalVal(val, curr = '$') {
+  if (val === undefined || val === null || val === '') return '-'
+  return formatVal(val, curr)
 }
 
 function formatDate(dateStr, isRtl) {
@@ -173,6 +180,46 @@ export default function SubscriptionDetailsModal({
                   </span>
                 </div>
               </div>
+              <section className="rounded-2xl border border-orange-100 dark:border-orange-900/40 bg-orange-50/40 dark:bg-orange-950/10 p-4 sm:p-5 space-y-3">
+                <div>
+                  <h4 className="text-sm font-extrabold text-slate-800 dark:text-white">
+                    {isRtl ? 'تسوية بوابة الدفع' : 'Payment Gateway Settlement'}
+                  </h4>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                    {isRtl
+                      ? 'المبلغ النهائي هو ما دفعه ولي الأمر، والصافي يوضح ما يتبقى بعد رسوم Stripe.'
+                      : 'Final amount is what the parent paid; net amount is what remains after Stripe fees.'}
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="flex items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-slate-900 border border-orange-100 dark:border-orange-900/30">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-9 h-9 rounded-xl bg-orange-50 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400 flex items-center justify-center">
+                        <CreditCard size={17} />
+                      </div>
+                      <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                        {isRtl ? 'رسوم بوابة الدفع' : 'Payment Gateway Fee'}
+                      </span>
+                    </div>
+                    <span className="font-extrabold text-orange-700 dark:text-orange-400 text-sm" dir="ltr">
+                      {formatOptionalVal(sub.stripeFeeAmount, currency)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-slate-900 border border-emerald-100 dark:border-emerald-900/30">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                        <Wallet size={17} />
+                      </div>
+                      <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                        {isRtl ? 'الصافي بعد رسوم البوابة' : 'Net After Gateway Fees'}
+                      </span>
+                    </div>
+                    <span className="font-extrabold text-emerald-700 dark:text-emerald-400 text-sm" dir="ltr">
+                      {formatOptionalVal(sub.stripeNetAmount, currency)}
+                    </span>
+                  </div>
+                </div>
+              </section>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-sm space-y-3.5">
                   <div className="flex items-center gap-2.5 text-[#005953] dark:text-emerald-400 font-bold text-sm border-b border-slate-100 dark:border-slate-800 pb-2.5">

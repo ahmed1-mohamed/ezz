@@ -34,7 +34,7 @@ export default function TeacherPersonalInfoCard({
       } else {
         const googleAuth = await triggerGoogleAuth();
         await profileApi.linkGoogleAccount({
-          googleId: googleAuth.googleId
+          accessToken: googleAuth.accessToken
         });
         setIsGoogleLinked(true);
         setProfileForm({ ...profileForm, isGoogleLinked: true, googleId: googleAuth.googleId });

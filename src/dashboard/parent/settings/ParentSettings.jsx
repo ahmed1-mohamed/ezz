@@ -346,7 +346,7 @@ export default function ParentSettings() {
       } else {
         const googleAuth = await triggerGoogleAuth();
         await profileApi.linkGoogleAccount({
-          googleId: googleAuth.googleId,
+          accessToken: googleAuth.accessToken,
         });
         setIsGoogleLinked(true);
         if (updateUser) {

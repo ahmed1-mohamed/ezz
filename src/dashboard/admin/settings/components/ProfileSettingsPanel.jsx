@@ -125,7 +125,7 @@ export default function ProfileSettingsPanel({ itemVariants, onProfileLoaded }) 
             } else {
                 const googleAuth = await triggerGoogleAuth();
                 await profileApi.linkGoogleAccount({
-                    googleId: googleAuth.googleId
+                    accessToken: googleAuth.accessToken
                 });
                 setProfileData((prev) => ({ ...prev, isGoogleLinked: true, googleId: googleAuth.googleId }));
                 if (updateUser) updateUser({ isGoogleLinked: true, googleId: googleAuth.googleId });

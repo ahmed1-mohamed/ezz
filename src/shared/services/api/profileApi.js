@@ -150,8 +150,9 @@ export const profileApi = {
 
   linkGoogleAccount: async (googleData = {}) => {
     try {
-      const googleId = typeof googleData === 'string' ? googleData : (googleData?.googleId || googleData?.sub);
-      const response = await api.post('/api/v1/auth/google/link', { googleId });
+      // Legacy payload retained for reference only: { googleId } was trusted directly by the API.
+      const accessToken = typeof googleData === 'string' ? googleData : googleData?.accessToken;
+      const response = await api.post('/api/v1/auth/google/link', { accessToken });
       return response.data;
     } catch (error) {
       console.error('Error linking Google account:', error);

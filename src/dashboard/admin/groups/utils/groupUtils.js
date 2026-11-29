@@ -1,3 +1,5 @@
+import { normalizeWeekdayKey } from '@/shared/utils/weekdayUtils'
+
 export const getLocalizedValue = (val, isRtl) => {
   if (!val) return ''
   if (typeof val === 'string') return val
@@ -5,7 +7,7 @@ export const getLocalizedValue = (val, isRtl) => {
 }
 
 const normalizeSchedule = (list = []) =>
-  JSON.stringify((list || []).map((s) => [String(s.day || '').toLowerCase(), s.startTime, s.endTime]))
+  JSON.stringify((list || []).map((s) => [normalizeWeekdayKey(s.day) || String(s.day || '').toLowerCase(), s.startTime, s.endTime]))
 
 export const saveGroupEdits = async (adminGroupsApi, group, formData) => {
   const groupId = group.id || group._id
