@@ -52,9 +52,8 @@ export default function ParentDetailsScreen({
   const { data: childrenList = [], refetch: refetchChildren } = useQuery({
     queryKey: ['parent-children', parentId],
     queryFn: async () => {
-      const res = await studentsApi.fetchAllLocalizedStudents({ limit: 1000 })
-      const list = Array.isArray(res?.data) ? res.data : []
-      return list.filter((s) => s.parent?.parent_id === parentId)
+      const res = await studentsApi.fetchAllLocalizedStudents({ parent: parentId, limit: 100 })
+      return Array.isArray(res?.data) ? res.data : []
     },
     enabled: Boolean(parentId),
     staleTime: 60 * 1000,
@@ -170,7 +169,7 @@ export default function ParentDetailsScreen({
   const isSuspended = parent.active === false
   const totalRemaining = childrenList.reduce((sum, child) => {
     const balance = child.sessionsBalance || {}
-    return sum + Math.max(0, Number(balance.total || 0) - Number(balance.used || 0))
+    return sum + Math.max(0, Number(balance.total || 0))
   }, 0)
   return (
     <div className="space-y-6 pb-12" dir={isRtl ? 'rtl' : 'ltr'}>

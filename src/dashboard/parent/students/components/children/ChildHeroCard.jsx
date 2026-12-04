@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
 import {
   Star,
   Calendar,
@@ -11,7 +13,11 @@ import {
   Globe,
   CheckCircle2,
   XCircle,
-  } from 'lucide-react';
+  LogIn,
+  Loader2,
+} from 'lucide-react';
+import { useAuth } from '@/shared/context/useAuth';
+import { getApiErrorText } from '@/shared/utils/errorHandler';
 
 function resolveStudentLevel(level, isRtl) {
   const norm = String(level || '').toLowerCase();
@@ -52,12 +58,15 @@ export default function ChildHeroCard({
 }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { impersonateStudent } = useAuth();
   const isRtl = i18n?.language?.startsWith('ar') ?? true;
   const [failedImage, setFailedImage] = useState(null);
+  const [isSwitching, setIsSwitching] = useState(false);
   const studentId = child?.student_id || child?.id || child?.user_id || '';
   const studentCode = studentId ? String(studentId).slice(-8) : '';
   const studentName = child?.name || '-';
-  const avatarChar = studentName.trim().charAt(0) || 'ط';
+  const avatarChar = studentName.trim().charAt(0) || (isRtl ? 'ط' : 'S');
   const studentLevelText = resolveStudentLevel(child?.studentLevel, isRtl);
   const country = child?.country || '';
   const age = child?.age !== undefined && child?.age !== null ? Number(child.age) : null;
@@ -76,6 +85,24 @@ export default function ChildHeroCard({
       onSelectChild(selectedId);
     } else {
       navigate(`/dashboard/parent/children/${selectedId}`);
+    }
+  };
+  const handleEnterAsStudent = async () => {
+    if (!studentId || isSwitching) return;
+    try {
+      setIsSwitching(true);
+      await impersonateStudent(studentId);
+      queryClient.clear();
+      navigate('/dashboard/student');
+    } catch (err) {
+      toast.error(
+        getApiErrorText(
+          err,
+          isRtl ? 'تعذر الدخول إلى حساب الطالب' : 'Failed to enter student account'
+        )
+      );
+    } finally {
+      setIsSwitching(false);
     }
   };
   return (
@@ -133,7 +160,11 @@ export default function ChildHeroCard({
               className={`absolute bottom-0 end-0 w-4 h-4 rounded-full border-2 border-white dark:border-slate-900 ${
                 isActive ? 'bg-emerald-500' : 'bg-slate-400'
               }`}
-              title={isActive ? 'حساب نشط' : 'حساب غير نشط'}
+              title={
+                isActive
+                  ? t('parent.childrenList.activeAccount', 'حساب نشط')
+                  : t('parent.childrenList.inactiveAccount', 'حساب غير نشط')
+              }
             />
           </div>
           <div className="space-y-2 min-w-0">
@@ -149,7 +180,11 @@ export default function ChildHeroCard({
                 }`}
               >
                 {isActive ? <CheckCircle2 className="w-3 h-3 text-emerald-600" /> : <XCircle className="w-3 h-3" />}
-                <span>{isActive ? 'حساب نشط' : 'حساب غير نشط'}</span>
+                <span>
+                  {isActive
+                    ? t('parent.childrenList.activeAccount', 'حساب نشط')
+                    : t('parent.childrenList.inactiveAccount', 'حساب غير نشط')}
+                </span>
               </span>
             </div>
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
@@ -185,6 +220,15 @@ export default function ChildHeroCard({
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-center md:justify-end gap-2.5 w-full md:w-auto shrink-0">
+          <button
+            type="button"
+            onClick={handleEnterAsStudent}
+            disabled={isSwitching || !isActive}
+            className="px-4 py-2.5 rounded-xl bg-[#0f7a6c] hover:bg-[#0c6156] text-white text-xs font-black shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          >
+            {isSwitching ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
+            <span>{isRtl ? 'الدخول كطالب' : 'Enter as Student'}</span>
+          </button>
           <button
             type="button"
             onClick={() => navigate('/dashboard/parent/packages')}

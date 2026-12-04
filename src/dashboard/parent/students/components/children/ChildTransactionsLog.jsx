@@ -31,15 +31,23 @@ function formatTransactionDate(dateStr, isRtl) {
 
 function getTransactionBadge(type, amount) {
   const norm = String(type || '').trim();
+  const lower = norm.toLowerCase();
   const num = Number(amount || 0);
-  if (norm.includes('شراء') || norm.includes('باقة') || num > 0) {
+  if (
+    norm.includes('شراء') ||
+    norm.includes('باقة') ||
+    lower.includes('purchase') ||
+    lower.includes('package') ||
+    lower.includes('refund') ||
+    num > 0
+  ) {
     return {
       icon: <ArrowUpRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />,
       bg: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200/60 dark:border-emerald-800/60',
       pill: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
     };
   }
-  if (norm.includes('غياب')) {
+  if (norm.includes('غياب') || lower.includes('absent') || lower.includes('absence')) {
     return {
       icon: <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400" />,
       bg: 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200/60 dark:border-rose-900/40',

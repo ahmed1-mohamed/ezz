@@ -719,6 +719,14 @@ export const parentApi = {
       skipGlobalErrorToast: true
     });
     return response.data;
+  },
+  impersonateStudent: async (studentId) => {
+    const response = await api.post(`/api/v1/parent/students/${studentId}/impersonate`);
+    return response.data;
+  },
+  switchBackToParent: async () => {
+    const response = await api.post('/api/v1/auth/switch-back-parent');
+    return response.data;
   }
 };
 

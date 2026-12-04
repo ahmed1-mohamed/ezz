@@ -90,7 +90,8 @@
     "suggestionPunctuality": "التزام تام بمواعيد الحصص",
     "suggestionHomeworkFollowUp": "متابعة ممتازة للواجبات والتلاوة",
     "suggestionGreatInteraction": "تفاعل رائع وطريقة تحفيزية",
-    "starAriaLabel": "{{count}} نجوم"
+    "starAriaLabel": "{{count}} نجوم",
+    "notAssigned": "سيتم التحديد"
   },
   "common": {
     "timezoneLabel": "بتوقيت {{place}}",
@@ -123,7 +124,8 @@
     "cancel": "إلغاء",
     "back": "العودة",
     "all": "الكل",
-    "error": "حدث خطأ أثناء العملية"
+    "error": "حدث خطأ أثناء العملية",
+    "viewAll": "عرض الكل"
   },
   "home": {
     "badge": "أكاديمية تعليمية متكاملة",
@@ -827,7 +829,8 @@
     "missingHostZak": "بيانات دخول مضيف Zoom غير موجودة",
     "missingHostZakHint": "لم يتم العثور على رمز مضيف Zoom (ZAK). يرجى طلب تحديث الرابط أو بدء الحصة عبر تطبيق Zoom.",
     "cannotJoinNowHint": "لم يبدأ وقت الحصة المسموح به بعد، أو أن الحصة قد انتهت.",
-    "retryJoin": "إعادة المحاولة"
+    "retryJoin": "إعادة المحاولة",
+    "teacherPrefix": "المعلم"
   },
   "teacherEvaluations": {
     "studentLabel": "الطالب:",
@@ -1617,7 +1620,14 @@
       "usedSessions": "الحصص المستهلكة",
       "totalSessions": "إجمالي الحصص",
       "noUpcomingSessions": "لا توجد حصص قادمة مجدولة حالياً",
-      "noChildren": "لا يوجد أبناء مسجلين حالياً"
+      "noChildren": "لا يوجد أبناء مسجلين حالياً",
+      "subscriptionDetails": "تفاصيل آخر اشتراك",
+      "homeworkReport": "متابعة الواجبات المدرسية",
+      "homeworkSubtitle": "متابعة الواجبات المسندة للابن ونسبة الإنجاز والحلول المكتملة",
+      "totalHomework": "إجمالي الواجبات",
+      "completedHomework": "الواجبات المكتملة",
+      "pendingHomework": "قيد الانتظار والحل",
+      "homeworkCompletionRate": "نسبة إنجاز الواجبات"
     },
     "ratings": {
       "title": "تقييم المعلمين",
@@ -1889,7 +1899,25 @@
       "noEvaluations": "لا توجد تقييمات مسجلة حتى الآن لهذا الابن",
       "attendanceTitle": "ملخص الحضور والغياب",
       "viewFullAttendance": "عرض تقرير الحضور الشهري الكامل",
-      "empty": "لا يوجد أبناء مسجلين حالياً."
+      "empty": "لا يوجد أبناء مسجلين حالياً.",
+      "yearsOld": "سنوات",
+      "activeAccount": "حساب نشط",
+      "inactiveAccount": "حساب غير نشط",
+      "viewAllHomework": "استعراض كافة الواجبات",
+      "groupsSubtitle": "متابعة المجموعات، المناهج، المعلمين ومواعيد الحصص الأسبوعية",
+      "groupStatusActive": "نشطة",
+      "groupStatusPending": "قيد الانتظار",
+      "groupStatusCompleted": "مكتملة",
+      "groupStatusEnrolled": "مشترك",
+      "rewardsTitle": "أوسمة ومكافآت الابن",
+      "rewardsSubtitle": "الأوسمة التشجيعية وشهادات التميز الممنوحة من معلمي المنصة",
+      "rewardsCount": "أوسمة",
+      "defaultRewardName": "وسام تميز",
+      "transactionsTitle": "سجل حركة واستهلاك الحصص",
+      "transactionsSubtitle": "تتبع تفصيلي لعمليات الشراء، الخصم عند الحضور، والإضافات اليدوية",
+      "transactionsCount": "حركات مسجلة",
+      "transactionDefaultType": "حركة رصيد",
+      "balanceAfter": "الرصيد بعد الحركة"
     },
     "schedule": {
       "title": "الجدول الأسبوعي",
@@ -1904,7 +1932,8 @@
       "live": "مباشر الآن",
       "upcoming": "قادم",
       "completed": "مكتمل",
-      "noClasses": "لا توجد حصص في الجدول للطالب المحدد."
+      "noClasses": "لا توجد حصص في الجدول للطالب المحدد.",
+      "days": "الأيام"
     },
     "attendance": {
       "title": "سجل الحضور",
@@ -2011,13 +2040,13 @@
       "labelExcellent": "ممتاز",
       "labelVeryGood": "جيد جداً",
       "labelGood": "جيد",
-    "labelAcceptable": "مقبول",
-    "sessionDefault": "حصة تفاعلية",
-    "studentTitle": "تقييمات وملاحظات الأبناء",
-    "studentSubtitle": "تابع تقييمات المعلمين التفصيلية لكل حصة يدرسها الأبناء.",
-    "allStudents": "جميع الأبناء",
-    "noEvaluations": "لا توجد تقييمات للأبناء مسجلة حالياً.",
-    "noEvaluationsHint": "يضيف المعلم التقييم مباشرة بعد نهاية كل حصة تدريسية.",
+      "labelAcceptable": "مقبول",
+      "sessionDefault": "حصة تفاعلية",
+      "studentTitle": "تقييمات وملاحظات الأبناء",
+      "studentSubtitle": "تابع تقييمات المعلمين التفصيلية لكل حصة يدرسها الأبناء.",
+      "allStudents": "جميع الأبناء",
+      "noEvaluations": "لا توجد تقييمات للأبناء مسجلة حالياً.",
+      "noEvaluationsHint": "يضيف المعلم التقييم مباشرة بعد نهاية كل حصة تدريسية.",
       "mockEval1Subject": "حفظ سورة البقرة",
       "mockEval1Student": "فاطمة أحمد",
       "mockEval1Teacher": "الشيخ أحمد منصور",
@@ -2048,32 +2077,32 @@
     "assignments": {
       "title": "الواجبات",
       "subtitle": "متابعة واجبات الأبناء وإنجازاتهم",
-    "allStudents": "جميع الأبناء",
-    "filter_all": "جميع الواجبات",
-    "filter_pending": "قيد الانتظار",
-    "filter_submitted": "تم التسليم",
-    "filter_submittedLate": "تم التسليم متأخراً",
-    "filter_overdue": "متأخر",
-    "submittedStat": "تم التسليم",
-    "overdueStat": "متأخر",
-    "defaultTitle": "واجب دراسي",
-    "group": "المجموعة",
-    "submittedAt": "تاريخ التسليم",
-    "deadline": "الموعد النهائي",
-    "homeworkLabel": "واجب",
-    "empty": "لا توجد واجبات مسجلة في هذا القسم.",
-    "grade": "الدرجة",
-    "questions": "أسئلة الواجب",
-    "questionsCount": "أسئلة",
-    "points": "درجات",
-    "notFound": "لم يتم العثور على تفاصيل هذا الواجب.",
-    "submittedStatus": "تم التسليم",
-    "submittedLateStatus": "تم التسليم متأخراً",
-    "overdueStatus": "متأخر",
-    "pendingStatus": "قيد الانتظار",
-    "evaluatedStatus": "تم التقييم",
-    "notEvaluatedStatus": "غير مقيم",
-    "evaluationPendingStatus": "قيد التقييم",
+      "allStudents": "جميع الأبناء",
+      "filter_all": "جميع الواجبات",
+      "filter_pending": "قيد الانتظار",
+      "filter_submitted": "تم التسليم",
+      "filter_submittedLate": "تم التسليم متأخراً",
+      "filter_overdue": "متأخر",
+      "submittedStat": "تم التسليم",
+      "overdueStat": "متأخر",
+      "defaultTitle": "واجب دراسي",
+      "group": "المجموعة",
+      "submittedAt": "تاريخ التسليم",
+      "deadline": "الموعد النهائي",
+      "homeworkLabel": "واجب",
+      "empty": "لا توجد واجبات مسجلة في هذا القسم.",
+      "grade": "الدرجة",
+      "questions": "أسئلة الواجب",
+      "questionsCount": "أسئلة",
+      "points": "درجات",
+      "notFound": "لم يتم العثور على تفاصيل هذا الواجب.",
+      "submittedStatus": "تم التسليم",
+      "submittedLateStatus": "تم التسليم متأخراً",
+      "overdueStatus": "متأخر",
+      "pendingStatus": "قيد الانتظار",
+      "evaluatedStatus": "تم التقييم",
+      "notEvaluatedStatus": "غير مقيم",
+      "evaluationPendingStatus": "قيد التقييم",
       "back": "العودة للواجبات",
       "status": "حالة الواجب",
       "completed": "تم التسليم",
@@ -2264,6 +2293,13 @@
       "achievements": "الإنجازات المحققة",
       "strengths": "نقاط القوة",
       "needsImprovement": "نقاط تحتاج للتحسين"
+    },
+    "packages": {
+      "defaultPackage": "باقة دراسية",
+      "manageSubscriptions": "تجديد أو ترقية الباقة",
+      "priceLabel": "قيمة الاشتراك",
+      "sessionsCountLabel": "عدد الحصص المشتراة",
+      "subscribedAt": "تاريخ الاشتراك"
     }
   },
   "studentDashboard": {
@@ -3074,8 +3110,8 @@
       "title": "الشكاوى والمقترحات",
       "subtitle": "منارة العز أكاديمي · لوحة الإدارة",
       "totalCount": "إجمالي الشكاوى والمقترحات",
-    "typeAll": "الكل",
-    "sessionNumber": "الحصة {{number}}",
+      "typeAll": "الكل",
+      "sessionNumber": "الحصة {{number}}",
       "pendingCount": "قيد المراجعة",
       "resolvedCount": "محلولة",
       "rejectedCount": "مرفوضة",
@@ -3602,7 +3638,6 @@
       "maxStudentsPlaceholder": "مثال: 5",
       "renderError": "حدث خطأ أثناء عرض بيانات المجموعة",
       "backToGroups": "العودة إلى قائمة المجموعات"
-
     },
     "sessions": {
       "title": "إدارة الحصص",
@@ -3619,10 +3654,22 @@
       "groupFallback": "المجموعة",
       "durationValue": "(المدة: {{minutes}} دقيقة)",
       "types": {
-        "extra": { "label": "إضافية", "description": "حصة إضافية لشرح مواضيع أو مراجعة" },
-        "makeup": { "label": "تعويضية", "description": "حصة تعويضية عن حصة سابقة ملغاة" },
-        "regular": { "label": "عادية", "description": "حصة دراسية اعتيادية ضمن الجدول" },
-        "trial": { "label": "تجريبية", "description": "حصة تجريبية لتقييم أو تجربة طالب" }
+        "extra": {
+          "label": "إضافية",
+          "description": "حصة إضافية لشرح مواضيع أو مراجعة"
+        },
+        "makeup": {
+          "label": "تعويضية",
+          "description": "حصة تعويضية عن حصة سابقة ملغاة"
+        },
+        "regular": {
+          "label": "عادية",
+          "description": "حصة دراسية اعتيادية ضمن الجدول"
+        },
+        "trial": {
+          "label": "تجريبية",
+          "description": "حصة تجريبية لتقييم أو تجربة طالب"
+        }
       },
       "liveNow": "مباشر الآن",
       "upcoming": "حصص قادمة",
@@ -3675,7 +3722,6 @@
       "changeTeacherTitle": "تغيير المدرس لمدرس جديد",
       "chooseSubstituteTeacher": "أختر المدرس البديل",
       "confirmTeacher": "تأكيد المدرس",
-
       "createSessionBtn": "إضافة حصة",
       "createModalTitle": "إضافة حصة دراسية",
       "createModalSubtitle": "إنشاء حصة عادية أو تعويضية أو إضافية أو تجريبية لمجموعة نشطة",

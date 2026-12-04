@@ -90,7 +90,8 @@
     "suggestionPunctuality": "Always on time for lessons",
     "suggestionHomeworkFollowUp": "Excellent homework and recitation follow-up",
     "suggestionGreatInteraction": "Great interaction and motivating approach",
-    "starAriaLabel": "{{count}} stars"
+    "starAriaLabel": "{{count}} stars",
+    "notAssigned": "To Be Assigned"
   },
   "common": {
     "timezoneLabel": "{{place}} time",
@@ -123,7 +124,8 @@
     "cancel": "Cancel",
     "back": "Back",
     "all": "All",
-    "error": "An error occurred"
+    "error": "An error occurred",
+    "viewAll": "View All"
   },
   "home": {
     "badge": "Online Learning Academy",
@@ -827,7 +829,8 @@
     "missingHostZak": "Zoom host credentials (ZAK) are not available",
     "missingHostZakHint": "Zoom host token (ZAK) was not found. Please refresh the session link or start via Zoom app.",
     "cannotJoinNowHint": "The permitted time for this session has not started yet, or the session has ended.",
-    "retryJoin": "Retry"
+    "retryJoin": "Retry",
+    "teacherPrefix": "Teacher"
   },
   "teacherEvaluations": {
     "studentLabel": "Student:",
@@ -1822,7 +1825,14 @@
       "usedSessions": "Used Sessions",
       "totalSessions": "Total Sessions",
       "noUpcomingSessions": "No upcoming scheduled sessions at the moment",
-      "noChildren": "No registered children found"
+      "noChildren": "No registered children found",
+      "subscriptionDetails": "Latest Subscription Details",
+      "homeworkReport": "Homework Progress",
+      "homeworkSubtitle": "Track assigned homework, completion rate, and submitted work",
+      "totalHomework": "Total Homework",
+      "completedHomework": "Completed Homework",
+      "pendingHomework": "Pending",
+      "homeworkCompletionRate": "Homework Completion Rate"
     },
     "ratings": {
       "title": "Teacher Ratings",
@@ -2094,7 +2104,25 @@
       "noEvaluations": "No evaluations recorded yet for this child",
       "attendanceTitle": "Attendance & Absence Summary",
       "viewFullAttendance": "View Full Monthly Attendance Report",
-      "empty": "No registered children found currently."
+      "empty": "No registered children found currently.",
+      "yearsOld": "years old",
+      "activeAccount": "Active Account",
+      "inactiveAccount": "Inactive Account",
+      "viewAllHomework": "View All Homework",
+      "groupsSubtitle": "Track enrolled groups, curricula, teachers, and weekly class schedules",
+      "groupStatusActive": "Active",
+      "groupStatusPending": "Pending",
+      "groupStatusCompleted": "Completed",
+      "groupStatusEnrolled": "Enrolled",
+      "rewardsTitle": "Child's Badges & Rewards",
+      "rewardsSubtitle": "Encouragement badges and excellence awards granted by platform teachers",
+      "rewardsCount": "badges",
+      "defaultRewardName": "Excellence Badge",
+      "transactionsTitle": "Sessions Activity & Usage Log",
+      "transactionsSubtitle": "Detailed tracking of package purchases, attendance deductions, and manual adjustments",
+      "transactionsCount": "recorded transactions",
+      "transactionDefaultType": "Balance Activity",
+      "balanceAfter": "Balance After"
     },
     "schedule": {
       "title": "Weekly Schedule",
@@ -2109,7 +2137,8 @@
       "live": "Live Now",
       "upcoming": "Upcoming",
       "completed": "Completed",
-      "noClasses": "No classes found for the selected student."
+      "noClasses": "No classes found for the selected student.",
+      "days": "Days"
     },
     "attendance": {
       "title": "Attendance Record",
@@ -2216,13 +2245,13 @@
       "labelExcellent": "Excellent",
       "labelVeryGood": "Very Good",
       "labelGood": "Good",
-    "labelAcceptable": "Acceptable",
-    "sessionDefault": "Interactive session",
-    "studentTitle": "Children's Evaluations and Feedback",
-    "studentSubtitle": "Review teachers' detailed feedback for each lesson your children attend.",
-    "allStudents": "All Children",
-    "noEvaluations": "No evaluations have been recorded for your children yet.",
-    "noEvaluationsHint": "Teachers add evaluations after each lesson.",
+      "labelAcceptable": "Acceptable",
+      "sessionDefault": "Interactive session",
+      "studentTitle": "Children's Evaluations and Feedback",
+      "studentSubtitle": "Review teachers' detailed feedback for each lesson your children attend.",
+      "allStudents": "All Children",
+      "noEvaluations": "No evaluations have been recorded for your children yet.",
+      "noEvaluationsHint": "Teachers add evaluations after each lesson.",
       "mockEval1Subject": "Memorize Surah Al-Baqarah",
       "mockEval1Student": "Fatima Ahmed",
       "mockEval1Teacher": "Sheikh Ahmed Mansour",
@@ -2253,32 +2282,32 @@
     "assignments": {
       "title": "Assignments",
       "subtitle": "Track children assignments and achievements",
-    "allStudents": "All Children",
-    "filter_all": "All",
-    "filter_pending": "Pending",
-    "filter_submitted": "Submitted",
-    "filter_submittedLate": "Submitted Late",
-    "filter_overdue": "Overdue",
-    "submittedStat": "Submitted",
-    "overdueStat": "Overdue",
-    "defaultTitle": "Homework assignment",
-    "group": "Group",
-    "submittedAt": "Submitted on",
-    "deadline": "Due date",
-    "homeworkLabel": "Assignment",
-    "empty": "No assignments found in this section.",
-    "grade": "Grade",
-    "questions": "Assignment questions",
-    "questionsCount": "questions",
-    "points": "points",
-    "notFound": "Assignment details could not be found.",
-    "submittedStatus": "Submitted",
-    "submittedLateStatus": "Submitted late",
-    "overdueStatus": "Overdue",
-    "pendingStatus": "Pending",
-    "evaluatedStatus": "Evaluated",
-    "notEvaluatedStatus": "Not evaluated",
-    "evaluationPendingStatus": "Awaiting evaluation",
+      "allStudents": "All Children",
+      "filter_all": "All",
+      "filter_pending": "Pending",
+      "filter_submitted": "Submitted",
+      "filter_submittedLate": "Submitted Late",
+      "filter_overdue": "Overdue",
+      "submittedStat": "Submitted",
+      "overdueStat": "Overdue",
+      "defaultTitle": "Homework assignment",
+      "group": "Group",
+      "submittedAt": "Submitted on",
+      "deadline": "Due date",
+      "homeworkLabel": "Assignment",
+      "empty": "No assignments found in this section.",
+      "grade": "Grade",
+      "questions": "Assignment questions",
+      "questionsCount": "questions",
+      "points": "points",
+      "notFound": "Assignment details could not be found.",
+      "submittedStatus": "Submitted",
+      "submittedLateStatus": "Submitted late",
+      "overdueStatus": "Overdue",
+      "pendingStatus": "Pending",
+      "evaluatedStatus": "Evaluated",
+      "notEvaluatedStatus": "Not evaluated",
+      "evaluationPendingStatus": "Awaiting evaluation",
       "back": "Back to Assignments",
       "status": "Assignment Status",
       "completed": "Submitted",
@@ -2469,6 +2498,13 @@
       "achievements": "Achievements",
       "strengths": "Strengths",
       "needsImprovement": "Needs Improvement"
+    },
+    "packages": {
+      "defaultPackage": "Study Package",
+      "manageSubscriptions": "Renew or Upgrade Package",
+      "priceLabel": "Subscription Price",
+      "sessionsCountLabel": "Purchased Sessions",
+      "subscribedAt": "Subscription Date"
     }
   },
   "studentDashboard": {
@@ -3279,8 +3315,8 @@
       "title": "Complaints & Suggestions",
       "subtitle": "Manarat Al-Ezz Academy · Admin Panel",
       "totalCount": "Total Complaints & Suggestions",
-    "typeAll": "All",
-    "sessionNumber": "Session {{number}}",
+      "typeAll": "All",
+      "sessionNumber": "Session {{number}}",
       "pendingCount": "Under Review",
       "resolvedCount": "Resolved",
       "rejectedCount": "Rejected",
@@ -3807,7 +3843,6 @@
       "maxStudentsPlaceholder": "Example: 5",
       "renderError": "An error occurred while displaying group details",
       "backToGroups": "Back to groups"
-
     },
     "sessions": {
       "title": "Sessions Management",
@@ -3824,10 +3859,22 @@
       "groupFallback": "Group",
       "durationValue": "({{minutes}} minutes)",
       "types": {
-        "extra": { "label": "Extra", "description": "Extra session for review or additional topics" },
-        "makeup": { "label": "Makeup", "description": "Replacement for a previously cancelled session" },
-        "regular": { "label": "Regular", "description": "Regular session in the group schedule" },
-        "trial": { "label": "Trial", "description": "Trial session to assess or introduce a student" }
+        "extra": {
+          "label": "Extra",
+          "description": "Extra session for review or additional topics"
+        },
+        "makeup": {
+          "label": "Makeup",
+          "description": "Replacement for a previously cancelled session"
+        },
+        "regular": {
+          "label": "Regular",
+          "description": "Regular session in the group schedule"
+        },
+        "trial": {
+          "label": "Trial",
+          "description": "Trial session to assess or introduce a student"
+        }
       },
       "liveNow": "Live Now",
       "upcoming": "Upcoming Sessions",
@@ -3880,7 +3927,6 @@
       "changeTeacherTitle": "Change Teacher",
       "chooseSubstituteTeacher": "Choose Substitute Teacher",
       "confirmTeacher": "Confirm Teacher",
-
       "createSessionBtn": "Add Session",
       "createModalTitle": "Create a Session",
       "createModalSubtitle": "Create a regular, makeup, extra, or trial session for an active group",

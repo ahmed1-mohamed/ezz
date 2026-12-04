@@ -61,7 +61,7 @@ export default function ParentChildren() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [i18n.language]);
   useEffect(() => {
     if (!activeStudentId) return;
     let isMounted = true;
@@ -82,7 +82,7 @@ export default function ParentChildren() {
     return () => {
       isMounted = false;
     };
-  }, [activeStudentId, allChildren]);
+  }, [activeStudentId, allChildren, i18n.language]);
   useEffect(() => {
     if (!activeStudentId) return;
     let isMounted = true;
@@ -103,7 +103,7 @@ export default function ParentChildren() {
     return () => {
       isMounted = false;
     };
-  }, [activeStudentId]);
+  }, [activeStudentId, i18n.language]);
   const sessionsBalance = currentChild?.sessionsBalance || {
     total: currentChild?.remainingClasses ?? 0,
     used: currentChild?.usedClasses ?? 0,
