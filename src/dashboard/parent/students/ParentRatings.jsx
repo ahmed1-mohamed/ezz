@@ -202,6 +202,7 @@ export default function ParentRatings() {
               sessionTitle,
               sessionDate,
               sessionStatus,
+              evaluatedByRole: item.evaluatedByRole || 'teacher',
               label: meta.label,
               badgeClass: meta.badgeClass,
             };
@@ -603,9 +604,22 @@ export default function ParentRatings() {
                           </span>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60 text-xs font-black">
-                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                        <span>{ev.rating} / 5</span>
+                      <div className="flex flex-col items-end gap-1">
+                        <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60 text-xs font-black">
+                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                          <span>{ev.rating} / 5</span>
+                        </div>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                            ev.evaluatedByRole === 'admin'
+                              ? 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border-indigo-200/70 dark:border-indigo-800/60'
+                              : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200/70 dark:border-emerald-800/60'
+                          }`}
+                        >
+                          {ev.evaluatedByRole === 'admin'
+                            ? t('parent.ratings.evaluatedByAdmin', 'بواسطة الإدارة')
+                            : t('parent.ratings.evaluatedByTeacher', 'بواسطة المعلم')}
+                        </span>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 text-xs text-slate-500 font-medium pt-1">

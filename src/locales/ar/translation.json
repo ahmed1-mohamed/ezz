@@ -1735,7 +1735,9 @@
         "importantNoteTitle": "ملاحظة هامة",
         "importantNoteText": "عند الترقية إلى باقة أعلى أو تجديد الاشتراك، سيتم احتساب الفرق في السعر فقط، وسيتم الاحتفاظ بالحصص المتبقية من باقتك الحالية.",
         "subscribeNow": "اشترك الآن"
-      }
+      },
+      "noEvaluations": "لا توجد تقييمات مسجلة حتى الآن",
+      "evaluation": "تقييم الحصة"
     },
     "pagination": {
       "showing": "عرض",
@@ -1917,7 +1919,9 @@
       "transactionsSubtitle": "تتبع تفصيلي لعمليات الشراء، الخصم عند الحضور، والإضافات اليدوية",
       "transactionsCount": "حركات مسجلة",
       "transactionDefaultType": "حركة رصيد",
-      "balanceAfter": "الرصيد بعد الحركة"
+      "balanceAfter": "الرصيد بعد الحركة",
+      "evaluatedByAdmin": "بواسطة الإدارة",
+      "evaluatedByTeacher": "بواسطة المعلم"
     },
     "schedule": {
       "title": "الجدول الأسبوعي",
@@ -2072,7 +2076,9 @@
         "excellent": "ممتاز",
         "good": "جيد جداً",
         "average": "المتوسط"
-      }
+      },
+      "evaluatedByAdmin": "بواسطة الإدارة",
+      "evaluatedByTeacher": "بواسطة المعلم"
     },
     "assignments": {
       "title": "الواجبات",
@@ -3177,7 +3183,7 @@
       "sessions": "الحصص",
       "trialSessions": "الحصص التجريبية",
       "studySchedule": "الجدول الدراسي",
-      "packages": "الباقات والأسعار",
+      "packages": "الباقات والأسئلة الشائعة",
       "payments": "المدفوعات",
       "earnings": "الأرباح والمكاسب",
       "rewards": "نظام المكافآت",
@@ -3191,7 +3197,8 @@
       "complaints": "الشكاوى والمقترحات",
       "settings": "الإعدادات",
       "sidebar": "قائمة الإدارة",
-      "main": "التنقل الرئيسي"
+      "main": "التنقل الرئيسي",
+      "studentEvaluations": "تقييمات الطلاب"
     },
     "searchPlaceholder": "بحث في المنصة...",
     "panelTitle": "لوحة التحكم الرئيسية",
@@ -5244,5 +5251,86 @@
     "contactSupportSubtitle": "فريقنا متاح دائماً لمساعدتك والإجابة على استفساراتك عبر القنوات التالية",
     "discountBadge": "خصم 20%",
     "discountSubtitle": "احجز حصتك التجريبية المجانية اليوم واستفد من خصم 20% على جميع البرامج التعليمية!"
+  },
+  "adminStudentEvaluations": {
+    "title": "تقييمات الطلاب",
+    "subtitle": "متابعة الحصص التي لم يقم المعلم بتقييم طلابها بعد، واستعراض سجل تقييمات الطلاب",
+    "tabs": {
+      "pending": "طلاب بانتظار التقييم",
+      "history": "سجل التقييمات"
+    },
+    "stats": {
+      "totalEvaluations": "إجمالي التقييمات",
+      "averageRating": "متوسط التقييم العام",
+      "pendingStudents": "طلاب بانتظار التقييم",
+      "adminEvaluations": "تقييمات الإدارة"
+    },
+    "filters": {
+      "teacher": "المعلم",
+      "allTeachers": "جميع المعلمين",
+      "group": "المجموعة",
+      "allGroups": "جميع المجموعات",
+      "session": "الحصة",
+      "allSessions": "جميع الحصص",
+      "student": "الطالب",
+      "allStudents": "جميع الطلاب",
+      "evaluatedByRole": "مصدر التقييم",
+      "allSources": "الكل (المعلم والإدارة)",
+      "byTeacher": "بواسطة المعلم",
+      "byAdmin": "بواسطة الإدارة",
+      "rating": "التقييم (النجوم)",
+      "allRatings": "كل التقييمات",
+      "starsCount": "{{count}} نجوم",
+      "starOne": "نجمة واحدة",
+      "searchPlaceholder": "ابحث باسم الطالب أو المعلم أو الملاحظات...",
+      "reset": "إعادة ضبط الفلاتر"
+    },
+    "pending": {
+      "emptyTitle": "لا توجد تقييمات معلقة حالياً",
+      "emptySubtitle": "تم تقييم جميع الطلاب الحاضرين في الحصص المنتهية المطابقة للفلاتر",
+      "evaluateBtn": "تقييم الطالب",
+      "studentsCountBadge": "{{count}} طلاب بانتظار التقييم",
+      "teacherLabel": "المعلم",
+      "groupLabel": "المجموعة",
+      "sessionDefault": "حصة دراسية"
+    },
+    "history": {
+      "emptyTitle": "لا توجد تقييمات مسجلة",
+      "emptySubtitle": "لم يتم العثور على تقييمات تطابق معايير البحث الحالية",
+      "byAdminBadge": "بواسطة الإدارة",
+      "byTeacherBadge": "بواسطة المعلم",
+      "noNotes": "لم تتم إضافة ملاحظات نصية",
+      "teacherLabel": "المعلم",
+      "groupLabel": "المجموعة"
+    },
+    "modal": {
+      "title": "تقييم الطالب في الحصة",
+      "subtitle": "يتم احتساب التقييم ضمن سجل الطالب ومعدل تقييمه، وإخفاؤه من قائمة الانتظار",
+      "studentLabel": "الطالب",
+      "teacherLabel": "معلم الحصة",
+      "groupLabel": "المجموعة",
+      "sessionLabel": "الحصة",
+      "ratingLabel": "التقييم العام (من 1 إلى 5 نجوم)",
+      "notesLabel": "ملاحظات الإدارة (اختياري)",
+      "notesPlaceholder": "اكتب ملاحظاتك حول مستوى الطالب ومشاركته في الحصة...",
+      "cancel": "إلغاء",
+      "submit": "حفظ التقييم",
+      "submitting": "جاري الحفظ...",
+      "successToast": "تم حفظ تقييم الطالب بنجاح",
+      "errorToast": "تعذر حفظ التقييم، حاول مرة أخرى",
+      "ratingRequired": "يرجى اختيار التقييم من 1 إلى 5 نجوم",
+      "ratingDescriptions": {
+        "1": "ضعيف - يحتاج إلى متابعة مكثفة",
+        "2": "مقبول - يحتاج إلى تحسين",
+        "3": "جيد - مستوى متوسط ومستقر",
+        "4": "جيد جداً - أداء متميز",
+        "5": "ممتاز - أداء استثنائي ومبهر"
+      }
+    },
+    "pagination": {
+      "prev": "السابق",
+      "next": "التالي",
+      "pageOf": "صفحة {{current}} من {{total}}"
+    }
   }
 }

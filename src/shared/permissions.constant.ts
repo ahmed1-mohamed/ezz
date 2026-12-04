@@ -38,6 +38,14 @@ export const PERMISSIONS_LIST: Record<string, PermissionGroupDefinition> = {
     ],
   },
 
+  studentEvaluations: {
+    name: { ar: 'تقييمات الطلاب', en: 'Student Evaluations' },
+    actions: [
+      { key: 'student_evaluations.read', label: { ar: 'عرض تقييمات الطلاب', en: 'View Student Evaluations' } },
+      { key: 'student_evaluations.create', label: { ar: 'إضافة تقييم لطالب في حصة', en: 'Create Student Session Evaluation' } },
+    ],
+  },
+
   parents: {
     name: { ar: 'إدارة أولياء الأمور', en: 'Parents Management' },
     actions: [

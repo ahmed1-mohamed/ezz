@@ -262,15 +262,27 @@ export default function ParentChildren() {
               const safeNotes = typeof rawNotes === 'object' && rawNotes !== null
                 ? (rawNotes.ar || rawNotes.en || rawNotes.name || '')
                 : String(rawNotes || '');
+              const isByAdmin = evalItem?.evaluatedByRole === 'admin';
               return (
                 <div
                   key={evalItem?.id || eIdx}
                   className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-amber-500/30 transition-colors"
                 >
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="font-bold text-sm text-slate-800 dark:text-white">
                         {teacherName}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                          isByAdmin
+                            ? 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border-indigo-200/70 dark:border-indigo-800/60'
+                            : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200/70 dark:border-emerald-800/60'
+                        }`}
+                      >
+                        {isByAdmin
+                          ? t('parent.childrenList.evaluatedByAdmin', 'بواسطة الإدارة')
+                          : t('parent.childrenList.evaluatedByTeacher', 'بواسطة المعلم')}
                       </span>
                       <span className="text-[11px] text-slate-400">
                         {evalDate}

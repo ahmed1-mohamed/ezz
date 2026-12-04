@@ -1940,7 +1940,9 @@
         "importantNoteTitle": "Important Note",
         "importantNoteText": "When upgrading to a higher package or renewing subscription, only the price difference will be calculated, and remaining classes from your current package will be retained.",
         "subscribeNow": "Subscribe Now"
-      }
+      },
+      "noEvaluations": "No evaluations recorded yet",
+      "evaluation": "Session Evaluation"
     },
     "pagination": {
       "showing": "Showing",
@@ -2122,7 +2124,9 @@
       "transactionsSubtitle": "Detailed tracking of package purchases, attendance deductions, and manual adjustments",
       "transactionsCount": "recorded transactions",
       "transactionDefaultType": "Balance Activity",
-      "balanceAfter": "Balance After"
+      "balanceAfter": "Balance After",
+      "evaluatedByAdmin": "By Admin",
+      "evaluatedByTeacher": "By Teacher"
     },
     "schedule": {
       "title": "Weekly Schedule",
@@ -2277,7 +2281,9 @@
         "excellent": "Excellent",
         "good": "Very Good",
         "average": "Average"
-      }
+      },
+      "evaluatedByAdmin": "By Admin",
+      "evaluatedByTeacher": "By Teacher"
     },
     "assignments": {
       "title": "Assignments",
@@ -3382,7 +3388,7 @@
       "sessions": "Sessions",
       "trialSessions": "Trial Sessions",
       "studySchedule": "Study Schedule",
-      "packages": "Packages & Pricing",
+      "packages": "Packages & FAQs",
       "payments": "Payments",
       "earnings": "Earnings & Profits",
       "rewards": "Rewards System",
@@ -3396,7 +3402,8 @@
       "complaints": "Complaints & Suggestions",
       "settings": "Settings",
       "sidebar": "Admin navigation",
-      "main": "Main navigation"
+      "main": "Main navigation",
+      "studentEvaluations": "Student Evaluations"
     },
     "searchPlaceholder": "Search the platform...",
     "panelTitle": "Main Dashboard",
@@ -5245,5 +5252,86 @@
     "contactSupportSubtitle": "Our team is always here to assist and answer your questions via the following channels",
     "discountBadge": "20% Off",
     "discountSubtitle": "Book your free trial session today and get 20% off all educational programs!"
+  },
+  "adminStudentEvaluations": {
+    "title": "Student Evaluations",
+    "subtitle": "Review completed sessions with unevaluated students and browse the student evaluations history",
+    "tabs": {
+      "pending": "Pending Evaluations",
+      "history": "Evaluations History"
+    },
+    "stats": {
+      "totalEvaluations": "Total Evaluations",
+      "averageRating": "Overall Average",
+      "pendingStudents": "Pending Students",
+      "adminEvaluations": "Admin Evaluations"
+    },
+    "filters": {
+      "teacher": "Teacher",
+      "allTeachers": "All Teachers",
+      "group": "Group",
+      "allGroups": "All Groups",
+      "session": "Session",
+      "allSessions": "All Sessions",
+      "student": "Student",
+      "allStudents": "All Students",
+      "evaluatedByRole": "Evaluated By",
+      "allSources": "All (Teacher & Admin)",
+      "byTeacher": "By Teacher",
+      "byAdmin": "By Admin",
+      "rating": "Rating",
+      "allRatings": "All Ratings",
+      "starsCount": "{{count}} Stars",
+      "starOne": "1 Star",
+      "searchPlaceholder": "Search by student, teacher, or notes...",
+      "reset": "Reset Filters"
+    },
+    "pending": {
+      "emptyTitle": "No pending evaluations",
+      "emptySubtitle": "All attended students in matching completed sessions have already been evaluated",
+      "evaluateBtn": "Evaluate Student",
+      "studentsCountBadge": "{{count}} students awaiting evaluation",
+      "teacherLabel": "Teacher",
+      "groupLabel": "Group",
+      "sessionDefault": "Study Session"
+    },
+    "history": {
+      "emptyTitle": "No evaluations found",
+      "emptySubtitle": "No student evaluations match the selected filters",
+      "byAdminBadge": "By Admin",
+      "byTeacherBadge": "By Teacher",
+      "noNotes": "No written notes added",
+      "teacherLabel": "Teacher",
+      "groupLabel": "Group"
+    },
+    "modal": {
+      "title": "Evaluate Student in Session",
+      "subtitle": "This evaluation updates the student's record and average rating, and removes them from the pending queue",
+      "studentLabel": "Student",
+      "teacherLabel": "Session Teacher",
+      "groupLabel": "Group",
+      "sessionLabel": "Session",
+      "ratingLabel": "Overall Rating (1 to 5 Stars)",
+      "notesLabel": "Admin Notes (Optional)",
+      "notesPlaceholder": "Write notes about the student's performance and participation in this session...",
+      "cancel": "Cancel",
+      "submit": "Save Evaluation",
+      "submitting": "Saving...",
+      "successToast": "Student evaluation saved successfully",
+      "errorToast": "Failed to save evaluation, please try again",
+      "ratingRequired": "Please select a rating from 1 to 5 stars",
+      "ratingDescriptions": {
+        "1": "Poor - Needs close follow-up",
+        "2": "Acceptable - Needs improvement",
+        "3": "Good - Steady progress",
+        "4": "Very Good - Strong performance",
+        "5": "Excellent - Outstanding performance"
+      }
+    },
+    "pagination": {
+      "prev": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{current}} of {{total}}"
+    }
   }
 }

@@ -36,6 +36,7 @@ const AdminStudentLevels = lazy(() => import('../dashboard/admin/levels/AdminStu
 const AdminTeachers = lazy(() => import('../dashboard/admin/teachers/AdminTeachers.jsx'))
 const AdminTeacherDetails = lazy(() => import('../dashboard/admin/teachers/AdminTeacherDetails.jsx'))
 const AdminTeacherEvaluations = lazy(() => import('../dashboard/admin/teachers/AdminTeacherEvaluations.jsx'))
+const AdminStudentEvaluations = lazy(() => import('../dashboard/admin/students/AdminStudentEvaluations.jsx'))
 const AdminReports = lazy(() => import('../dashboard/admin/reports/AdminReports.jsx'))
 const AdminSettings = lazy(() => import('../dashboard/admin/settings/AdminSettings.jsx'))
 const AdminParents = lazy(() => import('../dashboard/admin/parents/AdminParents.jsx'))
@@ -365,6 +366,10 @@ export default function AppRoutes() {
                                     <Route
                                         path="/dashboard/admin/teacher-evaluations"
                                         element={<PermissionRoute permissions={['teacher_evaluations.read', 'teachers.read']}><AdminTeacherEvaluations /></PermissionRoute>}
+                                    />
+                                    <Route
+                                        path="/dashboard/admin/student-evaluations"
+                                        element={<PermissionRoute permissions={['student_evaluations.read', 'students.read']}><AdminStudentEvaluations /></PermissionRoute>}
                                     />
                                     <Route
                                         path="/dashboard/admin/reports"

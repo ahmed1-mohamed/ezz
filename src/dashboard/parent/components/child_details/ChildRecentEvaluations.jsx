@@ -59,15 +59,29 @@ export default function ChildRecentEvaluations({ childId, initialEvaluations }) 
             const rawDate = evalItem.sessionData?.date || evalItem.date || evalItem.createdAt?.slice(0, 10);
             const safeDate = typeof rawDate === 'object' && rawDate !== null ? '' : String(rawDate || '');
             const ratingValue = typeof evalItem.rating === 'object' ? '-' : String(evalItem.rating ?? evalItem.score ?? '-');
+            const isByAdmin = evalItem?.evaluatedByRole === 'admin';
             return (
               <div
                 key={evalItem.id || evalItem._id || idx}
                 className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-700"
               >
                 <div className="text-start">
-                  <h4 className="font-bold text-slate-800 dark:text-slate-100 text-sm">
-                    {safeTitle}
-                  </h4>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="font-bold text-slate-800 dark:text-slate-100 text-sm">
+                      {safeTitle}
+                    </h4>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                        isByAdmin
+                          ? 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border-indigo-200/70 dark:border-indigo-800/60'
+                          : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200/70 dark:border-emerald-800/60'
+                      }`}
+                    >
+                      {isByAdmin
+                        ? t('parent.childrenList.evaluatedByAdmin', 'بواسطة الإدارة')
+                        : t('parent.childrenList.evaluatedByTeacher', 'بواسطة المعلم')}
+                    </span>
+                  </div>
                   {safeTeacher && (
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                       {safeTeacher}
