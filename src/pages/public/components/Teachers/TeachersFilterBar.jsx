@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { Search, BookOpen, Award, Filter } from 'lucide-react'
-import { getCountryName } from '@/shared/utils/countryUtils'
+import { Search, BookOpen, Filter } from 'lucide-react'
+import CountrySelect from '@/shared/components/CountrySelect.jsx'
 
 export default function TeachersFilterBar({
   searchInput = '',
@@ -67,30 +67,18 @@ export default function TeachersFilterBar({
           </div>
         </div>
         <div className="w-full md:w-64 space-y-2 text-start">
-          <label htmlFor="country-select" className="block text-sm font-bold text-[#00695C] dark:text-emerald-400 mx-1">
+          <label className="block text-sm font-bold text-[#00695C] dark:text-emerald-400 mx-1">
             {t('teacher.countryLabel', 'الدولة')}
           </label>
-          <div className="relative">
-            <select
-              id="country-select"
-              value={selectedCountry}
-              onChange={(e) => onSelectCountry(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-base rounded-2xl focus:ring-[#00695C] dark:focus:ring-emerald-500 focus:border-[#00695C] dark:focus:border-emerald-500 block p-4 appearance-none cursor-pointer pe-10 shadow-sm"
-            >
-              <option value="" className="dark:bg-slate-900">
-                {t('teacher.allCountries', 'جميع الدول')}
-              </option>
-              {countriesList.map((country) => {
-                const countryIdentifier = country.id || country._id || country.code
-                return (
-                  <option key={countryIdentifier} value={countryIdentifier} className="dark:bg-slate-900">
-                    {country.flag ? `${country.flag} ` : ''}{getCountryName(country, isRtl)}
-                  </option>
-                )
-              })}
-            </select>
-            <Award className="absolute end-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 pointer-events-none" />
-          </div>
+          <CountrySelect
+            showGlobeIcon
+            countries={countriesList}
+            value={selectedCountry}
+            onChange={(val) => onSelectCountry(val)}
+            getOptionValue={(country) => String(country.id || country._id || country.code || '')}
+            emptyOptionLabel={t('teacher.allCountries', isRtl ? 'جميع الدول' : 'All Countries')}
+            buttonClassName="h-[58px] text-base bg-slate-50 dark:bg-slate-800 shadow-sm"
+          />
         </div>
         <button
           type="button"

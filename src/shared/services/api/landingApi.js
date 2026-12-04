@@ -29,9 +29,12 @@ export const landingApi = {
     }
   },
 
-  fetchContactInfo: async () => {
+  fetchContactInfo: async (lang) => {
     try {
-      const response = await api.get('/api/v1/contact-us/public');
+      const response = await api.get(
+        '/api/v1/contact-us/public',
+        lang ? { headers: { 'Accept-Language': lang } } : undefined
+      );
       return response.data;
     } catch (error) {
       console.error('Error fetching contact info:', error);

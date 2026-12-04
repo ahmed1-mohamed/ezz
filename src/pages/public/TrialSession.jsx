@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
 import api from '@/shared/services/api/axiosConfig'
@@ -10,8 +11,12 @@ import TrialSessionHero from './components/TrialSession/TrialSessionHero.jsx'
 import TrialSessionForm from './components/TrialSession/TrialSessionForm.jsx'
 
 export default function TrialSession() {
+  const { lang: urlLang } = useParams()
   const { t, i18n } = useTranslation()
-  const isRtl = i18n.language.startsWith('ar')
+  const currentLang = (urlLang === 'en' || urlLang === 'ar')
+    ? urlLang
+    : (i18n.language?.startsWith('en') ? 'en' : 'ar')
+  const isRtl = currentLang === 'ar'
   const [countriesList, setCountriesList] = useState([])
   const [curriculaList, setCurriculaList] = useState([])
   const [testimonialsList, setTestimonialsList] = useState([])
@@ -21,7 +26,6 @@ export default function TrialSession() {
   const [submitError, setSubmitError] = useState('')
   const [formData, setFormData] = useState({
     name: '',
-    email: '',
     parentEmail: '',
     country: '',
     phone: '',
@@ -34,7 +38,7 @@ export default function TrialSession() {
   const [errors, setErrors] = useState({})
   useEffect(() => {
     let isMounted = true
-    fetchCountries({ sort: 'name' })
+    fetchCountries({ sort: 'name', lang: currentLang })
       .then((data) => {
         if (!isMounted) return
         const sorted = sortCountries(data, isRtl)
@@ -50,7 +54,10 @@ export default function TrialSession() {
       .catch((err) => {
         console.warn('Failed to load countries list:', err)
       })
-    api.get('/api/v1/curricula/public', { params: { lang: isRtl ? 'ar' : 'en' } })
+    api.get('/api/v1/curricula/public', {
+      params: { lang: currentLang },
+      headers: { 'Accept-Language': currentLang },
+    })
       .then((res) => {
         if (!isMounted) return
         const raw = res.data?.data || res.data || []
@@ -82,7 +89,10 @@ export default function TrialSession() {
       .catch((err) => {
         console.warn('Failed to load curricula list:', err)
       })
-    api.get('/api/v1/testimonials/public', { params: { lang: isRtl ? 'ar' : 'en' } })
+    api.get('/api/v1/testimonials/public', {
+      params: { lang: currentLang },
+      headers: { 'Accept-Language': currentLang },
+    })
       .then((res) => {
         if (!isMounted) return
         const raw = res.data?.data || res.data || []
@@ -94,7 +104,7 @@ export default function TrialSession() {
       .catch((err) => {
         console.warn('Failed to fetch testimonials list:', err)
       })
-    landingApi.fetchContactInfo()
+    landingApi.fetchContactInfo(currentLang)
       .then((res) => {
         if (!isMounted) return
         const info = res?.data || res || null
@@ -106,7 +116,7 @@ export default function TrialSession() {
     return () => {
       isMounted = false
     }
-  }, [isRtl])
+  }, [currentLang, isRtl])
   const selectedCountryCode = useMemo(() => {
     const found = countriesList.find((c) =>
       String(c.id || c._id) === String(formData.country) ||
@@ -129,15 +139,26 @@ export default function TrialSession() {
     handleInputChange('phone', newPhone)
   }, [handleInputChange])
   const handleResetSuccess = useCallback(() => {
+    const defaultC = countriesList.find((c) => c.code === 'AE') || countriesList[0]
+    setFormData({
+      name: '',
+      parentEmail: '',
+      country: defaultC?.id || defaultC?._id || '',
+      phone: '',
+      curriculum: '',
+      studentAge: '',
+      preferredDay: '',
+      preferredTime: '',
+      notes: '',
+    })
+    setErrors({})
+    setSubmitError('')
     setIsSuccess(false)
-  }, [])
+  }, [countriesList])
   const validateForm = useCallback(() => {
     const nextErrors = {}
     if (!formData.name.trim() || formData.name.trim().length < 3) {
       nextErrors.name = t('trialSessionLanding.form.errors.nameRequired', 'اسم الطالب مطلوب (3 أحرف على الأقل)')
-    }
-    if (!formData.email.trim() || !/\S+@\S+\.\S+/.test(formData.email)) {
-      nextErrors.email = t('trialSessionLanding.form.errors.emailInvalid', 'يرجى إدخال بريد إلكتروني صحيح للطالب')
     }
     if (!formData.parentEmail.trim() || !/\S+@\S+\.\S+/.test(formData.parentEmail)) {
       nextErrors.parentEmail = t('trialSessionLanding.form.errors.parentEmailInvalid', 'يرجى إدخال بريد إلكتروني صحيح لولي الأمر')
@@ -185,7 +206,6 @@ export default function TrialSession() {
     const ageNum = parseInt(formData.studentAge, 10)
     const payload = {
       name: formData.name.trim(),
-      email: formData.email.trim(),
       parentEmail: formData.parentEmail.trim(),
       country: countryId,
       phone: formData.phone.trim(),
@@ -218,19 +238,6 @@ export default function TrialSession() {
       if (formEl) {
         formEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
       }
-      const defaultC = countriesList.find((c) => c.code === 'AE') || countriesList[0]
-      setFormData({
-        name: '',
-        email: '',
-        parentEmail: '',
-        country: defaultC?.id || defaultC?._id || '',
-        phone: '',
-        curriculum: '',
-        studentAge: '',
-        preferredDay: '',
-        preferredTime: '',
-        notes: '',
-      })
     } catch (err) {
       const msg = err.response?.data?.message || err.message || (isRtl ? 'حدث خطأ أثناء إرسال الطلب، يرجى المحاولة لاحقاً' : 'Failed to submit trial session request')
       const formattedMsg = Array.isArray(msg) ? msg.join(', ') : msg

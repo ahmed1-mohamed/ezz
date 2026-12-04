@@ -45,10 +45,10 @@ export default function ChildCard({ child, onViewDetails, onRenewPackage, onBook
   const attendanceRate = Number(child?.attendanceRate ?? 0);
   const averageRating = Number(child?.averageRating ?? 0).toFixed(1);
   const totalEvaluations = Number(child?.totalEvaluations ?? 0);
-  const totalClasses = Number(child?.sessionsBalance?.total || child?.totalClasses || 1);
-  const usedClasses = Number(child?.sessionsBalance?.used || child?.usedClasses || 0);
-  const remainingClasses = Number(child?.sessionsBalance?.remaining ?? Math.max(0, totalClasses - usedClasses));
-  const progressPercent = Math.min(100, Math.max(0, Math.round((remainingClasses / (totalClasses || 1)) * 100)));
+  const remainingClasses = Number(child?.sessionsBalance?.total ?? child?.remainingClasses ?? 0);
+  const usedClasses = Number(child?.sessionsBalance?.used ?? child?.usedClasses ?? 0);
+  const totalClasses = remainingClasses + usedClasses;
+  const progressPercent = totalClasses > 0 ? Math.min(100, Math.max(0, Math.round((remainingClasses / totalClasses) * 100))) : 0;
   const displayedGroups = isGroupsExpanded ? groupsList : groupsList.slice(0, 3);
   const hasExtraGroups = groupsList.length > 3;
   const handleDetailsClick = () => {

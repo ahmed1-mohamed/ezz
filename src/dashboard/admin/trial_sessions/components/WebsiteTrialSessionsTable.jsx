@@ -111,7 +111,6 @@ export default function WebsiteTrialSessionsTable({
           <thead>
             <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-100 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-extrabold">
               <th className="py-4 px-4">{isRtl ? 'الطالب' : 'Student'}</th>
-              <th className="py-4 px-4">{isRtl ? 'بريد الطالب' : 'Student Email'}</th>
               <th className="py-4 px-4">{isRtl ? 'بيانات ولي الأمر' : 'Parent Contact'}</th>
               <th className="py-4 px-4">{isRtl ? 'المنهج الدراسي' : 'Curriculum'}</th>
               <th className="py-4 px-4">{isRtl ? 'الموعد المفضل' : 'Preferred Slot'}</th>
@@ -131,7 +130,6 @@ export default function WebsiteTrialSessionsTable({
               const phone = item.phone || '-'
               const whatsappDigits = phone.replace(/\D/g, '')
               const whatsappUrl = whatsappDigits ? `https://wa.me/${whatsappDigits}` : ''
-              const email = item.email || '-'
               const parentEmail = item.parentEmail || item.parent?.email || null
               const currName = resolveText(item.curriculum?.name || item.curriculumName || item.curriculum, isRtl) || '-'
               const dayKey = String(item.preferredDay || '').toLowerCase()
@@ -162,22 +160,6 @@ export default function WebsiteTrialSessionsTable({
                         </div>
                       </div>
                     </div>
-                  </td>
-                  <td className="py-4 px-4">
-                    {email && email !== '-' ? (
-                      <div className="flex items-center gap-1.5 font-mono text-slate-700 dark:text-slate-300">
-                        <Mail size={13} className="text-teal-600 dark:text-teal-400 shrink-0" />
-                        <a
-                          href={`mailto:${email}`}
-                          className="hover:text-[#005953] dark:hover:text-emerald-400 transition-colors truncate max-w-[170px]"
-                          title={email}
-                        >
-                          {email}
-                        </a>
-                      </div>
-                    ) : (
-                      <span className="text-slate-400">-</span>
-                    )}
                   </td>
                   <td className="py-4 px-4">
                     <div className="space-y-1.5">

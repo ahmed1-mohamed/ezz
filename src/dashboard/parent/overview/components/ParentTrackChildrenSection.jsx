@@ -55,10 +55,11 @@ export default React.memo(function ParentTrackChildrenSection({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {currentChildren.map((child, idx) => {
               const childId = child.student_id || child.user_id || child.id || `child-${idx}`;
-              const totalSessions = child.sessionsBalance?.total ?? (child.totalClasses || 24);
-              const remainingSessions = child.sessionsBalance?.remaining ?? (child.remainingClasses ?? 3);
+              const remainingSessions = Number(child.sessionsBalance?.total ?? child.remainingClasses ?? 0);
+              const usedSessions = Number(child.sessionsBalance?.used ?? child.usedClasses ?? 0);
+              const totalSessions = remainingSessions + usedSessions;
               const safeTotal = totalSessions > 0 ? totalSessions : 1;
-              const pct = Math.min(100, Math.max(5, Math.round((remainingSessions / safeTotal) * 100)));
+              const pct = totalSessions > 0 ? Math.min(100, Math.max(5, Math.round((remainingSessions / safeTotal) * 100))) : 0;
               const childName = typeof child.name === 'object' && child.name !== null
                 ? (isRtl ? (child.name.ar || child.name.en) : (child.name.en || child.name.ar))
                 : String(child.name || '-');

@@ -105,10 +105,12 @@ export default function ParentChildren() {
     };
   }, [activeStudentId]);
   const sessionsBalance = currentChild?.sessionsBalance || {
-    total: currentChild?.totalClasses || 1,
-    used: currentChild?.usedClasses || 0,
-    remaining: currentChild?.remainingClasses || 0,
+    total: currentChild?.remainingClasses ?? 0,
+    used: currentChild?.usedClasses ?? 0,
   };
+  const remainingSessions = Number(sessionsBalance.total ?? 0);
+  const usedSessions = Number(sessionsBalance.used ?? 0);
+  const totalSessions = remainingSessions + usedSessions;
   const attendanceRate = Number(currentChild?.attendanceRate ?? 0);
   const averageRating = Number(currentChild?.averageRating ?? 0).toFixed(1);
   const totalEvaluations = Number(currentChild?.totalEvaluations ?? 0);
@@ -132,10 +134,10 @@ export default function ParentChildren() {
             </p>
             <div className="flex items-baseline gap-1">
               <span className="text-2xl font-black text-slate-800 dark:text-white">
-                {sessionsBalance.remaining}
+                {remainingSessions}
               </span>
               <span className="text-xs text-slate-400">
-                / {sessionsBalance.total} {t('parent.childrenList.remaining', 'متبقية')}
+                / {totalSessions} {t('parent.childrenList.remaining', 'متبقية')}
               </span>
             </div>
           </div>

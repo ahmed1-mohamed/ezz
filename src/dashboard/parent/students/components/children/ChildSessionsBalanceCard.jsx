@@ -6,9 +6,9 @@ export default function ChildSessionsBalanceCard({ sessionsBalance }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const isRtl = i18n?.language?.startsWith('ar') ?? true;
-  const total = Number(sessionsBalance?.total ?? 0);
+  const remaining = Number(sessionsBalance?.total ?? 0);
   const used = Number(sessionsBalance?.used ?? 0);
-  const remaining = Number(sessionsBalance?.remaining ?? Math.max(0, total - used));
+  const total = remaining + used;
   const progressPercent = total > 0 ? Math.min(100, Math.round((remaining / total) * 100)) : 0;
   return (
     <div

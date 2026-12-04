@@ -268,7 +268,7 @@ export default function AdminSessionMonitorModal({ session, isOpen, onClose }) {
               userEmail={finalAdminEmail}
               sessionTitle={session.title || session.groupName || (isRtl ? 'حصة دراسية' : 'Session')}
               className="w-full h-full"
-              showExternalJoinButton={false}
+              showExternalJoinButton={true}
               leaveUrl="/dashboard/admin/sessions"
               onRefreshJoinData={() => {
                 if (session?.id) {

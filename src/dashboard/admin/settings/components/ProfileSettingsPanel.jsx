@@ -5,9 +5,11 @@ import { useAuth } from '@/shared/context/useAuth.jsx';
 import { profileApi } from '@/shared/services/api/profileApi.js';
 import { landingApi } from '@/shared/services/api/landingApi.js';
 import { triggerGoogleAuth } from '@/shared/services/googleAuthService.js';
-import { sortCountries, sortCountryCodes, getCountryName, normalizeCountries } from '@/shared/utils/countryUtils.js';
+import { sortCountries, normalizeCountries } from '@/shared/utils/countryUtils.js';
 import { showSuccessToast, showErrorToast } from '@/shared/utils/sweetAlert.js';
 import Spinner from '@/shared/components/Spinner.jsx';
+import CountrySelect from '@/shared/components/CountrySelect.jsx';
+import DialCodeSelect from '@/shared/components/DialCodeSelect.jsx';
 import { Loader2, Shield } from 'lucide-react';
 
 export default function ProfileSettingsPanel({ itemVariants, onProfileLoaded }) {
@@ -30,7 +32,6 @@ export default function ProfileSettingsPanel({ itemVariants, onProfileLoaded }) 
     const [linkingGoogle, setLinkingGoogle] = useState(false);
     const [apiCountries, setApiCountries] = useState([]);
     const [selectedCountryCode, setSelectedCountryCode] = useState(null);
-    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [phoneVal, setPhoneVal] = useState('');
     const onProfileLoadedRef = useRef(onProfileLoaded);
     useEffect(() => {
@@ -307,58 +308,32 @@ export default function ProfileSettingsPanel({ itemVariants, onProfileLoaded }) 
                 </div>
                 <div className="flex flex-col items-start w-full">
                     <label className="text-xs text-slate-500 dark:text-slate-400 font-bold mb-2 text-start">{t('parentSettings.country')}</label>
-                    <select
-                        name="country"
-                        required
+                    <CountrySelect
+                        countries={apiCountries}
                         value={profileData.country || ''}
-                        onChange={handleProfileChange}
-                        className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700 text-slate-600 dark:text-slate-300 rounded-xl py-3.5 px-4 focus:outline-none focus:ring-2 focus:ring-[#0f7a6c]/50 transition-shadow text-sm font-medium text-start"
-                    >
-                        <option value="" disabled>{isRtl ? 'اختر الدولة' : 'Select Country'}</option>
-                        {apiCountries.map(c => (
-                            <option key={c.id || c._id} value={c.id || c._id}>
-                                {c.flag ? `${c.flag} ` : ''}{getCountryName(c, isRtl)}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={(val) => setProfileData((prev) => ({ ...prev, country: val }))}
+                        getOptionValue={(c) => String(c.id || c._id || '')}
+                        placeholder={isRtl ? 'اختر الدولة' : 'Select Country'}
+                        buttonClassName="bg-slate-50 dark:bg-slate-900 border-slate-100 dark:border-slate-700 rounded-xl py-3.5"
+                    />
                 </div>
                 <div className="flex flex-col items-start w-full">
                     <label className="text-xs text-slate-500 dark:text-slate-400 font-bold mb-2 text-start">{t('parentSettings.phone')}</label>
                     <div className="flex gap-3 w-full" dir="ltr">
-                        <div className="relative shrink-0">
-                            <button
-                                type="button"
-                                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                                className="h-12 flex items-center justify-center gap-2 px-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700 hover:border-slate-200 dark:hover:border-slate-600 rounded-xl transition-all text-sm font-semibold text-slate-600 dark:text-slate-300 cursor-pointer"
-                            >
-                                <span>{selectedCountryCode?.flag || '🌍'}</span>
-                                <span>{selectedCountryCode?.code ? `(${selectedCountryCode.code})` : ''}</span>
-                            </button>
-                            {isDropdownOpen && (
-                                <div className="absolute left-0 mt-2 z-10 w-48 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-800 py-2 max-h-60 overflow-y-auto animate-fadeIn">
-                                    {sortCountryCodes(apiCountries.filter(c => c.dialCode || c.phoneCode), isRtl).map((country) => {
-                                        const code = country.dialCode || country.phoneCode;
-                                        return (
-                                            <button
-                                                key={country.id || country._id || code}
-                                                type="button"
-                                                onClick={() => {
-                                                    setSelectedCountryCode({ code, flag: country.flag, name: country.name, nameEn: country.nameEn });
-                                                    setIsDropdownOpen(false);
-                                                }}
-                                                className="w-full px-4 py-2.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm transition-colors text-start"
-                                            >
-                                                <div className="flex items-center gap-2">
-                                                    <span>{country.flag}</span>
-                                                    <span className="text-xs">{getCountryName(country, isRtl)}</span>
-                                                </div>
-                                                <span className="font-semibold text-xs font-mono">{code}</span>
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                            )}
-                        </div>
+                        <DialCodeSelect
+                            countries={apiCountries}
+                            value={selectedCountryCode?.code || ''}
+                            onChange={(code, country) => {
+                                setSelectedCountryCode({
+                                    code,
+                                    flag: country?.flag || '🌐',
+                                    name: country?.name || '',
+                                    nameEn: country?.nameEn || '',
+                                });
+                            }}
+                            dropdownAlign="start"
+                            buttonClassName="bg-slate-50 dark:bg-slate-900 border-slate-100 dark:border-slate-700 rounded-xl"
+                        />
                         <input
                             type="tel"
                             value={phoneVal}

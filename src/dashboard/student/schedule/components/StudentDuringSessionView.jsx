@@ -112,7 +112,7 @@ export default React.memo(function StudentDuringSessionView({
         className="w-full flex-1 min-h-0 h-full overflow-hidden"
         onRefreshJoinData={onRefreshJoinData}
         isRefreshing={isRefreshing}
-        showExternalJoinButton={false}
+        showExternalJoinButton={true}
       />
     </div>
   );

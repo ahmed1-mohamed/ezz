@@ -1,6 +1,8 @@
-import { useState, useRef, useMemo, useEffect } from 'react'
-import { Camera, Image as ImageIcon, Loader2 } from 'lucide-react'
-import { sortCountries, getCountryName, searchCountriesBackend } from '@/shared/utils/countryUtils'
+import { useState, useRef, useMemo } from 'react'
+import { Camera, Image as ImageIcon } from 'lucide-react'
+import { sortCountries } from '@/shared/utils/countryUtils'
+import CountrySelect from '@/shared/components/CountrySelect.jsx'
+import DialCodeSelect from '@/shared/components/DialCodeSelect.jsx'
 
 export default function IdentityInfoCard({
   formData,
@@ -12,53 +14,9 @@ export default function IdentityInfoCard({
 }) {
   const fileInputRef = useRef(null)
   const [photoPreview, setPhotoPreview] = useState(formData.photoUrl || null)
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false)
-  const [countrySearch, setCountrySearch] = useState('')
-  const [searchResults, setSearchResults] = useState(null)
-  const [isSearching, setIsSearching] = useState(false)
   const sortedCountries = useMemo(() => {
     return sortCountries(countries, isRtl)
   }, [countries, isRtl])
-  useEffect(() => {
-    if (!countrySearch.trim()) {
-      setSearchResults(null)
-      setIsSearching(false)
-      return
-    }
-    setIsSearching(true)
-    let isCancelled = false
-    const timer = setTimeout(() => {
-      searchCountriesBackend(countrySearch)
-        .then((res) => {
-          if (!isCancelled) {
-            setSearchResults(res)
-            setIsSearching(false)
-          }
-        })
-        .catch(() => {
-          if (!isCancelled) {
-            setIsSearching(false)
-          }
-        })
-    }, 250)
-    return () => {
-      isCancelled = true
-      clearTimeout(timer)
-    }
-  }, [countrySearch])
-  const displayedCountries = useMemo(() => {
-    const list = searchResults !== null ? searchResults : sortedCountries
-    return sortCountries(list, isRtl)
-  }, [searchResults, sortedCountries, isRtl])
-  const selectedPhoneCountry = useMemo(() => {
-    const pfxNorm = String(formData.phonePrefix || '').replace(/\+/g, '').trim()
-    if (!pfxNorm) return null
-    const found = sortedCountries.find(c => {
-      const cPhoneNorm = String(c.dialCode || c.phoneCode || '').replace(/\+/g, '').trim()
-      return cPhoneNorm && cPhoneNorm === pfxNorm
-    })
-    return found || (formData.phonePrefix ? { phoneCode: formData.phonePrefix, dialCode: formData.phonePrefix, flag: '🌐' } : null)
-  }, [sortedCountries, formData.phonePrefix])
   const handlePhotoClick = () => {
     fileInputRef.current?.click()
   }
@@ -71,9 +29,6 @@ export default function IdentityInfoCard({
     }
   }
   const selectCountryCode = (country) => {
-    setIsDropdownOpen(false)
-    setCountrySearch('')
-    setSearchResults(null)
     const pfx = String(country.dialCode || country.phoneCode || country.code || '');
     const prefixWithPlus = pfx.startsWith('+') ? pfx : `+${pfx}`;
     onChange('phonePrefix', prefixWithPlus)
@@ -174,64 +129,15 @@ export default function IdentityInfoCard({
           {t('adminDashboard.managers.addSupervisorScreen.phone', 'رقم الهاتف')}
         </label>
         <div className="flex gap-3" dir="ltr">
-          <div className="relative shrink-0">
-            <button
-              type="button"
-              aria-label={isRtl ? 'اختر رمز الدولة' : 'Select country code'}
-              aria-expanded={isDropdownOpen}
-              aria-haspopup="listbox"
-              onClick={() => {
-                setIsDropdownOpen(!isDropdownOpen);
-                if (isDropdownOpen) setCountrySearch('');
-              }}
-              className="h-12 flex items-center justify-center gap-2 px-3 bg-[#f3f7f6] dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-900 border border-transparent rounded-2xl transition-all text-sm font-semibold text-slate-800 dark:text-slate-200 cursor-pointer"
-            >
-              <span aria-hidden="true">{selectedPhoneCountry?.flag || '🌐'}</span>
-              <span aria-hidden="true">{(selectedPhoneCountry?.dialCode || selectedPhoneCountry?.phoneCode) ? `(${selectedPhoneCountry.dialCode || selectedPhoneCountry.phoneCode})` : (formData.phonePrefix ? `(${formData.phonePrefix})` : '')}</span>
-            </button>
-            {isDropdownOpen && (
-              <div role="listbox" className="absolute left-0 mt-2 z-20 w-56 bg-white dark:bg-slate-950 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-855 py-2 max-h-60 overflow-y-auto animate-fadeIn">
-                <div className="px-3 pb-2 pt-1 border-b border-slate-100 dark:border-slate-800/60 sticky top-0 bg-white dark:bg-slate-950 z-10">
-                  <label htmlFor="countrySearchInput" className="sr-only">
-                    {isRtl ? 'بحث...' : 'Search...'}
-                  </label>
-                  <input
-                    id="countrySearchInput"
-                    type="search"
-                    value={countrySearch}
-                    onChange={(e) => setCountrySearch(e.target.value)}
-                    placeholder={isRtl ? 'بحث...' : 'Search...'}
-                    className="w-full px-2.5 py-1.5 bg-[#f3f7f6] dark:bg-slate-900 text-xs rounded-xl outline-none text-slate-800 dark:text-slate-200 border border-transparent focus:border-brand-500"
-                  />
-                </div>
-                {isSearching ? (
-                  <div className="flex items-center justify-center py-4 text-slate-400 gap-2 text-xs">
-                    <Loader2 className="w-4 h-4 animate-spin text-brand-500" />
-                    <span>{isRtl ? 'جاري البحث في قاعدة البيانات...' : 'Searching database...'}</span>
-                  </div>
-                ) : displayedCountries.length === 0 ? (
-                  <div className="text-center py-4 text-xs font-semibold text-slate-400 dark:text-slate-500">
-                    {isRtl ? 'لا توجد نتائج مطابقة' : 'No matching results'}
-                  </div>
-                ) : (
-                  displayedCountries.map((country) => (
-                    <button
-                      key={country.id || country._id}
-                      type="button"
-                      onClick={() => selectCountryCode(country)}
-                      className="w-full flex items-center justify-between px-4 py-2.5 text-sm hover:bg-[#f9fbfb] dark:hover:bg-slate-900 transition-colors text-slate-700 dark:text-slate-300 border-b last:border-b-0 border-slate-50 dark:border-slate-800/60 font-semibold cursor-pointer"
-                    >
-                      <span>{getCountryName(country, isRtl)}</span>
-                      <span className="flex items-center gap-2">
-                        <span className="text-slate-400 dark:text-slate-500 font-medium" dir="ltr">{country.dialCode || country.phoneCode}</span>
-                        <span className="text-lg">{country.flag}</span>
-                      </span>
-                    </button>
-                  ))
-                )}
-              </div>
-            )}
-          </div>
+          <DialCodeSelect
+            countries={sortedCountries}
+            value={formData.phonePrefix || ''}
+            onChange={(dial, countryObj) => {
+              selectCountryCode(countryObj || { dialCode: dial, code: dial })
+            }}
+            dropdownAlign="start"
+            buttonClassName="bg-[#f3f7f6] dark:bg-slate-950 border-transparent"
+          />
           <input
             id="phoneInput"
             type="tel"
@@ -243,23 +149,17 @@ export default function IdentityInfoCard({
         </div>
       </div>
       <div>
-        <label htmlFor="countrySelectInput" className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">
+        <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">
           {isRtl ? 'الدولة' : 'Country'}
         </label>
-        <select
-          id="countrySelectInput"
-          required
+        <CountrySelect
+          countries={sortedCountries}
           value={formData.countryId || ''}
-          onChange={(e) => onChange('countryId', e.target.value)}
-          className="w-full bg-[#f3f7f6] dark:bg-slate-950 border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-2xl py-3 px-4 outline-none transition-all text-sm cursor-pointer text-start"
-        >
-          <option value="" disabled>{isRtl ? 'اختر الدولة' : 'Select Country'}</option>
-          {sortedCountries.map((country) => (
-            <option key={country.id || country._id} value={country.id || country._id}>
-              {getCountryName(country, isRtl)} {country.flag}
-            </option>
-          ))}
-        </select>
+          onChange={(val) => onChange('countryId', val)}
+          getOptionValue={(c) => String(c.id || c._id || '')}
+          placeholder={isRtl ? 'اختر الدولة' : 'Select Country'}
+          buttonClassName="bg-[#f3f7f6] dark:bg-slate-950 border-transparent"
+        />
       </div>
     </div>
   )

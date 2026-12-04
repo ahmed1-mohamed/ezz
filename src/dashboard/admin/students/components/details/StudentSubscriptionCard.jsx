@@ -10,11 +10,9 @@ const formatDate = (value, isRtl) => {
 export default function StudentSubscriptionCard({ student, isRtl, className = '' }) {
   const rawBalance = student?.sessionsBalance
   const isObj = typeof rawBalance === 'object' && rawBalance !== null
-  const total = isObj ? Number(rawBalance.total || 0) : Number(rawBalance || 0)
+  const remaining = isObj ? Number(rawBalance.total || 0) : Number(rawBalance || 0)
   const used = isObj ? Number(rawBalance.used || 0) : 0
-  const remaining = isObj
-    ? (rawBalance.remaining !== undefined ? Number(rawBalance.remaining) : Math.max(0, total - used))
-    : Number(rawBalance || 0)
+  const totalSessions = remaining + used
   const manualAdded = isObj ? Number(rawBalance.manualAddedThisMonth || 0) : 0
   const sub = student?.lastSubscription || null
   const subName = sub
@@ -60,7 +58,7 @@ export default function StudentSubscriptionCard({ student, isRtl, className = ''
             {isRtl ? 'إجمالي الحصص' : 'Total Sessions'}
           </span>
           <span className="text-xl font-black text-slate-700 dark:text-slate-200 block">
-            {total || (remaining + used)} {isRtl ? 'حصة' : 'Sessions'}
+            {totalSessions} {isRtl ? 'حصة' : 'Sessions'}
           </span>
         </div>
       </div>

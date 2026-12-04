@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import {
   User,
   Mail,
-  Globe,
   Phone,
   Camera,
   Lock,
@@ -27,6 +26,8 @@ import { triggerGoogleAuth } from '@/shared/services/googleAuthService.js';
 import { showSuccessToast, showErrorToast } from '@/shared/utils/sweetAlert.js';
 import LanguageAppearancePanel from '@/shared/components/LanguageAppearancePanel.jsx';
 import Spinner from '@/shared/components/Spinner.jsx';
+import CountrySelect from '@/shared/components/CountrySelect.jsx';
+import DialCodeSelect from '@/shared/components/DialCodeSelect.jsx';
 
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 const DEFAULT_DIAL_CODE = '+966';
@@ -521,41 +522,28 @@ export default function ParentSettings() {
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
                 {t('parentSettings.country', 'الدولة')}
               </label>
-              <div className="relative">
-                <select
-                  value={profileForm.country}
-                  onChange={(e) => handleCountryChange(e.target.value)}
-                  className="w-full px-4 py-3 pe-10 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white outline-none focus:ring-2 focus:ring-[#0f7a6c]/20 focus:border-[#0f7a6c] transition-all cursor-pointer text-start"
-                >
-                  <option value="">{t('common.selectCountry', 'اختر الدولة...')}</option>
-                  {apiCountries.map((c) => (
-                    <option key={c.id || c._id} value={c.id || c._id}>
-                      {c.flag ? `${c.flag} ` : ''}
-                      {isRtl ? c.name : (c.nameEn || c.name)}
-                    </option>
-                  ))}
-                </select>
-                <div className={`absolute top-1/2 -translate-y-1/2 ${isRtl ? 'left-3.5' : 'right-3.5'} text-slate-400 pointer-events-none`}>
-                  <Globe className="w-4 h-4" />
-                </div>
-              </div>
+              <CountrySelect
+                showGlobeIcon
+                countries={apiCountries}
+                value={profileForm.country}
+                onChange={(val) => handleCountryChange(val)}
+                getOptionValue={(c) => String(c.id || c._id || '')}
+                placeholder={t('common.selectCountry', 'اختر الدولة...')}
+                buttonClassName="bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+              />
             </div>
             <div className="space-y-1.5 md:col-span-2">
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
                 {t('parentSettings.phone', 'رقم الهاتف')}
               </label>
               <div className="flex items-center gap-2" dir="ltr">
-                <select
+                <DialCodeSelect
+                  countries={apiCountries}
                   value={selectedDialCode}
-                  onChange={(e) => handleDialCodeChange(e.target.value)}
-                  className="px-3 py-3 min-w-[110px] sm:min-w-[130px] rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-white outline-none focus:ring-2 focus:ring-[#0f7a6c]/20 focus:border-[#0f7a6c] transition-all cursor-pointer shrink-0"
-                >
-                  {apiCountries.map((c) => (
-                    <option key={c.id || c._id} value={c.dialCode || c.phoneCode || DEFAULT_DIAL_CODE}>
-                      {c.flag ? `${c.flag} ` : ''}{c.dialCode || c.phoneCode || DEFAULT_DIAL_CODE} ({isRtl ? c.name : (c.nameEn || c.name)})
-                    </option>
-                  ))}
-                </select>
+                  onChange={(dial) => handleDialCodeChange(dial)}
+                  dropdownAlign="start"
+                  buttonClassName="bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                />
                 <div className="relative flex-1">
                   <input
                     type="tel"
