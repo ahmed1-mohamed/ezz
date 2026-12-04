@@ -1,6 +1,7 @@
 import React from 'react';
-import { Search, ChevronDown } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import AppSelect from '@/shared/components/AppSelect.jsx';
 
 export default React.memo(function TeacherCurriculaFilterBar({
   searchQuery = '',
@@ -56,36 +57,28 @@ export default React.memo(function TeacherCurriculaFilterBar({
           <label className="text-xs font-black text-slate-700 dark:text-slate-300">
             {t('teacherCurricula.groupLabel', 'المجموعة الدراسية')}
           </label>
-          <div className="relative">
-            <select
-              value={selectedGroup}
-              onChange={(e) => onGroupChange(e.target.value)}
-              className="w-full appearance-none px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold text-slate-700 dark:text-slate-200 outline-none focus:border-[#00594C] transition-colors cursor-pointer"
-            >
-              <option value="">{t('teacherCurricula.allGroups', 'جميع المجموعات')}</option>
-              {groups.map((g) => (
-                <option key={g.id} value={g.id}>{g.name}</option>
-              ))}
-            </select>
-            <ChevronDown size={14} className="absolute top-1/2 -translate-y-1/2 end-3 text-slate-400 pointer-events-none" />
-          </div>
+          <AppSelect
+            value={selectedGroup}
+            onChange={(e) => onGroupChange(e.target.value)}
+          >
+            <option value="">{t('teacherCurricula.allGroups', 'جميع المجموعات')}</option>
+            {groups.map((g) => (
+              <option key={g.id} value={g.id}>{g.name}</option>
+            ))}
+          </AppSelect>
         </div>
         <div className="md:col-span-3 space-y-1.5 text-start">
           <label className="text-xs font-black text-slate-700 dark:text-slate-300">
             {t('teacherCurricula.levelLabel', 'المستوى')}
           </label>
-          <div className="relative">
-            <select
-              value={selectedLevel}
-              onChange={(e) => onLevelChange(e.target.value)}
-              className="w-full appearance-none px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold text-slate-700 dark:text-slate-200 outline-none focus:border-[#00594C] transition-colors cursor-pointer"
-            >
-              {levels.map((lv) => (
-                <option key={lv.value} value={lv.value}>{lv.label}</option>
-              ))}
-            </select>
-            <ChevronDown size={14} className="absolute top-1/2 -translate-y-1/2 end-3 text-slate-400 pointer-events-none" />
-          </div>
+          <AppSelect
+            value={selectedLevel}
+            onChange={(e) => onLevelChange(e.target.value)}
+          >
+            {levels.map((lv) => (
+              <option key={lv.value} value={lv.value}>{lv.label}</option>
+            ))}
+          </AppSelect>
         </div>
       </div>
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-1">

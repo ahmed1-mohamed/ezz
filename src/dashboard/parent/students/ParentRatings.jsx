@@ -10,10 +10,10 @@ import {
   History,
   CheckCircle2,
   Clock,
-   HelpCircle,
-  ChevronDown,
+  HelpCircle,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import AppSelect from '@/shared/components/AppSelect';
 import { useQuery } from '@tanstack/react-query';
 import { parentApi } from '@/shared/services/api/parentApi';
 import { parentTeacherEvaluationsApi } from '@/shared/services/api/parentTeacherEvaluationsApi';
@@ -541,25 +541,21 @@ export default function ParentRatings() {
               <label className="text-xs text-slate-500 dark:text-slate-400 font-medium text-start w-full">
                 {t('parent.schedule.selectStudent', 'اختر الابن')}
               </label>
-              <div className="relative w-full">
-                <select
-                  value={selectedStudent}
-                  onChange={handleStudentChange}
-                  className="w-full appearance-none bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-2xl py-2.5 px-4 pe-10 focus:outline-none focus:ring-2 focus:ring-[#0f7a6c]/50 transition-shadow cursor-pointer text-xs sm:text-sm font-bold"
-                >
-                  <option value="all">{t('parent.ratings.allStudents', 'جميع الأبناء')}</option>
-                  {studentsList.map((s) => {
-                    const id = s.student_id || s.user_id || s.id || s._id;
-                    const name = extractSafeText(s.name, isRtl) || '-';
-                    return (
-                      <option key={id} value={id}>
-                        {name}
-                      </option>
-                    );
-                  })}
-                </select>
-                <ChevronDown className="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 end-3.5 pointer-events-none" />
-              </div>
+              <AppSelect
+                value={selectedStudent}
+                onChange={handleStudentChange}
+              >
+                <option value="all">{t('parent.ratings.allStudents', 'جميع الأبناء')}</option>
+                {studentsList.map((s) => {
+                  const id = s.student_id || s.user_id || s.id || s._id;
+                  const name = extractSafeText(s.name, isRtl) || '-';
+                  return (
+                    <option key={id} value={id}>
+                      {name}
+                    </option>
+                  );
+                })}
+              </AppSelect>
             </div>
           </div>
           {isLoadingStudents ? (

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, Users } from 'lucide-react';
+import { Users } from 'lucide-react';
+import AppSelect from '@/shared/components/AppSelect';
 
 export default function EvaluationSelectionCard({
   groupsList,
@@ -27,59 +28,45 @@ export default function EvaluationSelectionCard({
           <label className="block text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">
             {t('teacherEvaluations.studyGroup', 'المجموعة الدراسية')}
           </label>
-          <div className="relative">
-            <select
-              value={activeGroupId}
-              onChange={(e) => onSelectGroup(e.target.value)}
-              disabled={isLoadingGroups || groupsList.length === 0}
-              className="w-full appearance-none px-4 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700 text-xs sm:text-sm text-slate-700 dark:text-slate-200 font-semibold focus:outline-none focus:border-[#00594C] cursor-pointer disabled:opacity-60"
-            >
-              {groupsList.length === 0 ? (
-                <option value="">
-                  {t('teacherEvaluations.noGroupsAvailable', 'لا توجد مجموعات متاحة حالياً')}
+          <AppSelect
+            value={activeGroupId}
+            onChange={(e) => onSelectGroup(e.target.value)}
+            disabled={isLoadingGroups || groupsList.length === 0}
+          >
+            {groupsList.length === 0 ? (
+              <option value="">
+                {t('teacherEvaluations.noGroupsAvailable', 'لا توجد مجموعات متاحة حالياً')}
+              </option>
+            ) : (
+              groupsList.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
                 </option>
-              ) : (
-                groupsList.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.name}
-                  </option>
-                ))
-              )}
-            </select>
-            <ChevronDown
-              size={16}
-              className="absolute end-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
-            />
-          </div>
+              ))
+            )}
+          </AppSelect>
         </div>
         <div className="space-y-1.5">
           <label className="block text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">
             {t('teacherEvaluations.session', 'الحصة')}
           </label>
-          <div className="relative">
-            <select
-              value={activeSessionId}
-              onChange={(e) => onSelectSession(e.target.value)}
-              disabled={isSessionsLoading || sessionsList.length === 0}
-              className="w-full appearance-none px-4 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700 text-xs sm:text-sm text-slate-700 dark:text-slate-200 font-semibold focus:outline-none focus:border-[#00594C] cursor-pointer disabled:opacity-60"
-            >
-              {sessionsList.length === 0 ? (
-                <option value="">
-                  {t('teacherEvaluations.noPendingSessions', 'لا توجد حصص بحاجة إلى تقييم لهذه المجموعة')}
+          <AppSelect
+            value={activeSessionId}
+            onChange={(e) => onSelectSession(e.target.value)}
+            disabled={isSessionsLoading || sessionsList.length === 0}
+          >
+            {sessionsList.length === 0 ? (
+              <option value="">
+                {t('teacherEvaluations.noPendingSessions', 'لا توجد حصص بحاجة إلى تقييم لهذه المجموعة')}
+              </option>
+            ) : (
+              sessionsList.map((sess) => (
+                <option key={sess.id} value={sess.id}>
+                  {sess.name} {sess.date ? `(${sess.date})` : ''}
                 </option>
-              ) : (
-                sessionsList.map((sess) => (
-                  <option key={sess.id} value={sess.id}>
-                    {sess.name} {sess.date ? `(${sess.date})` : ''}
-                  </option>
-                ))
-              )}
-            </select>
-            <ChevronDown
-              size={16}
-              className="absolute end-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
-            />
-          </div>
+              ))
+            )}
+          </AppSelect>
         </div>
       </div>
       <div className="space-y-2.5 pt-1">

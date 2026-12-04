@@ -5,6 +5,7 @@ import { useMutation } from '@tanstack/react-query';
 import { X, Star, AlertCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { teacherEvaluationsApi } from '@/shared/services/api/teacherEvaluationsApi';
+import AppSelect from '@/shared/components/AppSelect';
 
 const RATING_STARS = [1, 2, 3, 4, 5];
 
@@ -118,10 +119,9 @@ export default function InSessionEvaluationModal({ isOpen, onClose, session }) {
             <label className="text-xs font-bold text-slate-700 dark:text-slate-200 block">
               {t('teacherLive.chooseStudentLabel', 'اختر الطالب')} *
             </label>
-            <select
+            <AppSelect
               value={selectedStudentId}
               onChange={(e) => setSelectedStudentId(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f7a6c]"
               required
             >
               <option value="">{t('teacherLive.selectStudentPlaceholder', '-- اختر طالباً --')}</option>
@@ -130,7 +130,7 @@ export default function InSessionEvaluationModal({ isOpen, onClose, session }) {
                   {stu.name}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
           <div className="space-y-2">
             <label className="text-xs font-bold text-slate-700 dark:text-slate-200 block">

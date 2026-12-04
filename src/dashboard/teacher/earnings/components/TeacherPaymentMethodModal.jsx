@@ -15,6 +15,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { hasRealProofImage } from '@/shared/utils/paymentMethodUtils';
+import AppSelect from '@/shared/components/AppSelect.jsx';
 
 const METHOD_TYPES = [
   { id: 'bank_transfer', labelKey: 'teacher.earnings.methods.types.bank_transfer', defaultLabel: 'حساب بنكي', icon: Building2 },
@@ -435,18 +436,17 @@ function TeacherPaymentMethodDialogContent({
                 <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
                   {t('teacher.earnings.modal.walletProviderLabel', 'اسم شركة المحفظة')} *
                 </label>
-                <select
+                <AppSelect
                   name="walletProvider"
                   value={formData.walletProvider}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#005953]"
                 >
                   {WALLET_PROVIDERS.map((provider) => (
                     <option key={provider.id} value={provider.id}>
                       {t(provider.labelKey, provider.defaultLabel)}
                     </option>
                   ))}
-                </select>
+                </AppSelect>
               </div>
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-700 dark:text-slate-300">

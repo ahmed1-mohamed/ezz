@@ -6,7 +6,6 @@ import {
   AlertCircle,
   User,
   Mail,
-  ChevronDown,
   BookOpen,
   Sparkles,
   Clock,
@@ -15,6 +14,7 @@ import {
 } from 'lucide-react'
 import CountryPhoneInput from '@/shared/components/CountryPhoneInput.jsx'
 import CountrySelect from '@/shared/components/CountrySelect.jsx'
+import AppSelect from '@/shared/components/AppSelect.jsx'
 import ContactInfoCards from '@/shared/components/ContactInfoCards.jsx'
 import { trackWhatsAppConversion } from '@/shared/utils/analytics'
 import { DEFAULT_DAYS, DEFAULT_TIMES } from './trialSessionConstants'
@@ -252,13 +252,12 @@ function TrialSessionForm({
                   {t('trialSessionLanding.form.curriculum', 'المنهج الدراسي المراد تجربته')} *
                 </label>
                 <div className="relative">
-                  <select
+                  <AppSelect
                     value={formData.curriculum}
                     onChange={(e) => onInputChange('curriculum', e.target.value)}
                     required
-                    className={`w-full px-4 py-3 sm:py-3.5 ps-11 pe-10 rounded-2xl border text-xs sm:text-sm font-medium bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-white transition-all appearance-none cursor-pointer focus:ring-2 focus:ring-[#00695C] focus:outline-hidden ${
-                      errors.curriculum ? 'border-rose-400 bg-rose-50/30' : 'border-slate-200 dark:border-slate-700'
-                    }`}
+                    error={Boolean(errors.curriculum)}
+                    buttonClassName="ps-11 py-3 sm:py-3.5"
                   >
                     <option value="">{t('trialSessionLanding.form.selectCurriculum', '-- اختر المنهج --')}</option>
                     {curriculaList.map((curr) => {
@@ -271,12 +270,9 @@ function TrialSessionForm({
                         </option>
                       )
                     })}
-                  </select>
-                  <div className="absolute inset-y-0 start-3.5 flex items-center pointer-events-none text-slate-400">
+                  </AppSelect>
+                  <div className="absolute inset-y-0 start-3.5 flex items-center pointer-events-none text-slate-400 z-10">
                     <BookOpen size={18} />
-                  </div>
-                  <div className="absolute inset-y-0 end-3.5 flex items-center pointer-events-none text-slate-400">
-                    <ChevronDown size={18} />
                   </div>
                 </div>
                 {errors.curriculum && <p className="text-[11px] font-bold text-rose-500 mt-1">{errors.curriculum}</p>}
@@ -311,13 +307,13 @@ function TrialSessionForm({
                   {t('trialSessionLanding.form.preferredDay', 'اليوم المفضل للحصة')} *
                 </label>
                 <div className="relative">
-                  <select
+                  <AppSelect
                     value={formData.preferredDay}
                     onChange={(e) => onInputChange('preferredDay', e.target.value)}
                     required
-                    className={`w-full px-4 py-3 sm:py-3.5 ps-11 pe-10 rounded-2xl border text-xs sm:text-sm font-medium bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-white transition-all appearance-none cursor-pointer focus:ring-2 focus:ring-[#00695C] focus:outline-hidden ${
-                      errors.preferredDay ? 'border-rose-400 bg-rose-50/30' : 'border-slate-200 dark:border-slate-700'
-                    }`}
+                    error={Boolean(errors.preferredDay)}
+                    buttonClassName="ps-11 py-3 sm:py-3.5"
+                    searchable={false}
                   >
                     <option value="">{t('trialSessionLanding.form.selectDay', '-- اختر اليوم المفضل --')}</option>
                     {DEFAULT_DAYS.map((day) => (
@@ -325,12 +321,9 @@ function TrialSessionForm({
                         {isRtl ? day.labelAr : day.labelEn}
                       </option>
                     ))}
-                  </select>
-                  <div className="absolute inset-y-0 start-3.5 flex items-center pointer-events-none text-slate-400">
+                  </AppSelect>
+                  <div className="absolute inset-y-0 start-3.5 flex items-center pointer-events-none text-slate-400 z-10">
                     <Calendar size={18} />
-                  </div>
-                  <div className="absolute inset-y-0 end-3.5 flex items-center pointer-events-none text-slate-400">
-                    <ChevronDown size={18} />
                   </div>
                 </div>
                 {errors.preferredDay && <p className="text-[11px] font-bold text-rose-500 mt-1">{errors.preferredDay}</p>}
@@ -340,13 +333,13 @@ function TrialSessionForm({
                   {t('trialSessionLanding.form.preferredTime', 'الوقت المفضل للحصة')} *
                 </label>
                 <div className="relative">
-                  <select
+                  <AppSelect
                     value={formData.preferredTime}
                     onChange={(e) => onInputChange('preferredTime', e.target.value)}
                     required
-                    className={`w-full px-4 py-3 sm:py-3.5 ps-11 pe-10 rounded-2xl border text-xs sm:text-sm font-medium bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-white transition-all appearance-none cursor-pointer focus:ring-2 focus:ring-[#00695C] focus:outline-hidden ${
-                      errors.preferredTime ? 'border-rose-400 bg-rose-50/30' : 'border-slate-200 dark:border-slate-700'
-                    }`}
+                    error={Boolean(errors.preferredTime)}
+                    buttonClassName="ps-11 py-3 sm:py-3.5"
+                    searchable={false}
                   >
                     <option value="">{t('trialSessionLanding.form.selectTime', '-- اختر الفترة المناسبة --')}</option>
                     {DEFAULT_TIMES.map((time) => (
@@ -354,12 +347,9 @@ function TrialSessionForm({
                         {isRtl ? time.labelAr : time.labelEn}
                       </option>
                     ))}
-                  </select>
-                  <div className="absolute inset-y-0 start-3.5 flex items-center pointer-events-none text-slate-400">
+                  </AppSelect>
+                  <div className="absolute inset-y-0 start-3.5 flex items-center pointer-events-none text-slate-400 z-10">
                     <Clock size={18} />
-                  </div>
-                  <div className="absolute inset-y-0 end-3.5 flex items-center pointer-events-none text-slate-400">
-                    <ChevronDown size={18} />
                   </div>
                 </div>
                 {errors.preferredTime && <p className="text-[11px] font-bold text-rose-500 mt-1">{errors.preferredTime}</p>}

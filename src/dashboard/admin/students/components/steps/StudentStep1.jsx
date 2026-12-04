@@ -1,6 +1,7 @@
 ﻿import { Upload, Calendar } from 'lucide-react'
 import CountrySelect from '@/shared/components/CountrySelect.jsx'
 import DialCodeSelect from '@/shared/components/DialCodeSelect.jsx'
+import AppSelect from '@/shared/components/AppSelect.jsx'
 
 export default function StudentStep1({
   formData,
@@ -159,11 +160,10 @@ export default function StudentStep1({
         <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">
           {isRtl ? 'المستوى التعليمي للطالب *' : 'Student Educational Level *'}
         </label>
-        <select
+        <AppSelect
           required
           value={formData.studentLevel}
           onChange={(e) => handleChange('studentLevel', e.target.value)}
-          className="w-full bg-[#f3f7f6] dark:bg-slate-950 border border-transparent focus:border-brand-500/20 focus:bg-white dark:focus:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-2xl py-3.5 px-4 outline-none transition-all text-sm cursor-pointer"
         >
           <option value="" disabled>{isRtl ? 'اختر المستوى التعليمي' : 'Select Educational Level'}</option>
           {levels.map((lvl) => {
@@ -177,7 +177,7 @@ export default function StudentStep1({
               </option>
             )
           })}
-        </select>
+        </AppSelect>
       </div>
     </div>
   )

@@ -20,6 +20,7 @@ import { toast } from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { teachersApi } from '@/shared/services/api/teachersApi'
 import { formatPaymentMethodInfo } from '@/shared/utils/paymentMethodUtils'
+import AppSelect from '@/shared/components/AppSelect'
 
 function renderMethodIcon(iconType) {
   if (iconType === 'bank') return <Landmark size={18} className="text-[#0f7a6c] dark:text-emerald-400" />
@@ -215,11 +216,11 @@ export default function AdminRecordPayoutModal({
                 {p('selectTeacher', 'اختر المعلم')} <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <select
+                <AppSelect
                   value={selectedTeacherId}
                   onChange={(e) => setSelectedTeacherId(e.target.value)}
                   required
-                  className={`w-full py-2.5 ${isRtl ? 'pr-9 pl-3' : 'pl-9 pr-3'} rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0f7a6c]/30`}
+                  buttonClassName={`${isRtl ? 'pr-9 pl-3' : 'pl-9 pr-3'}`}
                 >
                   <option value="">{p('selectEligibleTeacher', '-- اختر المعلم المستحق --')}</option>
                   {teachersList.map((tItem) => {
@@ -233,8 +234,8 @@ export default function AdminRecordPayoutModal({
                       </option>
                     )
                   })}
-                </select>
-                <GraduationCap size={16} className={`absolute ${isRtl ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none`} />
+                </AppSelect>
+                <GraduationCap size={16} className={`absolute ${isRtl ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none z-10`} />
               </div>
             </div>
           )}

@@ -19,6 +19,7 @@ import {
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import Spinner from '@/shared/components/Spinner'
+import AppSelect from '@/shared/components/AppSelect'
 import useDebounce from '@/shared/hooks/useDebounce'
 import { showSuccessToast, showErrorToast, showDeleteConfirm } from '@/shared/utils/sweetAlert'
 import { useAdminPermissions } from '@/shared/hooks/useAdminPermissions'
@@ -269,43 +270,47 @@ export default function AdminEvaluationsList() {
           <Search size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <select
-            value={selectedTeacherId}
-            onChange={(e) => {
-              setSelectedTeacherId(e.target.value)
-              setCurrentPage(1)
-            }}
-            className="px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-850 text-slate-700 dark:text-slate-200 text-xs font-bold focus:outline-hidden focus:ring-2 focus:ring-[#0f7a6c]"
-          >
-            <option value="">{isRtl ? 'جميع المعلمين' : 'All Teachers'}</option>
-            {teachersList.map((t) => {
-              const tid = t.id || t._id || t.teacher_id
-              const tname = typeof t.name === 'object'
-                ? (isRtl ? t.name.ar || t.name.en : t.name.en || t.name.ar)
-                : (t.displayName || t.name || (isRtl ? 'معلم' : 'Teacher'))
-              return (
-                <option key={tid} value={tid}>
-                  {tname}
-                </option>
-              )
-            })}
-          </select>
-          <select
-            value={ratingFilter}
-            onChange={(e) => {
-              setRatingFilter(e.target.value)
-              setCurrentPage(1)
-            }}
-            className="px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-850 text-slate-700 dark:text-slate-200 text-xs font-bold focus:outline-hidden focus:ring-2 focus:ring-[#0f7a6c]"
-          >
-            <option value="all">{isRtl ? 'جميع مستويات التقييم' : 'All Ratings'}</option>
-            <option value="excellent">{isRtl ? 'ممتاز' : 'Excellent'}</option>
-            <option value="very_good">{isRtl ? 'جيد جداً' : 'Very Good'}</option>
-            <option value="good">{isRtl ? 'جيد' : 'Good'}</option>
-            <option value="acceptable">{isRtl ? 'مقبول' : 'Acceptable'}</option>
-            <option value="poor">{isRtl ? 'ضعيف' : 'Poor'}</option>
-            <option value="needs_improvement">{isRtl ? 'يحتاج للتطور' : 'Needs Improvement'}</option>
-          </select>
+          <div className="min-w-[170px]">
+            <AppSelect
+              value={selectedTeacherId}
+              onChange={(e) => {
+                setSelectedTeacherId(e.target.value)
+                setCurrentPage(1)
+              }}
+              size="sm"
+            >
+              <option value="">{isRtl ? 'جميع المعلمين' : 'All Teachers'}</option>
+              {teachersList.map((t) => {
+                const tid = t.id || t._id || t.teacher_id
+                const tname = typeof t.name === 'object'
+                  ? (isRtl ? t.name.ar || t.name.en : t.name.en || t.name.ar)
+                  : (t.displayName || t.name || (isRtl ? 'معلم' : 'Teacher'))
+                return (
+                  <option key={tid} value={tid}>
+                    {tname}
+                  </option>
+                )
+              })}
+            </AppSelect>
+          </div>
+          <div className="min-w-[170px]">
+            <AppSelect
+              value={ratingFilter}
+              onChange={(e) => {
+                setRatingFilter(e.target.value)
+                setCurrentPage(1)
+              }}
+              size="sm"
+            >
+              <option value="all">{isRtl ? 'جميع مستويات التقييم' : 'All Ratings'}</option>
+              <option value="excellent">{isRtl ? 'ممتاز' : 'Excellent'}</option>
+              <option value="very_good">{isRtl ? 'جيد جداً' : 'Very Good'}</option>
+              <option value="good">{isRtl ? 'جيد' : 'Good'}</option>
+              <option value="acceptable">{isRtl ? 'مقبول' : 'Acceptable'}</option>
+              <option value="poor">{isRtl ? 'ضعيف' : 'Poor'}</option>
+              <option value="needs_improvement">{isRtl ? 'يحتاج للتطور' : 'Needs Improvement'}</option>
+            </AppSelect>
+          </div>
           {(selectedTeacherId || ratingFilter !== 'all' || searchQuery) && (
             <button
               type="button"

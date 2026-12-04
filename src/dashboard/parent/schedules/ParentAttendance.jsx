@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import {
   ChevronRight,
   ChevronLeft,
-  ChevronDown,
   CheckCircle2,
   XCircle,
   Clock,
@@ -16,6 +15,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { parentApi } from '@/shared/services/api/parentApi';
+import AppSelect from '@/shared/components/AppSelect';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -366,22 +366,20 @@ export default function ParentAttendance() {
           </p>
         </div>
         <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-          <div className="relative w-full sm:w-60">
-            <select
+          <div className="w-full sm:w-60">
+            <AppSelect
               value={selectedStudentId}
               onChange={(e) => {
                 setIsLoading(true);
                 setSelectedStudentId(e.target.value);
               }}
-              className="w-full appearance-none bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-2xl py-3 px-4 pe-10 focus:outline-none focus:ring-2 focus:ring-[#0f7a6c]/40 font-bold text-sm cursor-pointer transition-all shadow-sm"
             >
               {studentsList.map((s) => {
                 const sId = s.student_id || s.id || s.user_id;
                 const sName = extractSafeText(s.name, isRtl) || sId;
                 return <option key={sId} value={sId}>{sName}</option>;
               })}
-            </select>
-            <ChevronDown className="w-4 h-4 absolute top-1/2 -translate-y-1/2 end-3 text-slate-400 pointer-events-none" />
+            </AppSelect>
           </div>
         </div>
       </motion.div>

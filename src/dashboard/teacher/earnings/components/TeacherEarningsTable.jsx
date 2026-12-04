@@ -11,6 +11,7 @@ import {
   Receipt,
 } from 'lucide-react';
 import { matchesArabicQuery } from '@/shared/utils/stringUtils';
+import AppSelect from '@/shared/components/AppSelect.jsx';
 
 const getStatusBadge = (status, t) => {
   const norm = String(status || '').toLowerCase();
@@ -106,21 +107,22 @@ export default function TeacherEarningsTable({
           />
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300">
-            <Filter size={14} className="text-slate-400" />
-            <select
+          <div className="relative min-w-[160px]">
+            <Filter size={14} className="text-slate-400 absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
+            <AppSelect
               value={statusFilter}
               onChange={(e) => {
                 setStatusFilter(e.target.value);
                 setPage(1);
               }}
-              className="bg-transparent focus:outline-none cursor-pointer"
+              size="sm"
+              buttonClassName="ps-9"
             >
               <option value="all">{t('common.all', 'الكل')}</option>
               <option value="completed">{t('teacher.earnings.table.completed', 'مكتملة')}</option>
               <option value="pending">{t('teacher.earnings.table.pending', 'قيد الاعتماد')}</option>
               <option value="paid">{t('teacher.earnings.table.paid', 'تم الصرف')}</option>
-            </select>
+            </AppSelect>
           </div>
         </div>
       </div>

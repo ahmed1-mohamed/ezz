@@ -2,10 +2,11 @@ import { buildApiAssetUrl } from '@/shared/config/apiConfig.js'
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Star, Users, Search, MapPin, BookOpen } from 'lucide-react';
+import { Star, Users, Search, MapPin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { studentPortalApi } from '@/shared/services/api/studentPortalApi';
 import Spinner from '@/shared/components/Spinner';
+import AppSelect from '@/shared/components/AppSelect';
 import useDebounce from '@/shared/hooks/useDebounce';
 
 const getImageUrl = (imagePath) => {
@@ -233,11 +234,10 @@ export default function StudentTeachers() {
               <Search size={16} className="absolute top-1/2 -translate-y-1/2 start-3.5 text-slate-400" />
             </div>
             {availableSubjects.length > 0 && (
-              <div className="relative w-full sm:w-48">
-                <select
+              <div className="w-full sm:w-52">
+                <AppSelect
                   value={selectedSubject}
                   onChange={(e) => setSelectedSubject(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-4 pe-9 text-xs sm:text-sm text-slate-800 dark:text-white outline-none appearance-none cursor-pointer focus:border-[#00695C]"
                 >
                   <option value="">{t('teacher.allSubjects', 'جميع التخصصات')}</option>
                   {availableSubjects.map((subj) => (
@@ -245,8 +245,7 @@ export default function StudentTeachers() {
                       {subj}
                     </option>
                   ))}
-                </select>
-                <BookOpen size={16} className="absolute top-1/2 -translate-y-1/2 end-3.5 text-slate-400 pointer-events-none" />
+                </AppSelect>
               </div>
             )}
           </div>

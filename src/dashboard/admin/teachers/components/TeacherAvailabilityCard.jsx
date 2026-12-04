@@ -3,6 +3,7 @@ import { Clock, Plus, Trash2, CalendarDays } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import { DAYS_OF_WEEK } from '../utils/teacherConstants'
 import { formatAvailabilityTime } from '../utils/formatAvailabilityTime'
+import AppSelect from '@/shared/components/AppSelect'
 
 const getTimeParts = (value) => {
   const [hourValue = '00', minute = '00'] = String(value || '00:00').split(':')
@@ -21,40 +22,45 @@ const to24HourTime = ({ hour, minute, period }) => {
 
 function Time12HourInput({ value, onChange, isRtl }) {
   const parts = getTimeParts(value)
-  const inputClass = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-[#005953] text-slate-800 dark:text-slate-100 rounded-xl py-2.5 px-2 outline-none text-xs sm:text-sm font-semibold'
 
   return (
     <div className="flex items-center gap-1.5" dir="ltr">
-      <select
+      <AppSelect
         aria-label={isRtl ? 'الساعة' : 'Hour'}
         value={parts.hour}
         onChange={(e) => onChange(to24HourTime({ ...parts, hour: e.target.value }))}
-        className={`${inputClass} min-w-0 flex-1`}
+        searchable={false}
+        size="sm"
+        className="min-w-0 flex-1"
       >
         {Array.from({ length: 12 }, (_, index) => String(index + 1)).map((hour) => (
           <option key={hour} value={hour}>{hour}</option>
         ))}
-      </select>
+      </AppSelect>
       <span className="font-bold text-slate-500">:</span>
-      <select
+      <AppSelect
         aria-label={isRtl ? 'الدقائق' : 'Minute'}
         value={parts.minute}
         onChange={(e) => onChange(to24HourTime({ ...parts, minute: e.target.value }))}
-        className={`${inputClass} min-w-0 flex-1`}
+        searchable={false}
+        size="sm"
+        className="min-w-0 flex-1"
       >
         {Array.from({ length: 60 }, (_, index) => String(index).padStart(2, '0')).map((minute) => (
           <option key={minute} value={minute}>{minute}</option>
         ))}
-      </select>
-      <select
+      </AppSelect>
+      <AppSelect
         aria-label={isRtl ? 'صباحًا أو مساءً' : 'AM or PM'}
         value={parts.period}
         onChange={(e) => onChange(to24HourTime({ ...parts, period: e.target.value }))}
-        className={`${inputClass} shrink-0`}
+        searchable={false}
+        size="sm"
+        className="w-20 shrink-0"
       >
         <option value="am">{isRtl ? 'ص' : 'AM'}</option>
         <option value="pm">{isRtl ? 'م' : 'PM'}</option>
-      </select>
+      </AppSelect>
     </div>
   )
 }
@@ -126,17 +132,18 @@ export default function TeacherAvailabilityCard({
             <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5">
               {isRtl ? 'اليوم' : 'Day'}
             </label>
-            <select
+            <AppSelect
               value={selectedDay}
               onChange={(e) => setSelectedDay(e.target.value)}
-              className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-[#005953] text-slate-800 dark:text-slate-100 rounded-xl py-2.5 px-3 outline-none text-xs sm:text-sm font-semibold cursor-pointer"
+              searchable={false}
+              size="sm"
             >
               {DAYS_OF_WEEK.map((d) => (
                 <option key={d.key} value={d.key}>
                   {isRtl ? d.ar : d.en}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
           <div>
             <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5">

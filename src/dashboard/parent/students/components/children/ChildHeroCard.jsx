@@ -17,6 +17,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { useAuth } from '@/shared/context/useAuth';
+import AppSelect from '@/shared/components/AppSelect';
 import { getApiErrorText } from '@/shared/utils/errorHandler';
 
 function resolveStudentLevel(level, isRtl) {
@@ -124,20 +125,22 @@ export default function ChildHeroCard({
             <span className="text-xs text-slate-400 font-semibold hidden sm:inline">
               {t('parent.childrenList.switchChild', 'تبديل الابن')}:
             </span>
-            <select
-              value={studentId}
-              onChange={handleSelectChange}
-              className="px-3.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-white cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-[#0f7a6c]"
-            >
-              {allChildren.map((c) => {
-                const cId = c?.student_id || c?.id || c?.user_id;
-                return (
-                  <option key={cId} value={cId}>
-                    {c.name}
-                  </option>
-                );
-              })}
-            </select>
+            <div className="min-w-[160px]">
+              <AppSelect
+                value={studentId}
+                onChange={handleSelectChange}
+                size="sm"
+              >
+                {allChildren.map((c) => {
+                  const cId = c?.student_id || c?.id || c?.user_id;
+                  return (
+                    <option key={cId} value={cId}>
+                      {c.name}
+                    </option>
+                  );
+                })}
+              </AppSelect>
+            </div>
           </div>
         )}
       </div>

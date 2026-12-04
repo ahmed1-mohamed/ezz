@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import Spinner from '@/shared/components/Spinner'
+import AppSelect from '@/shared/components/AppSelect'
 import { showSuccessToast, showErrorToast } from '@/shared/utils/sweetAlert'
 import { teachersApi, getImageUrl } from '@/shared/services/api/teachersApi'
 import { adminGroupsApi } from '@/shared/services/api/adminGroupsApi'
@@ -289,12 +290,11 @@ export default function AdminAddTeacherEvaluationModal({
               {isRtl ? '1. اختيار المعلم المراد تقييمه' : '1. Select Teacher'} *
             </label>
             <div className="relative">
-              <select
+              <AppSelect
                 value={selectedTeacherId}
                 onChange={(e) => handleTeacherChange(e.target.value)}
                 disabled={isLoadingTeachers}
                 required
-                className="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-850 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-[#0f7a6c] focus:outline-hidden transition-all"
               >
                 <option value="">{isRtl ? '-- اختر المعلم --' : '-- Select Teacher --'}</option>
                 {teachers.map((t) => {
@@ -308,9 +308,9 @@ export default function AdminAddTeacherEvaluationModal({
                     </option>
                   )
                 })}
-              </select>
+              </AppSelect>
               {isLoadingTeachers && (
-                <div className="absolute inset-y-0 end-3 flex items-center">
+                <div className="absolute inset-y-0 end-9 flex items-center pointer-events-none z-10">
                   <Spinner size="sm" />
                 </div>
               )}
@@ -322,12 +322,11 @@ export default function AdminAddTeacherEvaluationModal({
                 {isRtl ? '2. اختيار المجموعة الدراسية النشطة' : '2. Select Active Study Group'} *
               </label>
               <div className="relative">
-                <select
+                <AppSelect
                   value={selectedGroupId}
                   onChange={(e) => handleGroupChange(e.target.value)}
                   disabled={!selectedTeacherId || isLoadingGroups}
                   required
-                  className="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-850 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-[#0f7a6c] focus:outline-hidden disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                 >
                   <option value="">
                     {!selectedTeacherId
@@ -349,9 +348,9 @@ export default function AdminAddTeacherEvaluationModal({
                       </option>
                     )
                   })}
-                </select>
+                </AppSelect>
                 {isLoadingGroups && (
-                  <div className="absolute inset-y-0 end-3 flex items-center">
+                  <div className="absolute inset-y-0 end-9 flex items-center pointer-events-none z-10">
                     <Spinner size="sm" />
                   </div>
                 )}
@@ -370,12 +369,11 @@ export default function AdminAddTeacherEvaluationModal({
                 )}
               </div>
               <div className="relative">
-                <select
+                <AppSelect
                   value={selectedSession ? selectedSessionId : ''}
                   onChange={(e) => setSelectedSessionId(e.target.value)}
                   disabled={!selectedGroupId || isLoadingSessions}
                   required
-                  className="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-850 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-[#0f7a6c] focus:outline-hidden disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                 >
                   <option value="">
                     {!selectedGroupId
@@ -397,9 +395,9 @@ export default function AdminAddTeacherEvaluationModal({
                       </option>
                     )
                   })}
-                </select>
+                </AppSelect>
                 {isLoadingSessions && (
-                  <div className="absolute inset-y-0 end-3 flex items-center">
+                  <div className="absolute inset-y-0 end-9 flex items-center pointer-events-none z-10">
                     <Spinner size="sm" />
                   </div>
                 )}

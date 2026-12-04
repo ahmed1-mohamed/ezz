@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { AlertTriangle, Loader2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import AppSelect from '@/shared/components/AppSelect'
 
 const CANCELLATION_REASONS = [
   'teacher_emergency',
@@ -40,12 +41,12 @@ export default function CancelSessionPanel({ onConfirm, onCancel }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label className="flex flex-col gap-1.5 text-start text-xs font-semibold text-slate-600 dark:text-slate-300">
           <span>{t('adminDashboard.sessions.cancellationReason')} <span className="text-red-500">*</span></span>
-          <select
+          <AppSelect
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             required
             disabled={isSubmitting}
-            className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-red-400"
+            searchable={false}
           >
             <option value="">{t('adminDashboard.sessions.selectCancellationReason')}</option>
             {CANCELLATION_REASONS.map((item) => (
@@ -53,7 +54,7 @@ export default function CancelSessionPanel({ onConfirm, onCancel }) {
                 {t(`adminDashboard.sessions.cancellationReasons.${item}`)}
               </option>
             ))}
-          </select>
+          </AppSelect>
         </label>
         <label className="flex flex-col gap-1.5 text-start text-xs font-semibold text-slate-600 dark:text-slate-300">
           <span>{t('adminDashboard.sessions.cancellationNotes')}</span>

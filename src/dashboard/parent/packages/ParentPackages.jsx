@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { parentPackagesApi } from '@/shared/services/api/parentPackagesApi.js';
 import useParentCurrencyInfo from '@/shared/hooks/useParentCurrencyInfo';
+import AppSelect from '@/shared/components/AppSelect';
 import ParentPackageCard from './components/ParentPackageCard.jsx';
 import ParentPackageDetailsModal from './components/ParentPackageDetailsModal.jsx';
 import ParentPackageNavTabs from './components/ParentPackageNavTabs.jsx';
@@ -251,18 +252,20 @@ export default function ParentPackages() {
             })}
           </div>
           {availableCountries.length > 1 && (
-            <select
-              value={selectedCountry}
-              onChange={(e) => setSelectedCountry(e.target.value)}
-              className="py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#0f7a6c]/30 cursor-pointer"
-            >
-              <option value="all">{t('parentPackages.allCountries', 'كل الدول')}</option>
-              {availableCountries.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.flag ? `${c.flag} ` : ''}{c.name}
-                </option>
-              ))}
-            </select>
+            <div className="min-w-[150px]">
+              <AppSelect
+                value={selectedCountry}
+                onChange={(e) => setSelectedCountry(e.target.value)}
+                size="sm"
+              >
+                <option value="all">{t('parentPackages.allCountries', 'كل الدول')}</option>
+                {availableCountries.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.flag ? `${c.flag} ` : ''}{c.name}
+                  </option>
+                ))}
+              </AppSelect>
+            </div>
           )}
           {(searchQuery || selectedType !== 'all' || selectedCountry !== 'all') && (
             <button

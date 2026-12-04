@@ -1,8 +1,9 @@
 import { useState, useEffect, useMemo } from 'react'
-import { X, Search, BookOpen, Loader2, ChevronDown, ArrowRight } from 'lucide-react'
+import { X, Search, BookOpen, Loader2, ArrowRight } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { showErrorToast } from '@/shared/utils/sweetAlert'
 import { adminGroupsApi } from '@/shared/services/api/adminGroupsApi'
+import AppSelect from '@/shared/components/AppSelect'
 
 const textOf = (val) => (typeof val === 'object' && val !== null ? (val.name || val.ar || val.en || '') : (val || ''))
 
@@ -172,54 +173,48 @@ export default function ChangeGroupModal({
             <label className="block text-xs font-bold text-[#005953] dark:text-emerald-400 mb-1.5">
               {isRtl ? 'المجموعة الحالية (المراد النقل منها) *' : 'Current Group (To transfer from) *'}
             </label>
-            <div className="relative">
-              <select
-                value={selectedSourceGroupId}
-                onChange={(e) => {
-                  const newSourceId = e.target.value
-                  setSelectedSourceGroupId(newSourceId)
-                  if (selectedGroup && String(selectedGroup.id || selectedGroup._id) === String(newSourceId)) {
-                    setSelectedGroup(null)
-                  }
-                }}
-                className="w-full bg-[#f3f7f6] dark:bg-slate-950 border border-[#005953]/30 dark:border-emerald-800/40 text-slate-800 dark:text-slate-100 rounded-2xl py-3 px-4 pe-10 font-bold text-sm outline-none focus:border-[#005953] transition-colors cursor-pointer appearance-none shadow-xs"
-              >
-                <option value="">
-                  {isRtl ? '-- اختر المجموعة المراد النقل منها --' : '-- Select Source Group --'}
-                </option>
-                {studentGroupsList.length > 0 && (
-                  <optgroup label={isRtl ? 'مجموعات الطالب الحالية المسجل بها' : 'Current Enrolled Groups'}>
-                    {studentGroupsList.map((grp, idx) => {
-                      const gId = String(grp.id || grp._id || idx)
-                      const gName = textOf(grp.name) || `مجموعة ${idx + 1}`
-                      const tName = textOf(grp.teacher)
-                      return (
-                        <option key={gId} value={gId} className="dark:bg-slate-900 font-bold">
-                          {gName} {tName ? `(${tName})` : ''}
-                        </option>
-                      )
-                    })}
-                  </optgroup>
-                )}
-                {otherPlatformGroups.length > 0 && (
-                  <optgroup label={isRtl ? 'مجموعات تعليمية أخرى بالمنصة' : 'Other Platform Groups'}>
-                    {otherPlatformGroups.map((grp) => {
-                      const gId = String(grp.id || grp._id)
-                      const gName = textOf(grp.name)
-                      const tName = textOf(grp.teacher)
-                      return (
-                        <option key={gId} value={gId} className="dark:bg-slate-900">
-                          {gName} {tName ? `(${tName})` : ''}
-                        </option>
-                      )
-                    })}
-                  </optgroup>
-                )}
-              </select>
-              <div className={`absolute top-1/2 -translate-y-1/2 ${isRtl ? 'left-3.5' : 'right-3.5'} pointer-events-none text-[#005953] dark:text-emerald-400`}>
-                <ChevronDown size={16} />
-              </div>
-            </div>
+            <AppSelect
+              value={selectedSourceGroupId}
+              onChange={(e) => {
+                const newSourceId = e.target.value
+                setSelectedSourceGroupId(newSourceId)
+                if (selectedGroup && String(selectedGroup.id || selectedGroup._id) === String(newSourceId)) {
+                  setSelectedGroup(null)
+                }
+              }}
+            >
+              <option value="">
+                {isRtl ? '-- اختر المجموعة المراد النقل منها --' : '-- Select Source Group --'}
+              </option>
+              {studentGroupsList.length > 0 && (
+                <optgroup label={isRtl ? 'مجموعات الطالب الحالية المسجل بها' : 'Current Enrolled Groups'}>
+                  {studentGroupsList.map((grp, idx) => {
+                    const gId = String(grp.id || grp._id || idx)
+                    const gName = textOf(grp.name) || `مجموعة ${idx + 1}`
+                    const tName = textOf(grp.teacher)
+                    return (
+                      <option key={gId} value={gId}>
+                        {gName} {tName ? `(${tName})` : ''}
+                      </option>
+                    )
+                  })}
+                </optgroup>
+              )}
+              {otherPlatformGroups.length > 0 && (
+                <optgroup label={isRtl ? 'مجموعات تعليمية أخرى بالمنصة' : 'Other Platform Groups'}>
+                  {otherPlatformGroups.map((grp) => {
+                    const gId = String(grp.id || grp._id)
+                    const gName = textOf(grp.name)
+                    const tName = textOf(grp.teacher)
+                    return (
+                      <option key={gId} value={gId}>
+                        {gName} {tName ? `(${tName})` : ''}
+                      </option>
+                    )
+                  })}
+                </optgroup>
+              )}
+            </AppSelect>
             {studentGroupsList.length > 1 && (
               <p className="text-[11px] text-[#005953] dark:text-emerald-400 font-bold mt-1">
                 {isRtl

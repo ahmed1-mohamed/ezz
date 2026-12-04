@@ -1,5 +1,6 @@
 import { Plus, Trash2 } from 'lucide-react'
 import { MIN_FAMILY_MEMBERS } from './packages_constants'
+import AppSelect from '@/shared/components/AppSelect'
 
 export default function FamilyTiersField({ tiers = [], maxMembers, basePrice, onChange, isRtl }) {
   const usedCounts = tiers.map((tier) => Number(tier.membersCount))
@@ -38,15 +39,15 @@ export default function FamilyTiersField({ tiers = [], maxMembers, basePrice, on
               <div key={index} className="grid grid-cols-[1fr_1fr_auto] sm:grid-cols-[1fr_1fr_auto_auto] items-end gap-2">
                 <div>
                   <span className="block text-[11px] text-slate-400 mb-1 text-start">{isRtl ? 'عدد الأفراد' : 'Members'}</span>
-                  <select
+                  <AppSelect
                     value={tier.membersCount}
                     onChange={(e) => updateTier(index, 'membersCount', Number(e.target.value))}
-                    className="w-full bg-[#f3f7f6] dark:bg-slate-900/60 rounded-xl px-3 py-2.5 text-sm outline-none text-slate-800 dark:text-slate-100"
+                    size="sm"
                   >
                     {availableCounts
                       .filter((n) => n === Number(tier.membersCount) || !usedCounts.includes(n))
                       .map((n) => <option key={n} value={n}>{n}</option>)}
-                  </select>
+                  </AppSelect>
                 </div>
                 <div>
                   <span className="block text-[11px] text-slate-400 mb-1 text-start">{isRtl ? 'سعر الفرد' : 'Price per person'}</span>

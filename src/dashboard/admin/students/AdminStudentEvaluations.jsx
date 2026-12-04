@@ -25,6 +25,7 @@ import { adminStudentEvaluationsApi } from '@/shared/services/api/adminStudentEv
 import { teachersApi } from '@/shared/services/api/teachersApi';
 import { adminGroupsApi } from '@/shared/services/api/adminGroupsApi';
 import { studentsApi } from '@/shared/services/api/studentsApi';
+import AppSelect from '@/shared/components/AppSelect';
 import AdminEvaluateStudentModal from './components/AdminEvaluateStudentModal';
 
 function getEntityName(entity, isRtl = true) {
@@ -501,7 +502,7 @@ export default function AdminStudentEvaluations() {
                 <label className="text-xs font-bold text-slate-500 dark:text-slate-400 block">
                   {t('adminStudentEvaluations.filters.teacher', 'المعلم')}
                 </label>
-                <select
+                <AppSelect
                   value={pendingTeacherId}
                   onChange={(e) => {
                     setPendingTeacherId(e.target.value);
@@ -509,7 +510,6 @@ export default function AdminStudentEvaluations() {
                     setPendingSessionId('');
                     setPendingPage(1);
                   }}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0f7a6c]/40 cursor-pointer"
                 >
                   <option value="">
                     {t('adminStudentEvaluations.filters.allTeachers', 'جميع المعلمين')}
@@ -522,21 +522,20 @@ export default function AdminStudentEvaluations() {
                       </option>
                     );
                   })}
-                </select>
+                </AppSelect>
               </div>
 
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-500 dark:text-slate-400 block">
                   {t('adminStudentEvaluations.filters.group', 'المجموعة')}
                 </label>
-                <select
+                <AppSelect
                   value={pendingGroupId}
                   onChange={(e) => {
                     setPendingGroupId(e.target.value);
                     setPendingSessionId('');
                     setPendingPage(1);
                   }}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0f7a6c]/40 cursor-pointer"
                 >
                   <option value="">
                     {t('adminStudentEvaluations.filters.allGroups', 'جميع المجموعات')}
@@ -549,20 +548,19 @@ export default function AdminStudentEvaluations() {
                       </option>
                     );
                   })}
-                </select>
+                </AppSelect>
               </div>
 
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-500 dark:text-slate-400 block">
                   {t('adminStudentEvaluations.filters.session', 'الحصة')}
                 </label>
-                <select
+                <AppSelect
                   value={pendingSessionId}
                   onChange={(e) => {
                     setPendingSessionId(e.target.value);
                     setPendingPage(1);
                   }}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0f7a6c]/40 cursor-pointer"
                 >
                   <option value="">
                     {t('adminStudentEvaluations.filters.allSessions', 'جميع الحصص')}
@@ -580,7 +578,7 @@ export default function AdminStudentEvaluations() {
                       </option>
                     );
                   })}
-                </select>
+                </AppSelect>
               </div>
 
               <div className="flex items-center justify-end">
@@ -752,14 +750,13 @@ export default function AdminStudentEvaluations() {
                 />
               </div>
 
-              <select
+              <AppSelect
                 value={historyTeacherId}
                 onChange={(e) => {
                   setHistoryTeacherId(e.target.value);
                   setHistoryGroupId('');
                   setHistoryPage(1);
                 }}
-                className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0f7a6c]/40 cursor-pointer"
               >
                 <option value="">
                   {t('adminStudentEvaluations.filters.allTeachers', 'جميع المعلمين')}
@@ -772,15 +769,14 @@ export default function AdminStudentEvaluations() {
                     </option>
                   );
                 })}
-              </select>
+              </AppSelect>
 
-              <select
+              <AppSelect
                 value={historyGroupId}
                 onChange={(e) => {
                   setHistoryGroupId(e.target.value);
                   setHistoryPage(1);
                 }}
-                className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0f7a6c]/40 cursor-pointer"
               >
                 <option value="">
                   {t('adminStudentEvaluations.filters.allGroups', 'جميع المجموعات')}
@@ -793,15 +789,14 @@ export default function AdminStudentEvaluations() {
                     </option>
                   );
                 })}
-              </select>
+              </AppSelect>
 
-              <select
+              <AppSelect
                 value={historyStudentId}
                 onChange={(e) => {
                   setHistoryStudentId(e.target.value);
                   setHistoryPage(1);
                 }}
-                className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0f7a6c]/40 cursor-pointer"
               >
                 <option value="">
                   {t('adminStudentEvaluations.filters.allStudents', 'جميع الطلاب')}
@@ -814,15 +809,14 @@ export default function AdminStudentEvaluations() {
                     </option>
                   );
                 })}
-              </select>
+              </AppSelect>
 
-              <select
+              <AppSelect
                 value={historySource}
                 onChange={(e) => {
                   setHistorySource(e.target.value);
                   setHistoryPage(1);
                 }}
-                className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0f7a6c]/40 cursor-pointer"
               >
                 <option value="all">
                   {t('adminStudentEvaluations.filters.allSources', 'الكل (المعلم والإدارة)')}
@@ -833,7 +827,7 @@ export default function AdminStudentEvaluations() {
                 <option value="admin">
                   {t('adminStudentEvaluations.filters.byAdmin', 'بواسطة الإدارة')}
                 </option>
-              </select>
+              </AppSelect>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
