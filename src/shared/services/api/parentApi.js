@@ -27,11 +27,9 @@ function setCachedDashboard(data) {
 
 function formatChildRecord(child, index = 0) {
   const id = String(child.student_id || child.user_id || child.id || child._id || `child-${index}`);
-  const totalClasses = Number(child.sessionsBalance?.total || child.totalClasses || 0);
-  const usedClasses = Number(child.sessionsBalance?.used || child.usedClasses || 0);
-  const remainingClasses = child.sessionsBalance?.remaining !== undefined
-    ? Number(child.sessionsBalance.remaining)
-    : Math.max(0, totalClasses - usedClasses);
+  const remainingClasses = Number(child.sessionsBalance?.total ?? child.remainingClasses ?? 0);
+  const usedClasses = Number(child.sessionsBalance?.used ?? child.usedClasses ?? 0);
+  const totalClasses = remainingClasses + usedClasses;
   const rawGroups = Array.isArray(child.groups) ? child.groups : [];
   const groupsList = rawGroups.map((g) => (typeof g === 'object' && g !== null ? (g.name || g.title || String(g)) : String(g)));
   const primarySubject = groupsList.length > 0
@@ -63,7 +61,7 @@ function formatChildRecord(child, index = 0) {
     attendanceRate: child.attendanceRate !== undefined ? Number(child.attendanceRate) : 0,
     averageRating: child.averageRating !== undefined ? Number(child.averageRating) : 0,
     totalEvaluations: child.totalEvaluations !== undefined ? Number(child.totalEvaluations) : 0,
-    sessionsBalance: { total: totalClasses, used: usedClasses, remaining: remainingClasses },
+    sessionsBalance: { total: remainingClasses, used: usedClasses },
     totalClasses,
     usedClasses,
     remainingClasses,
@@ -720,6 +718,14 @@ export const parentApi = {
     const response = await api.get(`/api/v1/parent/trial-sessions/${id}`, {
       skipGlobalErrorToast: true
     });
+    return response.data;
+  },
+  impersonateStudent: async (studentId) => {
+    const response = await api.post(`/api/v1/parent/students/${studentId}/impersonate`);
+    return response.data;
+  },
+  switchBackToParent: async () => {
+    const response = await api.post('/api/v1/auth/switch-back-parent');
     return response.data;
   }
 };

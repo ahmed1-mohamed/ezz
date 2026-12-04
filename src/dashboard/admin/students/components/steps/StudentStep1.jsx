@@ -1,14 +1,13 @@
-﻿import { useMemo } from 'react'
-import { Upload, Calendar } from 'lucide-react'
-import { sortCountries, sortCountryCodes, getCountryName } from '@/shared/utils/countryUtils'
+﻿import { Upload, Calendar } from 'lucide-react'
+import CountrySelect from '@/shared/components/CountrySelect.jsx'
+import DialCodeSelect from '@/shared/components/DialCodeSelect.jsx'
+import AppSelect from '@/shared/components/AppSelect.jsx'
 
 export default function StudentStep1({
   formData,
   handleChange,
   isRtl,
   selectedCountryCode,
-  isDropdownOpen,
-  setIsDropdownOpen,
   phoneVal,
   setPhoneVal,
   countryCodes = [],
@@ -16,14 +15,6 @@ export default function StudentStep1({
   levels = [],
   selectCountryCode
 }) {
-  const sortedCountryCodes = useMemo(
-    () => sortCountryCodes(countryCodes, isRtl),
-    [countryCodes, isRtl]
-  )
-  const sortedCountries = useMemo(
-    () => sortCountries(countries, isRtl),
-    [countries, isRtl]
-  )
   return (
     <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800/80 p-6 shadow-soft space-y-6 max-w-4xl mx-auto">
       <h3 className="text-base font-bold text-slate-800 dark:text-white border-b border-slate-100 dark:border-slate-800/60 pb-3">
@@ -100,32 +91,18 @@ export default function StudentStep1({
             {isRtl ? 'رقم الهاتف *' : 'Phone Number *'}
           </label>
           <div className="flex gap-3" dir="ltr">
-            <div className="relative shrink-0">
-              <button
-                type="button"
-                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                className="h-12 flex items-center justify-center gap-2 px-3 bg-[#f3f7f6] dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-900 border border-transparent rounded-2xl transition-all text-sm font-semibold text-slate-800 dark:text-slate-205 cursor-pointer"
-              >
-                <span>{selectedCountryCode?.flag || '🌍'}</span>
-                <span>{(selectedCountryCode?.dialCode || selectedCountryCode?.code) ? `(${selectedCountryCode.dialCode || selectedCountryCode.code})` : ''}</span>
-              </button>
-              {isDropdownOpen && (
-                <div className="absolute start-0 mt-2 z-20 w-48 max-h-60 overflow-y-auto bg-white dark:bg-slate-950 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-855 py-2 animate-fadeIn">
-                  {sortedCountryCodes.map((country) => (
-                    <button
-                      key={(country.dialCode || country.code) + (country.name || country.nameEn || '')}
-                      type="button"
-                      onClick={() => selectCountryCode(country)}
-                      className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-slate-900 text-slate-750 dark:text-slate-350 text-sm transition-colors text-start"
-                    >
-                      <span>{country.flag}</span>
-                      <span className="font-semibold">{country.dialCode || country.code}</span>
-                      <span className="text-xs text-slate-400 truncate">{getCountryName(country, isRtl)}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            <DialCodeSelect
+              countries={countryCodes.length > 0 ? countryCodes : countries}
+              value={selectedCountryCode?.dialCode || selectedCountryCode?.code || ''}
+              onChange={(dial, countryObj) => {
+                const matched = countryCodes.find(
+                  (c) => (c.dialCode || c.code) === dial || (countryObj?.id && c.id === countryObj.id)
+                ) || countryObj || { dialCode: dial, code: dial, flag: '🌍' }
+                if (selectCountryCode) selectCountryCode(matched)
+              }}
+              dropdownAlign="start"
+              buttonClassName="bg-[#f3f7f6] dark:bg-slate-950 border-transparent"
+            />
             <input
               type="tel"
               required
@@ -156,22 +133,14 @@ export default function StudentStep1({
           <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">
             {isRtl ? 'البلد *' : 'Country *'}
           </label>
-          <select
-            required
+          <CountrySelect
+            countries={countries}
             value={formData.country}
-            onChange={(e) => handleChange('country', e.target.value)}
-            className="w-full bg-[#f3f7f6] dark:bg-slate-950 border border-transparent focus:border-brand-500/20 focus:bg-white dark:focus:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-2xl py-3.5 px-4 outline-none transition-all text-sm cursor-pointer"
-          >
-            <option value="" disabled>{isRtl ? 'اختر الدولة' : 'Select Country'}</option>
-            {sortedCountries.map((c) => {
-              const cid = c.id || c._id
-              return (
-                <option key={cid} value={cid}>
-                  {c.flag ? `${c.flag} ` : ''}{getCountryName(c, isRtl)}
-                </option>
-              )
-            })}
-          </select>
+            onChange={(val) => handleChange('country', val)}
+            getOptionValue={(c) => String(c.id || c._id || '')}
+            placeholder={isRtl ? 'اختر الدولة' : 'Select Country'}
+            buttonClassName="bg-[#f3f7f6] dark:bg-slate-950 border-transparent py-3.5"
+          />
         </div>
         <div>
           <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 flex items-center gap-1.5">
@@ -191,11 +160,10 @@ export default function StudentStep1({
         <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">
           {isRtl ? 'المستوى التعليمي للطالب *' : 'Student Educational Level *'}
         </label>
-        <select
+        <AppSelect
           required
           value={formData.studentLevel}
           onChange={(e) => handleChange('studentLevel', e.target.value)}
-          className="w-full bg-[#f3f7f6] dark:bg-slate-950 border border-transparent focus:border-brand-500/20 focus:bg-white dark:focus:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-2xl py-3.5 px-4 outline-none transition-all text-sm cursor-pointer"
         >
           <option value="" disabled>{isRtl ? 'اختر المستوى التعليمي' : 'Select Educational Level'}</option>
           {levels.map((lvl) => {
@@ -209,7 +177,7 @@ export default function StudentStep1({
               </option>
             )
           })}
-        </select>
+        </AppSelect>
       </div>
     </div>
   )

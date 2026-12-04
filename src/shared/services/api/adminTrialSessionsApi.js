@@ -107,6 +107,9 @@ export const adminTrialSessionsApi = {
       const normalizedStatus = String(rawStatus).toLowerCase().trim()
       const status = normalizedStatus === 'rejected' ? 'rejected' : 'accepted'
       const payload = { status }
+      if (status === 'accepted' && data?.studentEmail) {
+        payload.studentEmail = String(data.studentEmail).trim().toLowerCase()
+      }
       const response = await api.patch(`/api/v1/trial-sessions/website/private/${id}`, payload)
       return response.data
     } catch (error) {

@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
+import { Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/shared/context/useAuth.jsx';
 import { profileApi } from '@/shared/services/api/profileApi.js';
@@ -363,7 +364,12 @@ export default function StudentProfile() {
       setIsLinkingGoogle(false);
     }
   }
+  const isImpersonated = Boolean(user?.isImpersonated || p.isImpersonated);
   async function handleSavePassword({ currentPassword, newPassword, confirmPassword, clearFields }) {
+    if (!isImpersonated && !currentPassword) {
+      showErrorToast(t('studentDashboard.profile.currentPasswordRequired', 'يرجى إدخال كلمة المرور الحالية'));
+      return;
+    }
     if (!newPassword) {
       showErrorToast(t('studentDashboard.profile.fillRequired', 'يرجى إدخال كلمة المرور الجديدة'));
       return;
@@ -468,14 +474,26 @@ export default function StudentProfile() {
           onSubmit={handleSaveProfile}
           isSaving={isSavingProfile}
         />
-        <StudentLinkedAccountsCard
-          isGoogleLinked={isGoogleLinked}
-          isLinkingGoogle={isLinkingGoogle}
-          onToggleGoogleLink={handleToggleGoogleLink}
-        />
+        {isImpersonated ? (
+          <div className="bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-900/40 rounded-[28px] p-5 flex items-center gap-3 text-xs sm:text-sm font-bold text-amber-800 dark:text-amber-300 text-start">
+            <Lock size={18} className="shrink-0 text-amber-600 dark:text-amber-400" />
+            <span>
+              {isRtl
+                ? 'ربط حساب Google متاح فقط عند تسجيل الدخول مباشرة بحساب الطالب.'
+                : 'Google account linking is only available when signed in directly with the student account.'}
+            </span>
+          </div>
+        ) : (
+          <StudentLinkedAccountsCard
+            isGoogleLinked={isGoogleLinked}
+            isLinkingGoogle={isLinkingGoogle}
+            onToggleGoogleLink={handleToggleGoogleLink}
+          />
+        )}
         <StudentPasswordCard
           onSavePassword={handleSavePassword}
           isChangingPassword={isChangingPassword}
+          isImpersonated={isImpersonated}
         />
         <LanguageAppearancePanel />
       </motion.div>

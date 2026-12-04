@@ -32,55 +32,75 @@ export const getCountryDialCode = (country) => {
   return country.dialCode || country.phoneCode || (typeof country.code === 'string' && country.code.startsWith('+') ? country.code : '') || ''
 }
 
-let cachedCountriesList = null
-let inFlightCountriesPromise = null
+const cachedCountriesByLang = new Map()
+const inFlightCountriesByLang = new Map()
 
 export const fetchCountries = async (params = {}) => {
-  const hasNoCustomParams = !params || Object.keys(params).length === 0 || (Object.keys(params).length === 1 && params.sort)
-  if (cachedCountriesList && hasNoCustomParams) {
-    return cachedCountriesList
+  const { lang, ...restParams } = params || {}
+  const effectiveLang =
+    lang ||
+    (typeof localStorage !== 'undefined' ? localStorage.getItem('appLanguage') : null) ||
+    'ar'
+  const hasNoCustomParams =
+    Object.keys(restParams).length === 0 ||
+    (Object.keys(restParams).length === 1 && Boolean(restParams.sort))
+  if (hasNoCustomParams && cachedCountriesByLang.has(effectiveLang)) {
+    return cachedCountriesByLang.get(effectiveLang)
   }
-  if (inFlightCountriesPromise) {
-    return inFlightCountriesPromise
+  if (hasNoCustomParams && inFlightCountriesByLang.has(effectiveLang)) {
+    return inFlightCountriesByLang.get(effectiveLang)
   }
-  inFlightCountriesPromise = (async () => {
+  const requestPromise = (async () => {
     try {
-      const res = await api.get('/api/v1/countries', { params })
+      const res = await api.get('/api/v1/countries', {
+        params: restParams,
+        headers: { 'Accept-Language': effectiveLang },
+      })
       const raw = res?.data?.data || (Array.isArray(res?.data) ? res.data : [])
       const normalized = normalizeCountries(raw)
       if (normalized.length > 0 && hasNoCustomParams) {
-        cachedCountriesList = normalized
+        cachedCountriesByLang.set(effectiveLang, normalized)
       }
       return normalized
     } catch (error) {
       console.error('countryUtils.fetchCountries error:', error)
-      return cachedCountriesList || []
+      return cachedCountriesByLang.get(effectiveLang) || []
     } finally {
-      inFlightCountriesPromise = null
+      if (hasNoCustomParams) {
+        inFlightCountriesByLang.delete(effectiveLang)
+      }
     }
   })()
-  return inFlightCountriesPromise
+  if (hasNoCustomParams) {
+    inFlightCountriesByLang.set(effectiveLang, requestPromise)
+  }
+  return requestPromise
 }
 
-export const searchCountriesBackend = async (query = '') => {
+export const searchCountriesBackend = async (query = '', lang) => {
+  const effectiveLang =
+    lang ||
+    (typeof localStorage !== 'undefined' ? localStorage.getItem('appLanguage') : null) ||
+    'ar'
   const trimmed = String(query || '').trim()
   if (!trimmed) {
-    return fetchCountries()
+    return fetchCountries({ lang: effectiveLang })
   }
   const isDigitsOrPlus = /^[\d\s+]+$/.test(trimmed)
   const cleanNum = trimmed.replace(/\s+/g, '')
   const phoneCodeParam = cleanNum.startsWith('+') ? cleanNum : `+${cleanNum}`
+  const requestHeaders = { 'Accept-Language': effectiveLang }
   const promises = []
   if (isDigitsOrPlus) {
     promises.push(
-      api.get('/api/v1/countries', { params: { phoneCode: phoneCodeParam } })
+      api.get('/api/v1/countries', { params: { phoneCode: phoneCodeParam }, headers: requestHeaders })
         .then((res) => res?.data?.data || (Array.isArray(res?.data) ? res.data : []))
         .catch(() => [])
     )
   }
   if (!isDigitsOrPlus || trimmed.length >= 2) {
     promises.push(
-      api.get('/api/v1/countries', { params: { search: trimmed } })
+      api.get('/api/v1/countries', { params: { search: trimmed }, headers: requestHeaders })
         .then((res) => res?.data?.data || (Array.isArray(res?.data) ? res.data : []))
         .catch(() => [])
     )

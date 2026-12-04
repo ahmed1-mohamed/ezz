@@ -27,7 +27,6 @@ import StudentAchievementsCard from './details/StudentAchievementsCard'
 import StudentGroupCard from './details/StudentGroupCard'
 import StudentSubscriptionCard from './details/StudentSubscriptionCard'
 import AddSessionsModal from './AddSessionsModal'
-import { getRemainingSessions } from '../utils/studentUtils'
 
 export default function StudentDetailsScreen({
   student,
@@ -101,7 +100,9 @@ export default function StudentDetailsScreen({
       setIsAddingSessions(false)
     }
   }
-  const sessionsBalance = getRemainingSessions(student.sessionsBalance)
+  const sessionsBalance = typeof student.sessionsBalance === 'object' && student.sessionsBalance !== null
+    ? Number(student.sessionsBalance.total ?? 0)
+    : Number(student.sessionsBalance || 0)
   const attendanceRate = student.attendanceRate !== undefined && student.attendanceRate !== null
     ? `${Number(student.attendanceRate).toFixed(1)}%`
     : (isRtl ? 'غير محدد' : 'N/A')

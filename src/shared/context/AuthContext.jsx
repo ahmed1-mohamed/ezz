@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useState, useEffect, useRef } from 'react'
 import { AuthContext, AuthActionsContext } from './AuthContextValue.jsx'
-import api from '@/shared/services/api/axiosConfig'
+import api, { clearApiCache } from '@/shared/services/api/axiosConfig'
 import { authApi } from '@/shared/services/api/authApi'
+import { parentApi } from '@/shared/services/api/parentApi'
 import useLocalStorage from '@/shared/hooks/useLocalStorage.jsx'
 import { getCookie, setCookie, deleteCookie } from '@/shared/utils/cookieUtils.js'
 import { sanitizeErrorMessage } from '@/shared/utils/errorHandler.js'
@@ -58,7 +59,9 @@ export function AuthProvider({ children }) {
                     permissionId: data.permissionId || data.permission?.id || data.permission?._id || (typeof data.permission === 'string' ? data.permission : (baseUser.permissionId || null)),
                     permissions: data.permissions || data.permission?.permissions || data.permission?.keys || baseUser.permissions || null,
                     isGoogleLinked: Boolean(data.googleId || data.isGoogleLinked || baseUser.isGoogleLinked),
-                    googleId: data.googleId || baseUser.googleId || null
+                    googleId: data.googleId || baseUser.googleId || null,
+                    isImpersonated: Boolean(data.isImpersonated ?? baseUser.isImpersonated),
+                    impersonatedByParentId: data.impersonatedByParentId ?? baseUser.impersonatedByParentId ?? null
                 };
                 setUser(updated);
                 setCookie('authUser', updated, cookieDays);
@@ -288,6 +291,92 @@ export function AuthProvider({ children }) {
             return updated;
         });
     }, []);
+    const impersonateStudent = useCallback(async (studentId) => {
+        const res = await parentApi.impersonateStudent(studentId);
+        const accessToken = res?.token || res?.accessToken || res?.data?.token;
+        const studentInfo = res?.data || {};
+        clearApiCache();
+        try {
+            sessionStorage.clear();
+        } catch (err) {
+            void err;
+        }
+        if (accessToken) {
+            setCookie('access_token', accessToken, 7);
+            if (api?.defaults?.headers?.common) {
+                api.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
+            }
+            try {
+                localStorage.setItem('access_token', accessToken);
+            } catch (err) {
+                void err;
+            }
+        }
+        let studentUser = {
+            id: studentInfo.id || studentInfo.student_id || studentId,
+            student_id: studentInfo.student_id || studentId,
+            name: studentInfo.name || 'Student',
+            email: studentInfo.email || '',
+            role: normalizeRole(studentInfo.role || 'Student'),
+            image: studentInfo.image || null,
+            avatar: studentInfo.image || null,
+            isImpersonated: true,
+            impersonatedByParentId: studentInfo.impersonatedByParentId || user?.id || null,
+        };
+        refreshedTokenRef.current = accessToken || null;
+        setUser(studentUser);
+        setCookie('authUser', studentUser, 7);
+        const fullProfile = await refreshProfile(studentUser, 7);
+        if (fullProfile) studentUser = fullProfile;
+        return studentUser;
+    }, [refreshProfile, user?.id]);
+    const switchBackToParent = useCallback(async () => {
+        const res = await parentApi.switchBackToParent();
+        const accessToken = res?.accessToken || res?.token || res?.data?.accessToken;
+        const refreshToken = res?.refreshToken || res?.refresh_token || res?.data?.refreshToken;
+        const userDetails = res?.data?.user || res?.data || {};
+        clearApiCache();
+        try {
+            sessionStorage.clear();
+        } catch (err) {
+            void err;
+        }
+        if (accessToken) {
+            setCookie('access_token', accessToken, 7);
+            if (api?.defaults?.headers?.common) {
+                api.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
+            }
+            try {
+                localStorage.setItem('access_token', accessToken);
+            } catch (err) {
+                void err;
+            }
+        }
+        if (refreshToken) {
+            setCookie('refresh_token', refreshToken, 7);
+            try {
+                localStorage.setItem('refresh_token', refreshToken);
+            } catch (err) {
+                void err;
+            }
+        }
+        let parentUser = {
+            id: userDetails.id || userDetails._id || user?.impersonatedByParentId || 1,
+            name: userDetails.name || 'Parent',
+            email: userDetails.email || '',
+            role: normalizeRole(userDetails.role || 'Parent'),
+            image: userDetails.image || userDetails.avatar || userDetails.photo || userDetails.photoUrl || null,
+            avatar: userDetails.avatar || userDetails.image || userDetails.photo || userDetails.photoUrl || null,
+            isImpersonated: false,
+            impersonatedByParentId: null,
+        };
+        refreshedTokenRef.current = accessToken || null;
+        setUser(parentUser);
+        setCookie('authUser', parentUser, 7);
+        const fullProfile = await refreshProfile(parentUser, 7);
+        if (fullProfile) parentUser = fullProfile;
+        return parentUser;
+    }, [refreshProfile, user?.impersonatedByParentId]);
     const toggleTheme = useCallback(() => {
         setTheme((current) => (current === 'dark' ? 'light' : 'dark'))
     }, [setTheme])
@@ -296,8 +385,8 @@ export function AuthProvider({ children }) {
         [user, loading],
     )
     const actionsValue = useMemo(
-        () => ({ login, signup, loginWithGoogle, linkGoogle, unlinkGoogle, logout, updateUser, theme, toggleTheme, setTheme }),
-        [login, signup, loginWithGoogle, linkGoogle, unlinkGoogle, logout, updateUser, theme, toggleTheme, setTheme],
+        () => ({ login, signup, loginWithGoogle, linkGoogle, unlinkGoogle, logout, updateUser, impersonateStudent, switchBackToParent, theme, toggleTheme, setTheme }),
+        [login, signup, loginWithGoogle, linkGoogle, unlinkGoogle, logout, updateUser, impersonateStudent, switchBackToParent, theme, toggleTheme, setTheme],
     )
     return (
         <AuthContext.Provider value={userValue}>

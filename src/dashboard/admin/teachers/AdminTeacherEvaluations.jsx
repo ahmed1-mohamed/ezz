@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import Spinner from '@/shared/components/Spinner'
+import AppSelect from '@/shared/components/AppSelect'
 import { teachersApi, getImageUrl } from '@/shared/services/api/teachersApi'
 import AdminEvaluationsList from './components/AdminEvaluationsList'
 
@@ -455,10 +456,10 @@ export default function AdminTeacherEvaluations() {
               {t('adminDashboard.teacherEvaluations.teacherLabel', 'المعلم')}
             </label>
             <div className="relative">
-              <select
+              <AppSelect
                 value={selectedTeacherId}
                 onChange={handleTeacherChange}
-                className={`w-full py-2.5 ${isRtl ? 'pr-9 pl-3' : 'pl-9 pr-3'} rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0f7a6c]/30 cursor-pointer`}
+                buttonClassName={`${isRtl ? 'pr-9 pl-3' : 'pl-9 pr-3'} rounded-2xl`}
               >
                 <option value="">{t('adminDashboard.teacherEvaluations.allTeachers', 'جميع المعلمين')}</option>
                 {teachersList.map((teacher) => {
@@ -470,10 +471,10 @@ export default function AdminTeacherEvaluations() {
                     </option>
                   )
                 })}
-              </select>
+              </AppSelect>
               <GraduationCap
                 size={16}
-                className={`absolute ${isRtl ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none`}
+                className={`absolute ${isRtl ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none z-10`}
               />
             </div>
           </div>

@@ -256,9 +256,10 @@ export const teachersApi = {
     }
   },
 
-  fetchPublicTeacherById: async (id) => {
+  fetchPublicTeacherById: async (id, lang) => {
+    const requestConfig = lang ? { headers: { 'Accept-Language': lang } } : undefined;
     try {
-      const response = await api.get(`/api/v1/teachers/public/${id}`);
+      const response = await api.get(`/api/v1/teachers/public/${id}`, requestConfig);
       const item = response.data?.data || response.data;
       if (item) {
         return { success: true, data: mapTeacherData(item) };
@@ -267,7 +268,7 @@ export const teachersApi = {
       console.warn(`Direct fetch /teachers/public/${id} failed, trying fallback:`, err);
     }
     try {
-      const listRes = await teachersApi.fetchPublicTeachers({ limit: 100 });
+      const listRes = await teachersApi.fetchPublicTeachers({ limit: 100, lang });
       const found = listRes.data?.find(
         (t) => t.teacher_id === id || t.id === id || t.user_id === id
       );
@@ -278,7 +279,7 @@ export const teachersApi = {
       void err;
     }
     try {
-      const response = await api.get(`/api/v1/teachers/private/${id}`);
+      const response = await api.get(`/api/v1/teachers/private/${id}`, requestConfig);
       const item = response.data?.data || response.data;
       if (item) {
         return { success: true, data: mapTeacherData(item) };

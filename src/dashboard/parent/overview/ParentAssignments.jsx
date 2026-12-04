@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { CheckCircle2, Clock, FileText, ChevronDown, User, GraduationCap, Users, Calendar, Award, MessageSquare } from 'lucide-react';
+import { CheckCircle2, Clock, FileText, User, GraduationCap, Users, Calendar, Award, MessageSquare } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { parentApi } from '@/shared/services/api/parentApi';
+import AppSelect from '@/shared/components/AppSelect';
 import ParentPagination from './components/ParentPagination';
 import { getEvaluationStatusLabel, getSubmissionStatusLabel } from './assignmentStatusLabels';
 
@@ -185,23 +186,17 @@ export default function ParentAssignments() {
           <label className="text-xs text-slate-500 dark:text-slate-400 font-medium text-start w-full">
             {t('parent.schedule.selectStudent', 'اختر الابن')}
           </label>
-          <div className="relative w-full">
-            <select
-              value={selectedStudent}
-              onChange={handleStudentChange}
-              className="w-full appearance-none bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-2xl py-3 px-4 pe-10 focus:outline-none focus:ring-2 focus:ring-[#0f7a6c]/50 transition-shadow cursor-pointer text-sm font-bold"
-            >
-              <option value="all">{t('parent.assignments.allStudents', 'جميع الأبناء')}</option>
-              {studentsList.map((s) => {
-                const id = s.student_id || s.user_id || s.id || s._id;
-                const name = typeof s.name === 'object' ? (isRtl ? (s.name.ar || s.name.en) : (s.name.en || s.name.ar)) : s.name;
-                return <option key={id} value={id}>{name}</option>;
-              })}
-            </select>
-            <div className="absolute top-1/2 -translate-y-1/2 end-3 text-slate-400 pointer-events-none">
-              <ChevronDown className="w-4 h-4" />
-            </div>
-          </div>
+          <AppSelect
+            value={selectedStudent}
+            onChange={handleStudentChange}
+          >
+            <option value="all">{t('parent.assignments.allStudents', 'جميع الأبناء')}</option>
+            {studentsList.map((s) => {
+              const id = s.student_id || s.user_id || s.id || s._id;
+              const name = typeof s.name === 'object' ? (isRtl ? (s.name.ar || s.name.en) : (s.name.en || s.name.ar)) : s.name;
+              return <option key={id} value={id}>{name}</option>;
+            })}
+          </AppSelect>
         </div>
       </motion.div>
       <motion.div variants={itemVariants} className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">

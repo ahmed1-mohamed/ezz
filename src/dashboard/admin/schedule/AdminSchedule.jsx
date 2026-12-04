@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, CalendarDays, Users } from 'lucide-react'
 import { teachersApi } from '@/shared/services/api/teachersApi'
 import { timetableApi } from '@/shared/services/api/timetableApi'
 import TabErrorState from '@/shared/components/TabErrorState'
+import AppSelect from '@/shared/components/AppSelect'
 import ScheduleCalendarGrid from './components/ScheduleCalendarGrid'
 
 const DAYS_IN_WEEK = 7
@@ -169,13 +170,14 @@ export default function AdminSchedule() {
           </button>
         </div>
         <div className="flex items-center gap-3 flex-wrap">
-          <div className="relative">
-            <Users size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-            <select
+          <div className="relative min-w-[200px]">
+            <Users size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none z-10" />
+            <AppSelect
               id="schedule-teacher-filter"
               value={selectedTeacherId}
               onChange={(e) => setSelectedTeacherId(e.target.value)}
-              className={`${FIELD_CLASS} ps-9 min-w-[200px]`}
+              buttonClassName="ps-9"
+              size="sm"
             >
               <option value="">{t('adminDashboard.schedule.allTeachers', 'كل المعلمين')}</option>
               {teachers.map((tItem) => (
@@ -183,7 +185,7 @@ export default function AdminSchedule() {
                   {getTeacherName(tItem)}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
           <input
             type="date"

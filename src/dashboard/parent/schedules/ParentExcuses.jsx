@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CalendarX, Plus, User, GraduationCap, Users, Calendar, Clock, AlertCircle, ChevronDown, X, Info } from 'lucide-react';
+import { CalendarX, Plus, User, GraduationCap, Users, Calendar, Clock, AlertCircle, X, Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { parentApi } from '@/shared/services/api/parentApi';
+import AppSelect from '@/shared/components/AppSelect';
 import ParentPagination from '../overview/components/ParentPagination';
 
 const containerVariants = {
@@ -325,11 +326,10 @@ export default function ParentExcuses() {
           </p>
         </div>
         <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-          <div className="relative w-full sm:w-60">
-            <select
+          <div className="w-full sm:w-60">
+            <AppSelect
               value={selectedStudentFilter}
               onChange={handleFilterStudentChange}
-              className="w-full appearance-none bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-2xl py-3 px-4 pe-10 focus:outline-none focus:ring-2 focus:ring-[#0f7a6c]/50 transition-shadow cursor-pointer text-sm font-bold"
             >
               <option value="all">{t('parent.assignments.allStudents', 'جميع الأبناء')}</option>
               {studentsList.map((s) => {
@@ -337,10 +337,7 @@ export default function ParentExcuses() {
                 const name = typeof s.name === 'object' ? (isRtl ? (s.name.ar || s.name.en) : (s.name.en || s.name.ar)) : s.name;
                 return <option key={id} value={id}>{name}</option>;
               })}
-            </select>
-            <div className="absolute top-1/2 -translate-y-1/2 end-3 text-slate-400 pointer-events-none">
-              <ChevronDown className="w-4 h-4" />
-            </div>
+            </AppSelect>
           </div>
           <button
             type="button"
@@ -525,23 +522,17 @@ export default function ParentExcuses() {
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
                     {t('parent.schedule.selectStudent', 'اختر الابن')} <span className="text-red-500">*</span>
                   </label>
-                  <div className="relative w-full">
-                    <select
-                      value={formStudentId}
-                      onChange={handleFormStudentChange}
-                      required
-                      className="w-full appearance-none bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-2xl py-3 px-4 pe-10 focus:outline-none focus:ring-2 focus:ring-[#0f7a6c]/50 transition-shadow cursor-pointer text-sm font-bold"
-                    >
-                      {studentsList.map((s) => {
-                        const id = s.student_id || s.user_id || s.id || s._id;
-                        const name = typeof s.name === 'object' ? (isRtl ? (s.name.ar || s.name.en) : (s.name.en || s.name.ar)) : s.name;
-                        return <option key={id} value={id}>{name}</option>;
-                      })}
-                    </select>
-                    <div className="absolute top-1/2 -translate-y-1/2 end-3 text-slate-400 pointer-events-none">
-                      <ChevronDown className="w-4 h-4" />
-                    </div>
-                  </div>
+                  <AppSelect
+                    value={formStudentId}
+                    onChange={handleFormStudentChange}
+                    required
+                  >
+                    {studentsList.map((s) => {
+                      const id = s.student_id || s.user_id || s.id || s._id;
+                      const name = typeof s.name === 'object' ? (isRtl ? (s.name.ar || s.name.en) : (s.name.en || s.name.ar)) : s.name;
+                      return <option key={id} value={id}>{name}</option>;
+                    })}
+                  </AppSelect>
                 </div>
                 <div className="space-y-1.5 text-start">
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
@@ -552,26 +543,20 @@ export default function ParentExcuses() {
                       {t('parent.excuses.loadingSessions', 'جاري جلب حصص الطالب المجدولة...')}
                     </div>
                   ) : eligibleSessions.length > 0 ? (
-                    <div className="relative w-full">
-                      <select
-                        value={formSessionId}
-                        onChange={(e) => setFormSessionId(e.target.value)}
-                        required
-                        className="w-full appearance-none bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-2xl py-3 px-4 pe-10 focus:outline-none focus:ring-2 focus:ring-[#0f7a6c]/50 transition-shadow cursor-pointer text-sm font-medium"
-                      >
-                        {eligibleSessions.map((sess) => {
-                          const sid = sess.id || sess._id;
-                          return (
-                            <option key={sid} value={sid}>
-                              {formatSessionOptionLabel(sess, isRtl, t)}
-                            </option>
-                          );
-                        })}
-                      </select>
-                      <div className="absolute top-1/2 -translate-y-1/2 end-3 text-slate-400 pointer-events-none">
-                        <ChevronDown className="w-4 h-4" />
-                      </div>
-                    </div>
+                    <AppSelect
+                      value={formSessionId}
+                      onChange={(e) => setFormSessionId(e.target.value)}
+                      required
+                    >
+                      {eligibleSessions.map((sess) => {
+                        const sid = sess.id || sess._id;
+                        return (
+                          <option key={sid} value={sid}>
+                            {formatSessionOptionLabel(sess, isRtl, t)}
+                          </option>
+                        );
+                      })}
+                    </AppSelect>
                   ) : (
                     <div className="p-3.5 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/40 rounded-2xl text-xs text-amber-700 dark:text-amber-300 flex items-center gap-2">
                       <AlertCircle size={16} className="shrink-0" />

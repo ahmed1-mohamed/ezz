@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Calendar, Clock, ChevronDown, ChevronRight, ChevronLeft, User, BookOpen } from 'lucide-react';
+import { Calendar, Clock, ChevronRight, ChevronLeft, User, BookOpen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { parentApi } from '@/shared/services/api/parentApi';
+import AppSelect from '@/shared/components/AppSelect';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -143,11 +144,10 @@ export default function ParentSchedule() {
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{t('parent.schedule.subtitle', 'متابعة جدول الحصص الأسبوعية للأبناء بدقة')}</p>
         </div>
         <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-          <div className="relative w-full sm:w-60">
-            <select
+          <div className="w-full sm:w-60">
+            <AppSelect
               value={selectedStudent}
               onChange={(e) => setSelectedStudent(e.target.value)}
-              className="w-full appearance-none bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-2xl py-3 px-4 pe-10 focus:outline-none focus:ring-2 focus:ring-[#0f7a6c]/40 font-bold text-sm cursor-pointer transition-all shadow-sm"
             >
               <option value="all">{t('parent.schedule.allStudents', 'جميع الأبناء')}</option>
               {studentsList.map((s) => {
@@ -155,8 +155,7 @@ export default function ParentSchedule() {
                 const sName = typeof s.name === 'object' ? (isRtl ? s.name.ar : s.name.en) : (s.name || sId);
                 return <option key={sId} value={sId}>{sName}</option>;
               })}
-            </select>
-            <ChevronDown className="w-4 h-4 absolute top-1/2 -translate-y-1/2 end-3 text-slate-400 pointer-events-none" />
+            </AppSelect>
           </div>
         </div>
       </motion.div>

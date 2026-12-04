@@ -29,10 +29,12 @@ export default function CountryPhoneInput({
     disabled = false,
     defaultCountry = 'AE',
     defaultDialCode = '+971',
-    hideLabel = false
+    hideLabel = false,
+    reverseOnRtl = false
 }) {
     const { t, i18n } = useTranslation()
-    const isRtl = i18n.language.startsWith('ar')
+    const currentLang = i18n.language?.startsWith('en') ? 'en' : 'ar'
+    const isRtl = currentLang === 'ar'
     const [rawCountries, setRawCountries] = useState([])
     const [countryCode, setCountryCode] = useState(defaultDialCode)
     const [dropdownOpen, setDropdownOpen] = useState(false)
@@ -42,7 +44,7 @@ export default function CountryPhoneInput({
     const [loadingCountries, setLoadingCountries] = useState(true)
     useEffect(() => {
         let isMounted = true
-        fetchCountries({ sort: 'name' })
+        fetchCountries({ sort: 'name', lang: currentLang })
             .then((list) => {
                 if (!isMounted) return
                 const sorted = sortCountries(list, isRtl)
@@ -65,7 +67,7 @@ export default function CountryPhoneInput({
         return () => {
             isMounted = false
         }
-    }, [i18n.language, isRtl, defaultCountry, defaultDialCode])
+    }, [currentLang, isRtl, defaultCountry, defaultDialCode])
     const [prevSearchTerm, setPrevSearchTerm] = useState(searchTerm)
     if (prevSearchTerm !== searchTerm) {
         setPrevSearchTerm(searchTerm)
@@ -179,7 +181,7 @@ export default function CountryPhoneInput({
                     {label || t('contact.form.phone', 'رقم الهاتف')}
                 </label>
             )}
-            <div className="flex gap-2.5 items-stretch" dir={isRtl ? 'rtl' : 'ltr'}>
+            <div className={`flex gap-2.5 items-stretch ${reverseOnRtl && isRtl ? 'flex-row-reverse' : ''}`} dir={isRtl ? 'rtl' : 'ltr'}>
                 <div className="relative country-dropdown-container shrink-0">
                     <button
                         type="button"
@@ -204,7 +206,7 @@ export default function CountryPhoneInput({
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 exit={{ opacity: 0, y: 10, scale: 0.95 }}
                                 transition={{ duration: 0.2 }}
-                                className="absolute top-full mt-2 start-0 w-64 sm:w-72 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-100 dark:border-slate-800 overflow-hidden flex flex-col z-50 text-start"
+                                className={`absolute top-full mt-2 ${reverseOnRtl && isRtl ? 'end-0' : 'start-0'} w-64 sm:w-72 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-100 dark:border-slate-800 overflow-hidden flex flex-col z-50 text-start`}
                             >
                                 <div className="p-3 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2 bg-slate-50/50 dark:bg-slate-900/50">
                                     <Search className="w-4 h-4 text-slate-400 shrink-0" />

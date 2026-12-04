@@ -1,12 +1,13 @@
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Mail, Lock, User, ArrowRight, ArrowLeft, Eye, EyeOff, Search, ChevronDown, Check, Loader2, Sun, Moon } from 'lucide-react'
+import { Mail, Lock, User, ArrowRight, ArrowLeft, Eye, EyeOff, Check, Loader2, Sun, Moon } from 'lucide-react'
 import logoImg from '@/images/programs/NewLogo.webp'
 import { useAuth } from '@/shared/context/useAuth.jsx'
 import { getRedirectPath } from '@/shared/services/authService.js'
 import LanguageSwitcher from '@/shared/components/LanguageSwitcher.jsx'
-import { sortCountries, getCountryName, fetchCountries, searchCountriesBackend } from '@/shared/utils/countryUtils'
+import CountrySelect from '@/shared/components/CountrySelect.jsx'
+import { sortCountries, fetchCountries } from '@/shared/utils/countryUtils'
 import { canShowErrorInToaster } from '@/shared/utils/errorHandler.js'
 import { toast as hotToast } from 'react-hot-toast'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -32,18 +33,11 @@ export default function Register() {
     const [showConfirmPassword, setShowConfirmPassword] = useState(false)
     const [countriesList, setCountriesList] = useState([])
     const [selectedCountry, setSelectedCountry] = useState(null)
-    const [countryDropdownOpen, setCountryDropdownOpen] = useState(false)
-    const [countrySearch, setCountrySearch] = useState('')
-    const [backendCountries, setBackendCountries] = useState(null)
-    const [isSearchingCountry, setIsSearchingCountry] = useState(false)
-    const [loadingCountries, setLoadingCountries] = useState(false)
-    const dropdownRef = useRef(null)
     useEffect(() => {
         let isMounted = true
         const fetchCountriesData = async () => {
-            setLoadingCountries(true)
             try {
-                const list = await fetchCountries({ sort: 'name' })
+                const list = await fetchCountries({ sort: 'name', lang: isRtl ? 'ar' : 'en' })
                 if (isMounted && list.length > 0) {
                     const sorted = sortCountries(list, isRtl)
                     setCountriesList(sorted)
@@ -56,8 +50,6 @@ export default function Register() {
                 }
             } catch (err) {
                 console.error('Failed to load countries:', err)
-            } finally {
-                if (isMounted) setLoadingCountries(false)
             }
         }
         fetchCountriesData()
@@ -66,19 +58,6 @@ export default function Register() {
         }
     }, [i18n.language, isRtl])
     useEffect(() => {
-        const handleClickOutside = (e) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-                setCountryDropdownOpen(false)
-            }
-        }
-        if (countryDropdownOpen) {
-            document.addEventListener('mousedown', handleClickOutside)
-        }
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside)
-        }
-    }, [countryDropdownOpen])
-    useEffect(() => {
         if (toast.show) {
             const timer = setTimeout(() => {
                 setToast(prev => ({ ...prev, show: false }))
@@ -86,39 +65,6 @@ export default function Register() {
             return () => clearTimeout(timer)
         }
     }, [toast.show])
-    const [prevCountrySearch, setPrevCountrySearch] = useState(countrySearch)
-    if (prevCountrySearch !== countrySearch) {
-        setPrevCountrySearch(countrySearch)
-        if (!countrySearch.trim()) {
-            setBackendCountries(null)
-            setIsSearchingCountry(false)
-        }
-    }
-    useEffect(() => {
-        const trimmed = countrySearch.trim()
-        if (!trimmed) return
-        let active = true
-        const timer = setTimeout(async () => {
-            setIsSearchingCountry(true)
-            try {
-                const list = await searchCountriesBackend(trimmed)
-                if (active) setBackendCountries(list)
-            } catch (err) {
-                console.warn('Backend country search failed:', err)
-                if (active) setBackendCountries([])
-            } finally {
-                if (active) setIsSearchingCountry(false)
-            }
-        }, 300)
-        return () => {
-            active = false
-            clearTimeout(timer)
-        }
-    }, [countrySearch])
-    const filteredCountries = useMemo(() => {
-        const list = backendCountries !== null ? backendCountries : countriesList
-        return sortCountries(list, isRtl)
-    }, [backendCountries, countriesList, isRtl])
     const validate = () => {
         const nextErrors = {}
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -290,88 +236,23 @@ export default function Register() {
                             {errors.email && <p className="text-xs text-red-500 px-1 text-start">{errors.email}</p>}
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                            <div className="space-y-1.5 text-start" ref={dropdownRef}>
+                            <div className="space-y-1.5 text-start">
                                 <label className="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 px-1">
                                     {t('register.country', 'الدولة')}
                                 </label>
-                                <div className="relative">
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setCountryDropdownOpen(!countryDropdownOpen)
-                                            setCountrySearch('')
-                                        }}
-                                        className={`w-full bg-[#F5F8F7] dark:bg-slate-800 border ${errors.country ? 'border-red-500' : 'border-transparent focus:border-[#00695C] dark:focus:border-emerald-500'} text-slate-800 dark:text-white rounded-2xl py-3 px-3.5 flex items-center justify-between gap-2 transition-all cursor-pointer text-sm outline-none`}
-                                    >
-                                        <div className="flex items-center gap-2 min-w-0">
-                                            <span className="text-xl shrink-0">{selectedCountry?.flag || '🌍'}</span>
-                                            <span className="truncate font-medium text-xs sm:text-sm">
-                                                {getCountryName(selectedCountry, isRtl) || t('register.countryPlaceholder', 'اختر الدولة')}
-                                            </span>
-                                        </div>
-                                        <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${countryDropdownOpen ? 'rotate-180' : ''}`} />
-                                    </button>
-                                    <AnimatePresence>
-                                        {countryDropdownOpen && (
-                                            <motion.div
-                                                initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                                                animate={{ opacity: 1, y: 0, scale: 1 }}
-                                                exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                                                transition={{ duration: 0.15 }}
-                                                className="absolute top-full mt-1.5 start-0 w-72 sm:w-80 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-800 overflow-hidden z-50 text-start"
-                                            >
-                                                <div className="p-2.5 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2 bg-slate-50/70 dark:bg-slate-800/80">
-                                                    <Search className="w-4 h-4 text-slate-400 shrink-0" />
-                                                    <input
-                                                        type="text"
-                                                        value={countrySearch}
-                                                        onChange={(e) => setCountrySearch(e.target.value)}
-                                                        placeholder={t('register.searchCountry', 'ابحث عن دولة أو رمز...')}
-                                                        className="w-full bg-transparent border-none text-slate-800 dark:text-white text-xs sm:text-sm outline-none placeholder-slate-400 dark:placeholder-slate-500"
-                                                        autoFocus
-                                                    />
-                                                    {(loadingCountries || isSearchingCountry) && (
-                                                        <Loader2 className="w-3.5 h-3.5 text-[#00695C] dark:text-emerald-400 animate-spin shrink-0" />
-                                                    )}
-                                                </div>
-                                                <div className="max-h-56 overflow-y-auto py-1 divide-y divide-slate-50 dark:divide-slate-800">
-                                                    {filteredCountries.length > 0 ? (
-                                                        filteredCountries.map((c) => {
-                                                            const isSelected = (c.id === selectedCountry?.id) || (c._id && c._id === selectedCountry?._id)
-                                                            return (
-                                                                <button
-                                                                    key={c.id || c._id || `${c.name}-${c.phoneCode}`}
-                                                                    type="button"
-                                                                    onClick={() => {
-                                                                        setSelectedCountry(c)
-                                                                        setCountryDropdownOpen(false)
-                                                                        if (errors.country) setErrors(prev => ({ ...prev, country: null }))
-                                                                    }}
-                                                                    className={`w-full flex items-center justify-between px-3.5 py-2.5 text-xs sm:text-sm transition-all hover:bg-emerald-50/50 dark:hover:bg-slate-800 text-start group cursor-pointer ${isSelected ? 'bg-emerald-50/80 dark:bg-emerald-950/60 font-bold text-[#00695C] dark:text-emerald-400' : 'text-slate-700 dark:text-slate-200'}`}
-                                                                >
-                                                                    <div className="flex items-center gap-2.5 min-w-0">
-                                                                        <span className="text-lg shrink-0">{c.flag || '🌍'}</span>
-                                                                        <span className="truncate">{getCountryName(c, isRtl)}</span>
-                                                                    </div>
-                                                                    <div className="flex items-center gap-1.5 shrink-0">
-                                                                        <span className="text-[11px] px-2 py-0.5 rounded-full font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 dir-ltr">
-                                                                            {c.dialCode || c.phoneCode}
-                                                                        </span>
-                                                                        {isSelected && <Check className="w-4 h-4 text-[#00695C] dark:text-emerald-400 shrink-0" />}
-                                                                    </div>
-                                                                </button>
-                                                            )
-                                                        })
-                                                    ) : (
-                                                        <div className="p-4 text-center text-xs text-slate-400 dark:text-slate-500">
-                                                            {t('register.noCountries', 'لم يتم العثور على دول')}
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </motion.div>
-                                        )}
-                                    </AnimatePresence>
-                                </div>
+                                <CountrySelect
+                                    showGlobeIcon
+                                    countries={countriesList}
+                                    value={selectedCountry?.id || selectedCountry?._id || ''}
+                                    onChange={(_val, countryObj) => {
+                                        if (countryObj) setSelectedCountry(countryObj)
+                                        if (errors.country) setErrors(prev => ({ ...prev, country: null }))
+                                    }}
+                                    getOptionValue={(c) => String(c.id || c._id || '')}
+                                    placeholder={t('register.countryPlaceholder', 'اختر الدولة')}
+                                    error={Boolean(errors.country)}
+                                    buttonClassName="bg-[#F5F8F7] dark:bg-slate-800 border-transparent"
+                                />
                                 {errors.country && <p className="text-xs text-red-500 px-1">{errors.country}</p>}
                             </div>
                             <div className="space-y-1.5 text-start">

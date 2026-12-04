@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 export default React.memo(function StudentPasswordCard({
   onSavePassword,
   isChangingPassword = false,
+  isImpersonated = false,
 }) {
   const { t, i18n } = useTranslation();
   const isRtl = i18n?.language?.startsWith('ar') ?? true;
@@ -44,18 +45,20 @@ export default React.memo(function StudentPasswordCard({
         </div>
       </div>
       <div className="space-y-4">
-        <div className="space-y-1.5">
-          <label className="text-xs font-black text-slate-700 dark:text-slate-300 block">
-            {t('studentDashboard.profile.currentPassword', 'كلمة المرور الحالية')}
-          </label>
-          <input
-            type="password"
-            value={currentPassword}
-            onChange={(e) => setCurrentPassword(e.target.value)}
-            className="w-full bg-[#f8faf9] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-[#005953] focus:bg-white dark:focus:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-2xl py-3 px-4 outline-none transition-all text-sm font-semibold"
-            placeholder="••••••••"
-          />
-        </div>
+        {!isImpersonated && (
+          <div className="space-y-1.5">
+            <label className="text-xs font-black text-slate-700 dark:text-slate-300 block">
+              {t('studentDashboard.profile.currentPassword', 'كلمة المرور الحالية')}
+            </label>
+            <input
+              type="password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              className="w-full bg-[#f8faf9] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-[#005953] focus:bg-white dark:focus:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-2xl py-3 px-4 outline-none transition-all text-sm font-semibold"
+              placeholder="••••••••"
+            />
+          </div>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <label className="text-xs font-black text-slate-700 dark:text-slate-300 block">

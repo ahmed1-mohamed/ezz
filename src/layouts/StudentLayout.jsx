@@ -1,6 +1,8 @@
 import { useState, Suspense } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { useQueryClient } from '@tanstack/react-query'
+import toast from 'react-hot-toast'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Home,
@@ -17,9 +19,14 @@ import {
   Menu,
   X,
   LogOut,
+  UserCheck,
+  ArrowRight,
+  ArrowLeft,
+  Loader2,
 } from 'lucide-react'
 import { useAuth } from '@/shared/context/useAuth'
 import PlatformLogoIcon from '@/shared/components/PlatformLogoIcon.jsx'
+import { getApiErrorText } from '@/shared/utils/errorHandler'
 
 const navItems = [
   { path: '/dashboard/student', icon: Home, transKey: 'home', end: true },
@@ -36,11 +43,15 @@ const navItems = [
 ]
 
 export default function StudentLayout() {
-  const { user, logout } = useAuth()
+  const { user, logout, switchBackToParent } = useAuth()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const [isSwitchingBack, setIsSwitchingBack] = useState(false)
   const location = useLocation()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const { t, i18n } = useTranslation()
   const isRtl = i18n.language.startsWith('ar')
+  const isImpersonated = Boolean(user?.isImpersonated)
   const isLiveSession = location.pathname.includes('/student/live') && location.search.includes('stage=during')
   const [prevLocationKey, setPrevLocationKey] = useState(location.key)
   if (prevLocationKey !== location.key) {
@@ -59,6 +70,25 @@ export default function StudentLayout() {
   })()
   const initialLetter = displayName.trim().charAt(0) || (isRtl ? 'ط' : 'S')
   const userImage = user?.image || user?.avatar || user?.photoUrl || user?.photo || null
+  const BackIcon = isRtl ? ArrowRight : ArrowLeft
+  const handleSwitchBackToParent = async () => {
+    if (isSwitchingBack) return
+    try {
+      setIsSwitchingBack(true)
+      await switchBackToParent()
+      queryClient.clear()
+      navigate('/dashboard/parent/children')
+    } catch (err) {
+      toast.error(
+        getApiErrorText(
+          err,
+          isRtl ? 'تعذر العودة إلى حساب ولي الأمر' : 'Failed to return to parent account'
+        )
+      )
+    } finally {
+      setIsSwitchingBack(false)
+    }
+  }
   return (
     <div className={`flex flex-col lg:flex-row bg-[#f3f7f6] dark:bg-slate-900 transition-colors duration-300 font-sans ${isLiveSession ? 'h-screen max-h-screen overflow-hidden' : 'min-h-screen'}`} dir={isRtl ? 'rtl' : 'ltr'}>
       <header className="lg:hidden w-full bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 h-16 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 shrink-0">
@@ -186,6 +216,29 @@ export default function StudentLayout() {
         </div>
       </aside>
       <main className={`flex-1 overflow-x-hidden relative ${isLiveSession ? 'overflow-y-hidden h-full max-h-screen flex flex-col min-h-0' : 'min-h-screen'}`}>
+        {isImpersonated && (
+          <div className="sticky top-0 z-30 bg-gradient-to-r from-[#005953] via-[#0f7a6c] to-[#005953] text-white px-4 py-2.5 shadow-md border-b border-emerald-400/25 shrink-0">
+            <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5 text-xs sm:text-sm">
+              <div className="flex items-center gap-2 font-bold">
+                <UserCheck size={17} className="text-emerald-200 shrink-0" />
+                <span>
+                  {isRtl
+                    ? `أنت تتصفح الآن بحساب الطالب: ${displayName}`
+                    : `You are viewing as student: ${displayName}`}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleSwitchBackToParent}
+                disabled={isSwitchingBack}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white text-[#005953] hover:bg-emerald-50 font-black text-xs transition-all shadow-xs active:scale-95 cursor-pointer disabled:opacity-60"
+              >
+                {isSwitchingBack ? <Loader2 size={14} className="animate-spin" /> : <BackIcon size={14} />}
+                <span>{isRtl ? 'العودة لحساب ولي الأمر' : 'Back to Parent Account'}</span>
+              </button>
+            </div>
+          </div>
+        )}
         <Suspense
           fallback={
             <div className="flex items-center justify-center py-24 min-h-[400px]">

@@ -30,28 +30,29 @@ function formatTimeRange(value, isRtl) {
     : formatTime12Hour(value, isRtl);
 }
 
-function getStatusBadge(status) {
+function getStatusBadge(status, t) {
   const norm = String(status || '').trim();
-  if (norm === 'نشطة' || norm.toLowerCase() === 'active') {
+  const lower = norm.toLowerCase();
+  if (norm === 'نشطة' || lower === 'active') {
     return {
-      text: 'نشطة',
+      text: t('parent.childrenList.groupStatusActive', 'نشطة'),
       className: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200/60 dark:border-emerald-800/60',
     };
   }
-  if (norm === 'قيد الانتظار' || norm.toLowerCase().includes('wait') || norm.toLowerCase().includes('pending')) {
+  if (norm === 'قيد الانتظار' || lower.includes('wait') || lower.includes('pending')) {
     return {
-      text: 'قيد الانتظار',
+      text: t('parent.childrenList.groupStatusPending', 'قيد الانتظار'),
       className: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200/60 dark:border-amber-800/60',
     };
   }
-  if (norm === 'مكتملة' || norm.toLowerCase() === 'completed') {
+  if (norm === 'مكتملة' || lower === 'completed') {
     return {
-      text: 'مكتملة',
+      text: t('parent.childrenList.groupStatusCompleted', 'مكتملة'),
       className: 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200/60 dark:border-blue-800/60',
     };
   }
   return {
-    text: norm || 'مشترك',
+    text: norm || t('parent.childrenList.groupStatusEnrolled', 'مشترك'),
     className: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700',
   };
 }
@@ -91,7 +92,7 @@ export default function ChildGroupsList({ groups = [] }) {
             const teacherName = isRichObject && groupItem.teacher ? String(groupItem.teacher).trim() : '';
             const curriculumName = isRichObject && groupItem.curriculum ? String(groupItem.curriculum).trim() : '';
             const status = isRichObject && groupItem.status ? groupItem.status : 'نشطة';
-            const statusBadge = getStatusBadge(status);
+            const statusBadge = getStatusBadge(status, t);
             const days = isRichObject && Array.isArray(groupItem.days) ? groupItem.days : [];
             const timeStr = isRichObject && groupItem.time ? String(groupItem.time).trim() : '';
             const schedule = isRichObject && Array.isArray(groupItem.schedule) ? groupItem.schedule : [];

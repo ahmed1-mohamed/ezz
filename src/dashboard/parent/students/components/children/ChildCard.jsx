@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
 import {
   Star,
   TrendingUp,
@@ -12,7 +14,11 @@ import {
   ArrowRight,
   ArrowLeft,
   Sparkles,
+  LogIn,
+  Loader2,
 } from 'lucide-react';
+import { useAuth } from '@/shared/context/useAuth';
+import { getApiErrorText } from '@/shared/utils/errorHandler';
 
 function resolveStudentLevel(level, isRtl) {
   const norm = String(level || '').toLowerCase();
@@ -34,9 +40,12 @@ function resolveStudentLevel(level, isRtl) {
 export default function ChildCard({ child, onViewDetails, onRenewPackage, onBookTrial }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { impersonateStudent } = useAuth();
   const isRtl = i18n?.language?.startsWith('ar') ?? true;
   const [isGroupsExpanded, setIsGroupsExpanded] = useState(false);
   const [failedImage, setFailedImage] = useState(null);
+  const [isSwitching, setIsSwitching] = useState(false);
   const studentId = child?.student_id || child?.id || child?.user_id || '';
   const studentName = child?.name || '-';
   const avatarChar = studentName.trim().charAt(0) || 'ط';
@@ -45,10 +54,10 @@ export default function ChildCard({ child, onViewDetails, onRenewPackage, onBook
   const attendanceRate = Number(child?.attendanceRate ?? 0);
   const averageRating = Number(child?.averageRating ?? 0).toFixed(1);
   const totalEvaluations = Number(child?.totalEvaluations ?? 0);
-  const totalClasses = Number(child?.sessionsBalance?.total || child?.totalClasses || 1);
-  const usedClasses = Number(child?.sessionsBalance?.used || child?.usedClasses || 0);
-  const remainingClasses = Number(child?.sessionsBalance?.remaining ?? Math.max(0, totalClasses - usedClasses));
-  const progressPercent = Math.min(100, Math.max(0, Math.round((remainingClasses / (totalClasses || 1)) * 100)));
+  const remainingClasses = Number(child?.sessionsBalance?.total ?? child?.remainingClasses ?? 0);
+  const usedClasses = Number(child?.sessionsBalance?.used ?? child?.usedClasses ?? 0);
+  const totalClasses = remainingClasses + usedClasses;
+  const progressPercent = totalClasses > 0 ? Math.min(100, Math.max(0, Math.round((remainingClasses / totalClasses) * 100))) : 0;
   const displayedGroups = isGroupsExpanded ? groupsList : groupsList.slice(0, 3);
   const hasExtraGroups = groupsList.length > 3;
   const handleDetailsClick = () => {
@@ -69,6 +78,24 @@ export default function ChildCard({ child, onViewDetails, onRenewPackage, onBook
       onRenewPackage(child);
     } else {
       navigate('/dashboard/parent/packages');
+    }
+  };
+  const handleEnterAsStudent = async () => {
+    if (!studentId || isSwitching) return;
+    try {
+      setIsSwitching(true);
+      await impersonateStudent(studentId);
+      queryClient.clear();
+      navigate('/dashboard/student');
+    } catch (err) {
+      toast.error(
+        getApiErrorText(
+          err,
+          isRtl ? 'تعذر الدخول إلى حساب الطالب' : 'Failed to enter student account'
+        )
+      );
+    } finally {
+      setIsSwitching(false);
     }
   };
   return (
@@ -241,14 +268,26 @@ export default function ChildCard({ child, onViewDetails, onRenewPackage, onBook
             </button>
           )}
         </div>
-        <button
-          type="button"
-          onClick={handleDetailsClick}
-          className="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-[#0f7a6c] hover:bg-[#0c6156] text-white text-xs font-bold shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-        >
-          <span>{t('parent.childrenList.viewDetails', 'عرض التفاصيل')}</span>
-          {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
-        </button>
+        <div className="flex items-center gap-2 flex-1 sm:flex-none justify-end">
+          <button
+            type="button"
+            onClick={handleEnterAsStudent}
+            disabled={isSwitching || child?.active === false}
+            className="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/50 text-xs font-black transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+            title={isRtl ? 'الدخول إلى داشبورد الطالب والتحكم بحسابه' : 'Enter student dashboard'}
+          >
+            {isSwitching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <LogIn className="w-3.5 h-3.5" />}
+            <span>{isRtl ? 'الدخول كطالب' : 'Enter as Student'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleDetailsClick}
+            className="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-[#0f7a6c] hover:bg-[#0c6156] text-white text-xs font-bold shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <span>{t('parent.childrenList.viewDetails', 'عرض التفاصيل')}</span>
+            {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
+          </button>
+        </div>
       </div>
     </div>
   );

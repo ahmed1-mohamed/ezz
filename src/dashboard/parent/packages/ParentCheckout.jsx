@@ -20,6 +20,7 @@ import { parentPackagesApi } from '@/shared/services/api/parentPackagesApi';
 import { parentApi } from '@/shared/services/api/parentApi';
 import { resolvePackagePrice, formatCurrencyDisplay } from '@/shared/services/api/currenciesApi';
 import useParentCurrencyInfo from '@/shared/hooks/useParentCurrencyInfo';
+import AppSelect from '@/shared/components/AppSelect';
 import { showErrorToast, showSuccessToast } from '@/shared/utils/sweetAlert';
 
 function formatCurrency(amount, currency = '$', isRtl = true) {
@@ -389,20 +390,22 @@ export default function ParentCheckout() {
                         )}
                       </span>
                       {availablePackagesList.length > 1 && (
-                        <select
-                          value={selectedPackage?.id || selectedPackage?._id || ''}
-                          onChange={(e) => {
-                            const found = availablePackagesList.find((p) => (p.id || p._id) === e.target.value);
-                            if (found) setSelectedPackageOverride(found);
-                          }}
-                          className="text-xs py-0.5 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold focus:outline-hidden cursor-pointer"
-                        >
-                          {availablePackagesList.map((p) => (
-                            <option key={p.id || p._id} value={p.id || p._id}>
-                              {p.name}
-                            </option>
-                          ))}
-                        </select>
+                        <div className="min-w-[160px]">
+                          <AppSelect
+                            value={selectedPackage?.id || selectedPackage?._id || ''}
+                            onChange={(e) => {
+                              const found = availablePackagesList.find((p) => (p.id || p._id) === e.target.value);
+                              if (found) setSelectedPackageOverride(found);
+                            }}
+                            size="sm"
+                          >
+                            {availablePackagesList.map((p) => (
+                              <option key={p.id || p._id} value={p.id || p._id}>
+                                {p.name}
+                              </option>
+                            ))}
+                          </AppSelect>
+                        </div>
                       )}
                     </div>
                     <h2 className="text-xl font-black text-slate-800 dark:text-white mt-1">

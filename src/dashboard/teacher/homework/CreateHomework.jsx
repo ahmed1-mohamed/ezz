@@ -9,7 +9,6 @@ import {
   HelpCircle,
   Upload,
   CheckCircle2,
-  ChevronDown,
   Trash2,
   Loader2,
   FileCheck,
@@ -17,6 +16,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { teacherHomeworkApi } from '@/shared/services/api/teacherHomeworkApi.js';
+import AppSelect from '@/shared/components/AppSelect.jsx';
 import QuestionBuilder from './components/QuestionBuilder.jsx';
 
 export default function CreateHomework() {
@@ -317,26 +317,19 @@ export default function CreateHomework() {
             <label className="block text-xs font-bold text-slate-600 dark:text-slate-300">
               {t('teacherHomework.studyGroup', 'المجموعة (النشطة فقط)')}
             </label>
-            <div className="relative">
-              <select
-                value={selectedGroupId}
-                onChange={(e) => setSelectedGroupId(e.target.value)}
-                className="w-full bg-[#f8faf9] dark:bg-slate-800/80 rounded-2xl px-4 py-3.5 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00594C]/25 focus:border-[#00594C] appearance-none cursor-pointer"
-              >
-                <option value="" disabled>
-                  {t('teacherHomework.selectActiveGroup', 'اختر المجموعة')}
+            <AppSelect
+              value={selectedGroupId}
+              onChange={(e) => setSelectedGroupId(e.target.value)}
+            >
+              <option value="" disabled>
+                {t('teacherHomework.selectActiveGroup', 'اختر المجموعة')}
+              </option>
+              {activeGroups.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
                 </option>
-                {activeGroups.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                size={18}
-                className="absolute end-4 top-4 text-slate-400 pointer-events-none"
-              />
-            </div>
+              ))}
+            </AppSelect>
           </div>
         </div>
       </div>

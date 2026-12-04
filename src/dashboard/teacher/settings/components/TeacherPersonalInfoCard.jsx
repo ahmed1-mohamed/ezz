@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { Mail, Globe, Phone, Save } from 'lucide-react';
+import { Mail, Phone, Save } from 'lucide-react';
 import { profileApi } from '@/shared/services/api/profileApi';
 import { triggerGoogleAuth } from '@/shared/services/googleAuthService';
 import { showSuccessToast, showErrorToast } from '@/shared/utils/sweetAlert';
+import CountrySelect from '@/shared/components/CountrySelect.jsx';
+import DialCodeSelect from '@/shared/components/DialCodeSelect.jsx';
 
 export default function TeacherPersonalInfoCard({
   t,
@@ -106,42 +108,28 @@ export default function TeacherPersonalInfoCard({
           <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
             {t('teacherProfilePage.country', 'الدولة')}
           </label>
-          <div className="relative">
-            <select
-              value={profileForm.country}
-              onChange={(e) => setProfileForm({ ...profileForm, country: e.target.value })}
-              className="w-full px-4 py-2.5 ps-10 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white outline-none focus:ring-2 focus:ring-[#00594C]/20 focus:border-[#00594C] transition-all cursor-pointer"
-            >
-              <option value="">{t('common.selectCountry', 'اختر الدولة...')}</option>
-              {apiCountries.map((c) => (
-                <option key={c.id || c._id} value={c.id || c._id}>
-                  {c.flag ? `${c.flag} ` : ''}
-                  {isRtl ? c.name : c.nameEn || c.name}
-                </option>
-              ))}
-            </select>
-            <Globe
-              size={16}
-              className="absolute top-1/2 -translate-y-1/2 start-3.5 text-slate-400 pointer-events-none"
-            />
-          </div>
+          <CountrySelect
+            showGlobeIcon
+            countries={apiCountries}
+            value={profileForm.country}
+            onChange={(val) => setProfileForm({ ...profileForm, country: val })}
+            getOptionValue={(c) => String(c.id || c._id || '')}
+            placeholder={t('common.selectCountry', 'اختر الدولة...')}
+            buttonClassName="py-2.5 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+          />
         </div>
         <div className="space-y-1.5 md:col-span-2">
           <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
             {t('teacherProfilePage.phone', 'رقم الهاتف')}
           </label>
           <div className="flex items-center gap-2" dir="ltr">
-            <select
+            <DialCodeSelect
+              countries={apiCountries}
               value={selectedDialCode}
-              onChange={(e) => setSelectedDialCode(e.target.value)}
-              className="px-3 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-white outline-none focus:ring-2 focus:ring-[#00594C]/20 focus:border-[#00594C] transition-all cursor-pointer shrink-0"
-            >
-              {apiCountries.map((c) => (
-                <option key={c.id || c._id} value={c.dialCode || '+966'}>
-                  {c.dialCode || '+966'} {c.flag ? c.flag : ''}
-                </option>
-              ))}
-            </select>
+              onChange={(dial) => setSelectedDialCode(dial)}
+              dropdownAlign="start"
+              buttonClassName="py-2.5 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+            />
             <div className="relative flex-1">
               <input
                 type="tel"

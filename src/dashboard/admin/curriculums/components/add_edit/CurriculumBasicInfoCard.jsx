@@ -1,4 +1,5 @@
 import { FileText, Languages, GraduationCap } from 'lucide-react'
+import AppSelect from '@/shared/components/AppSelect'
 
 export default function CurriculumBasicInfoCard({
   nameAr = '',
@@ -94,10 +95,10 @@ export default function CurriculumBasicInfoCard({
             {isRtl ? 'لغة الشرح والتدريس' : 'Explanation Language'}
           </label>
           <div className="relative">
-            <select
+            <AppSelect
               value={languageId}
               onChange={(e) => setLanguageId(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:border-[#00594C] dark:focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 rounded-2xl py-3.5 ps-11 pe-4 outline-none transition-all text-sm font-semibold text-slate-800 dark:text-white shadow-xs appearance-none cursor-pointer"
+              buttonClassName="ps-11 py-3.5"
             >
               <option value="">
                 {isRtl ? '-- اختر لغة الشرح --' : '-- Select explanation language --'}
@@ -108,13 +109,13 @@ export default function CurriculumBasicInfoCard({
                   ? (isRtl ? lang.name.ar : lang.name.en) || lang.name.ar || lang.name.en
                   : lang.name
                 return (
-                  <option key={langId} value={langId} className="dark:bg-slate-900">
+                  <option key={langId} value={langId}>
                     {langName}
                   </option>
                 )
               })}
-            </select>
-            <Languages size={18} className="absolute start-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+            </AppSelect>
+            <Languages size={18} className="absolute start-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none z-10" />
           </div>
         </div>
         <div>
@@ -122,10 +123,10 @@ export default function CurriculumBasicInfoCard({
             {isRtl ? 'المستوى الدراسي' : 'Student Level'}
           </label>
           <div className="relative">
-            <select
+            <AppSelect
               value={studentLevelId}
               onChange={(e) => setStudentLevelId && setStudentLevelId(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:border-[#00594C] dark:focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 rounded-2xl py-3.5 ps-11 pe-4 outline-none transition-all text-sm font-semibold text-slate-800 dark:text-white shadow-xs appearance-none cursor-pointer"
+              buttonClassName="ps-11 py-3.5"
             >
               <option value="">
                 {isRtl ? '-- اختر المستوى الدراسي --' : '-- Select student level --'}
@@ -136,13 +137,13 @@ export default function CurriculumBasicInfoCard({
                   ? (isRtl ? lvl.name.ar || lvl.name.en : lvl.name.en || lvl.name.ar)
                   : (lvl.name || lvl.title || lvlId)
                 return (
-                  <option key={lvlId} value={lvlId} className="dark:bg-slate-900">
+                  <option key={lvlId} value={lvlId}>
                     {lvlName}
                   </option>
                 )
               })}
-            </select>
-            <GraduationCap size={18} className="absolute start-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+            </AppSelect>
+            <GraduationCap size={18} className="absolute start-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none z-10" />
           </div>
         </div>
       </div>

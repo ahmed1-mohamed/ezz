@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { ArrowRightLeft, X, Loader2, Users, AlertCircle } from 'lucide-react'
 import { getLocalizedValue } from '../utils/groupUtils'
 import { adminGroupsApi } from '@/shared/services/api/adminGroupsApi'
+import AppSelect from '@/shared/components/AppSelect'
 
 export default function TransferStudentModal({
   student,
@@ -130,13 +131,12 @@ export default function TransferStudentModal({
                 <span>{t('adminDashboard.groups.noOtherGroupsAvailable', 'لا توجد مجموعات أخرى متاحة للنقل')}</span>
               </div>
             ) : (
-              <select
+              <AppSelect
                 value={selectedTargetGroupId}
                 onChange={(e) => {
                   setSelectedTargetGroupId(e.target.value)
                   setErrorMsg('')
                 }}
-                className="w-full bg-[#f3f7f6] dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-transparent focus:border-brand-500/30 rounded-2xl py-3 px-4 outline-none text-sm cursor-pointer transition-colors"
               >
                 <option value="">{t('adminDashboard.groups.chooseGroupPlaceholder', '-- اختر المجموعة --')}</option>
                 {availableTargetGroups.map((grp) => {
@@ -152,7 +152,7 @@ export default function TransferStudentModal({
                     </option>
                   )
                 })}
-              </select>
+              </AppSelect>
             )}
           </div>
           {errorMsg && (

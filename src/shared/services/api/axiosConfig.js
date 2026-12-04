@@ -8,7 +8,11 @@ const shortTermCache = new Map();
 
 function generateRequestKey(config = {}) {
   const url = config.url || '';
-  const lang = localStorage.getItem('appLanguage') || 'ar';
+  const lang =
+    config.headers?.['Accept-Language'] ||
+    config.headers?.['accept-language'] ||
+    localStorage.getItem('appLanguage') ||
+    'ar';
   const effectiveParams = { ...(config.params || {}) };
   const sortedParamKeys = Object.keys(effectiveParams).sort();
   const serializedParams = sortedParamKeys.map((k) => {

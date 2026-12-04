@@ -10,10 +10,10 @@ import {
   History,
   CheckCircle2,
   Clock,
-   HelpCircle,
-  ChevronDown,
+  HelpCircle,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import AppSelect from '@/shared/components/AppSelect';
 import { useQuery } from '@tanstack/react-query';
 import { parentApi } from '@/shared/services/api/parentApi';
 import { parentTeacherEvaluationsApi } from '@/shared/services/api/parentTeacherEvaluationsApi';
@@ -202,6 +202,7 @@ export default function ParentRatings() {
               sessionTitle,
               sessionDate,
               sessionStatus,
+              evaluatedByRole: item.evaluatedByRole || 'teacher',
               label: meta.label,
               badgeClass: meta.badgeClass,
             };
@@ -540,25 +541,21 @@ export default function ParentRatings() {
               <label className="text-xs text-slate-500 dark:text-slate-400 font-medium text-start w-full">
                 {t('parent.schedule.selectStudent', 'اختر الابن')}
               </label>
-              <div className="relative w-full">
-                <select
-                  value={selectedStudent}
-                  onChange={handleStudentChange}
-                  className="w-full appearance-none bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-2xl py-2.5 px-4 pe-10 focus:outline-none focus:ring-2 focus:ring-[#0f7a6c]/50 transition-shadow cursor-pointer text-xs sm:text-sm font-bold"
-                >
-                  <option value="all">{t('parent.ratings.allStudents', 'جميع الأبناء')}</option>
-                  {studentsList.map((s) => {
-                    const id = s.student_id || s.user_id || s.id || s._id;
-                    const name = extractSafeText(s.name, isRtl) || '-';
-                    return (
-                      <option key={id} value={id}>
-                        {name}
-                      </option>
-                    );
-                  })}
-                </select>
-                <ChevronDown className="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 end-3.5 pointer-events-none" />
-              </div>
+              <AppSelect
+                value={selectedStudent}
+                onChange={handleStudentChange}
+              >
+                <option value="all">{t('parent.ratings.allStudents', 'جميع الأبناء')}</option>
+                {studentsList.map((s) => {
+                  const id = s.student_id || s.user_id || s.id || s._id;
+                  const name = extractSafeText(s.name, isRtl) || '-';
+                  return (
+                    <option key={id} value={id}>
+                      {name}
+                    </option>
+                  );
+                })}
+              </AppSelect>
             </div>
           </div>
           {isLoadingStudents ? (
@@ -603,9 +600,22 @@ export default function ParentRatings() {
                           </span>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60 text-xs font-black">
-                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                        <span>{ev.rating} / 5</span>
+                      <div className="flex flex-col items-end gap-1">
+                        <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60 text-xs font-black">
+                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                          <span>{ev.rating} / 5</span>
+                        </div>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                            ev.evaluatedByRole === 'admin'
+                              ? 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border-indigo-200/70 dark:border-indigo-800/60'
+                              : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200/70 dark:border-emerald-800/60'
+                          }`}
+                        >
+                          {ev.evaluatedByRole === 'admin'
+                            ? t('parent.ratings.evaluatedByAdmin', 'بواسطة الإدارة')
+                            : t('parent.ratings.evaluatedByTeacher', 'بواسطة المعلم')}
+                        </span>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 text-xs text-slate-500 font-medium pt-1">

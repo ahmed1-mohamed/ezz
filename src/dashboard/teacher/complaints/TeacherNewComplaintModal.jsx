@@ -16,6 +16,7 @@ import { teacherComplaintsApi } from '@/shared/services/api/teacherComplaintsApi
 import { teacherGroupsApi } from '@/shared/services/api/teacherGroupsApi.js';
 import { teacherSessionsApi } from '@/shared/services/api/teacherSessionsApi.js';
 import { formatSessionSchedule } from '@/shared/utils/sessionTimeUtils.js';
+import AppSelect from '@/shared/components/AppSelect.jsx';
 
 const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024;
 
@@ -286,33 +287,29 @@ export default function TeacherNewComplaintModal({ onClose }) {
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
                   {t('teacher.selectGroup', 'اختر المجموعة')} <span className="text-rose-500">*</span>
                 </label>
-                <div className="relative">
-                  <select
-                    required
-                    value={selectedGroupId}
-                    onChange={(e) => setSelectedGroupId(e.target.value)}
-                    disabled={isLoadingGroups}
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition-all"
-                  >
-                    <option value="">{isLoadingGroups ? t('teacherComplaints.loadingGroups', 'جاري تحميل المجموعات...') : t('teacherComplaints.selectGroupPlaceholder', '-- اختر المجموعة --')}</option>
-                    {teacherGroups.map((grp) => (
-                      <option key={grp.id} value={grp.id}>
-                        {grp.name} ({grp.type || t('teacherComplaints.typeGeneral', 'عامة')})
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <AppSelect
+                  required
+                  value={selectedGroupId}
+                  onChange={(e) => setSelectedGroupId(e.target.value)}
+                  disabled={isLoadingGroups}
+                >
+                  <option value="">{isLoadingGroups ? t('teacherComplaints.loadingGroups', 'جاري تحميل المجموعات...') : t('teacherComplaints.selectGroupPlaceholder', '-- اختر المجموعة --')}</option>
+                  {teacherGroups.map((grp) => (
+                    <option key={grp.id} value={grp.id}>
+                      {grp.name} ({grp.type || t('teacherComplaints.typeGeneral', 'عامة')})
+                    </option>
+                  ))}
+                </AppSelect>
               </div>
               <div className="space-y-1.5">
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
                   {t('teacher.selectSession', 'اختر الحصة المراد تأجيلها')} <span className="text-rose-500">*</span>
                 </label>
-                <select
+                <AppSelect
                   required
                   value={selectedSessionId}
                   onChange={(e) => setSelectedSessionId(e.target.value)}
                   disabled={!selectedGroupId || isLoadingSessions}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition-all disabled:opacity-50"
                 >
                   <option value="">
                     {!selectedGroupId
@@ -328,7 +325,7 @@ export default function TeacherNewComplaintModal({ onClose }) {
                       {sess.title || `${t('teacherComplaints.sessionDefault', 'حصة')} ${sess.sessionNumber || ''}`} ({formatSessionOption(sess, isRtl)})
                     </option>
                   ))}
-                </select>
+                </AppSelect>
               </div>
               <div className="space-y-1.5">
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">

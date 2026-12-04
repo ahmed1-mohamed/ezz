@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
-import { ChevronDown } from 'lucide-react'
-import { getCountryName } from '@/shared/utils/countryUtils'
+import CountrySelect from '@/shared/components/CountrySelect.jsx'
+import DialCodeSelect from '@/shared/components/DialCodeSelect.jsx'
 
 export default function ParentPersonalInfoSection({
   formData,
@@ -8,8 +8,6 @@ export default function ParentPersonalInfoSection({
   isRtl = true,
   selectedCountryCode,
   setSelectedCountryCode,
-  isPhoneDropdownOpen,
-  setIsPhoneDropdownOpen,
   countryCodesList = [],
   countriesList = [],
   phoneVal,
@@ -95,40 +93,18 @@ export default function ParentPersonalInfoSection({
               {isRtl ? 'رقم الهاتف' : 'Phone Number'}
             </label>
             <div className="flex gap-2.5" dir="ltr">
-              <div className="relative shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setIsPhoneDropdownOpen(!isPhoneDropdownOpen)}
-                  className="h-[46px] flex items-center justify-center gap-1.5 px-3 bg-[#f3f7f6] dark:bg-slate-950/80 hover:bg-slate-100 dark:hover:bg-slate-900 border border-transparent rounded-2xl transition-all text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
-                >
-                  <span>{selectedCountryCode?.flag || '🌍'}</span>
-                  <span className="font-mono text-xs">
-                    {selectedCountryCode?.code ? `(${selectedCountryCode.code})` : ''}
-                  </span>
-                  <ChevronDown size={14} className="text-slate-400" />
-                </button>
-                {isPhoneDropdownOpen && (
-                  <div className="absolute left-0 mt-2 z-30 w-52 max-h-60 overflow-y-auto bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-800 py-2 animate-fadeIn">
-                    {countryCodesList.map((c) => (
-                      <button
-                        key={c.code + (c.name || '')}
-                        type="button"
-                        onClick={() => {
-                          setSelectedCountryCode(c)
-                          setIsPhoneDropdownOpen(false)
-                        }}
-                        className="w-full px-4 py-2 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs transition-colors text-start cursor-pointer"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span>{c.flag}</span>
-                          <span className="truncate">{getCountryName(c, isRtl)}</span>
-                        </div>
-                        <span className="font-semibold font-mono text-slate-400">{c.code}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <DialCodeSelect
+                countries={countryCodesList.length > 0 ? countryCodesList : countriesList}
+                value={selectedCountryCode?.code || selectedCountryCode?.dialCode || ''}
+                onChange={(dial, countryObj) => {
+                  const matched = countryCodesList.find(
+                    (c) => (c.code || c.dialCode) === dial
+                  ) || countryObj || { code: dial, dialCode: dial, flag: '🌍' }
+                  if (setSelectedCountryCode) setSelectedCountryCode(matched)
+                }}
+                dropdownAlign="start"
+                buttonClassName="bg-[#f3f7f6] dark:bg-slate-950/80 border-transparent"
+              />
               <input
                 type="tel"
                 value={phoneVal}
@@ -156,23 +132,14 @@ export default function ParentPersonalInfoSection({
           <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-2">
             {isRtl ? 'الدولة' : 'Country'}
           </label>
-          <div className="relative">
-            <select
-              value={formData.country || ''}
-              onChange={(e) => handleChange('country', e.target.value)}
-              className="w-full appearance-none bg-[#f3f7f6] dark:bg-slate-950/80 border border-transparent focus:border-[#00594C]/30 focus:bg-white dark:focus:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-2xl py-3.5 px-4 pr-10 outline-none transition-all text-sm cursor-pointer"
-            >
-              <option value="">{isRtl ? 'اختر الدولة' : 'Select Country'}</option>
-              {countriesList.map((c) => (
-                <option key={c.id || c._id || c.name} value={c.id || c._id || c.name}>
-                  {c.flag ? `${c.flag} ` : ''}{getCountryName(c, isRtl)}
-                </option>
-              ))}
-            </select>
-            <div className={`absolute top-1/2 -translate-y-1/2 ${isRtl ? 'left-4' : 'right-4'} pointer-events-none text-slate-400`}>
-              <ChevronDown size={16} />
-            </div>
-          </div>
+          <CountrySelect
+            countries={countriesList}
+            value={formData.country || ''}
+            onChange={(val) => handleChange('country', val)}
+            getOptionValue={(c) => String(c.id || c._id || c.name || '')}
+            placeholder={isRtl ? 'اختر الدولة' : 'Select Country'}
+            buttonClassName="bg-[#f3f7f6] dark:bg-slate-950/80 border-transparent py-3.5"
+          />
         </div>
       </div>
     </div>

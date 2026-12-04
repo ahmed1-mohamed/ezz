@@ -1,8 +1,9 @@
 import { useState, useEffect, useMemo } from 'react'
-import { ChevronDown } from 'lucide-react'
 import { toast } from 'react-hot-toast'
-import { sortCountries, getCountryName, fetchCountries, DEFAULT_DIAL_CODE } from '@/shared/utils/countryUtils'
+import { sortCountries, fetchCountries, DEFAULT_DIAL_CODE } from '@/shared/utils/countryUtils'
 import { getImageUrl } from '@/shared/services/api/teachersApi'
+import CountrySelect from '@/shared/components/CountrySelect.jsx'
+import DialCodeSelect from '@/shared/components/DialCodeSelect.jsx'
 
 export default function TeacherPersonalInfoCard({
   formData,
@@ -11,7 +12,6 @@ export default function TeacherPersonalInfoCard({
   countries = [],
   isEdit = false
 }) {
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [failedProfileImage, setFailedProfileImage] = useState('')
   const [fetchedCountries, setFetchedCountries] = useState([])
   useEffect(() => {
@@ -100,7 +100,6 @@ export default function TeacherPersonalInfoCard({
   }
   const selectCountryCode = (country) => {
     setUserSelectedCountry(country)
-    setIsDropdownOpen(false)
     onChange('phone', phoneNumberOnly ? `${country.code}${phoneNumberOnly}` : '')
   }
   return (
@@ -198,51 +197,36 @@ export default function TeacherPersonalInfoCard({
           <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5">
             {isRtl ? 'الدولة' : 'Country'}
           </label>
-          <select
+          <CountrySelect
+            countries={sourceCountries}
             value={formData.country || ''}
-            onChange={(e) => onChange('country', e.target.value)}
-            className="w-full bg-[#f3f7f6] dark:bg-slate-950 border border-transparent focus:border-[#005953]/30 focus:bg-white dark:focus:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-2xl py-3.5 px-4 outline-none transition-all text-sm font-medium"
-          >
-            <option value="">{isRtl ? 'اختر الدولة' : 'Select country'}</option>
-            {activeCountries.map((country, idx) => (
-              <option key={country.id || idx} value={country.id}>{country.flag} {getCountryName(country, isRtl)}</option>
-            ))}
-          </select>
+            onChange={(val) => onChange('country', val)}
+            getOptionValue={(c) => String(c.id || c._id || '')}
+            placeholder={isRtl ? 'اختر الدولة' : 'Select country'}
+            buttonClassName="bg-[#f3f7f6] dark:bg-slate-950 border-transparent py-3.5"
+          />
         </div>
         <div>
           <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5">
             {isRtl ? 'رقم الهاتف' : 'Phone Number'}
           </label>
           <div className="flex gap-2.5" dir="ltr">
-            <div className="relative shrink-0">
-              <button
-                type="button"
-                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                className="h-12 flex items-center justify-center gap-1.5 px-3 bg-[#f3f7f6] dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-850 border border-transparent rounded-2xl transition-all text-sm font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
-              >
-                <ChevronDown size={14} className="text-slate-400" />
-                <span className="text-xs">{selectedCountry?.code || ''}</span>
-                <span className="text-base">{selectedCountry?.flag || '🌍'}</span>
-              </button>
-              {isDropdownOpen && (
-                <div className={`absolute ${isRtl ? 'right-0' : 'left-0'} mt-2 z-30 w-52 bg-white dark:bg-slate-950 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-800 py-2 max-h-60 overflow-y-auto animate-fadeIn`}>
-                  {activeCountries.map((country, idx) => (
-                    <button
-                      key={country.id || country.code || idx}
-                      type="button"
-                      onClick={() => selectCountryCode(country)}
-                      className="w-full px-4 py-2.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-900 text-slate-700 dark:text-slate-300 text-sm transition-colors text-start"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span>{country.flag}</span>
-                        <span className="font-semibold text-xs">{getCountryName(country, isRtl)}</span>
-                      </div>
-                      <span className="text-xs text-slate-400 font-mono">{country.code}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            <DialCodeSelect
+              countries={sourceCountries}
+              value={selectedCountry?.code || ''}
+              onChange={(dial, countryObj) => {
+                const matched = activeCountries.find(
+                  (c) => c.code === dial || (countryObj?.id && c.id === countryObj.id)
+                ) || {
+                  ...(countryObj || {}),
+                  code: dial,
+                  dialCode: dial,
+                }
+                selectCountryCode(matched)
+              }}
+              dropdownAlign="start"
+              buttonClassName="bg-[#f3f7f6] dark:bg-slate-950 border-transparent"
+            />
             <input
               type="tel"
               required

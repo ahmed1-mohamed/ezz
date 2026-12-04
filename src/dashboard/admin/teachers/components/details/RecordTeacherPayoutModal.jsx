@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import { teachersApi } from '@/shared/services/api/teachersApi'
+import AppSelect from '@/shared/components/AppSelect'
 
 export default function RecordTeacherPayoutModal({
   isOpen,
@@ -201,11 +202,10 @@ export default function RecordTeacherPayoutModal({
                 لم يقم المعلم بإضافة أي طريقة دفع حتى الآن. يرجى التنسيق معه لإضافة حساب بنكي أو محفظة.
               </div>
             ) : (
-              <select
+              <AppSelect
                 value={methodId}
                 onChange={(e) => setMethodId(e.target.value)}
                 required
-                className="w-full px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
               >
                 {paymentMethods.map((m) => {
                   const mId = m.id || m._id
@@ -224,7 +224,7 @@ export default function RecordTeacherPayoutModal({
                     </option>
                   )
                 })}
-              </select>
+              </AppSelect>
             )}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

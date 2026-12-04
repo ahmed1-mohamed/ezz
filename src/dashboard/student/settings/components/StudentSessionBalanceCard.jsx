@@ -6,13 +6,10 @@ export default React.memo(function StudentSessionBalanceCard({ sessionBalance })
   const { t, i18n } = useTranslation();
   const isRtl = i18n?.language?.startsWith('ar') ?? true;
   const isObj = typeof sessionBalance === 'object' && sessionBalance !== null;
-  const total = isObj ? Number(sessionBalance.total || 0) : Number(sessionBalance || 0);
+  const remaining = isObj ? Number(sessionBalance.total || 0) : Number(sessionBalance || 0);
   const used = isObj ? Number(sessionBalance.used || 0) : 0;
-  const remaining = isObj
-    ? (sessionBalance.remaining !== undefined ? Number(sessionBalance.remaining) : Math.max(0, total - used))
-    : Number(sessionBalance || 0);
+  const totalDisplay = remaining + used;
   const manualAdded = isObj ? Number(sessionBalance.manualAddedThisMonth || 0) : 0;
-  const totalDisplay = total || (remaining + used);
   const unit = t('studentDashboard.profile.sessionsWord', 'حصة');
   return (
     <div

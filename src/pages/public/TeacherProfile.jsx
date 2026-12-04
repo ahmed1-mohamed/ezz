@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { useQuery } from '@tanstack/react-query'
 import { ChevronRight, ChevronLeft } from 'lucide-react'
 import TeacherCard from './components/TeacherProfile/TeacherCard.jsx'
 import TeacherAbout from './components/TeacherProfile/TeacherAbout.jsx'
@@ -11,14 +12,67 @@ import { teachersApi } from '../../shared/services/api/teachersApi.js'
 import SeoHead from '../../shared/components/SeoHead.jsx'
 
 export default function TeacherProfile() {
-    const { id } = useParams()
+    const { id, lang: urlLang } = useParams()
     const { t, i18n } = useTranslation()
-    const currentLang = i18n.language === 'en' ? 'en' : 'ar'
+    const currentLang = (urlLang === 'en' || urlLang === 'ar')
+        ? urlLang
+        : (i18n.language?.startsWith('en') ? 'en' : 'ar')
     const isRtl = currentLang === 'ar'
     const ArrowBack = isRtl ? ChevronRight : ChevronLeft
-    const [teacher, setTeacher] = useState(null)
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState(null)
+    useEffect(() => {
+        window.scrollTo(0, 0)
+    }, [id])
+    const {
+        data: teacherResponse,
+        isLoading: loading,
+        isError,
+    } = useQuery({
+        queryKey: ['publicTeacher', id, currentLang],
+        queryFn: async () => {
+            const res = await teachersApi.fetchPublicTeacherById(id, currentLang)
+            if (!res?.success || !res?.data) {
+                throw new Error('Teacher not found')
+            }
+            return res.data
+        },
+        enabled: Boolean(id),
+    })
+    const teacher = useMemo(() => {
+        if (!teacherResponse) return null
+        const realData = teacherResponse
+        return {
+            id: realData?.teacher_id || realData?.id || id,
+            name: realData?.name || '',
+            title: realData?.degree || realData?.title || '',
+            image: realData?.image || realData?.imageUrl || realData?.avatar || realData?.photo || realData?.photoUrl || realData?.profileImage || realData?.user?.photoUrl || realData?.user?.image || null,
+            rating: realData?.rating && Number(realData.rating) > 0 ? Number(realData.rating).toFixed(1) : '5.0',
+            reviewsCount: realData?.reviewsCount || realData?.ratingsCount || 0,
+            experience: realData?.yearsOfExperience !== undefined ? `${realData.yearsOfExperience} ${t('teacher.yearsExperience', 'سنوات خبرة')}` : '',
+            location: realData?.country || '',
+            sessionsCount: realData?.totalLessons ? `+${realData.totalLessons}` : "0",
+            tags: Array.isArray(realData?.specializations) && realData.specializations.length > 0
+                ? realData.specializations.map(s => typeof s === 'object' ? s.name : s).concat(realData.country ? [realData.country] : [])
+                : (realData?.country ? [realData.country] : []),
+            about: realData?.bio || realData?.aboutAr || realData?.aboutEn || '',
+            philosophy: realData?.philosophy || '',
+            credentials: Array.isArray(realData?.achievements) ? realData.achievements : (realData?.degree ? [realData.degree] : []),
+            stats: {
+                studentsCount: realData?.totalStudents ? `${realData.totalStudents}+` : "0",
+                sessionsCount: realData?.totalLessons ? `${realData.totalLessons}+` : "0",
+                experience: realData?.yearsOfExperience !== undefined ? `${realData.yearsOfExperience} ${t('teacher.yearsExperience', 'سنوات خبرة')}` : ''
+            },
+            subjects: Array.isArray(realData?.specializations) && realData.specializations.length > 0
+                ? realData.specializations.map((s, idx) => ({
+                    id: s.id || idx + 1,
+                    name: typeof s === 'object' ? s.name : s,
+                    description: typeof s === 'object' && s.description ? s.description : ''
+                }))
+                : [],
+            levels: Array.isArray(realData?.levels) ? realData.levels : [],
+            schedule: Array.isArray(realData?.schedule) ? realData.schedule : [],
+            availability: Array.isArray(realData?.availability) ? realData.availability : (Array.isArray(realData?.schedule) ? realData.schedule : []),
+        }
+    }, [teacherResponse, id, t])
     const seoHead = (
         <SeoHead
             lang={currentLang}
@@ -31,54 +85,6 @@ export default function TeacherProfile() {
             customDescription={teacher?.about ? teacher.about.slice(0, 160) : undefined}
         />
     )
-    useEffect(() => {
-        window.scrollTo(0, 0)
-        const fetchTeacher = async () => {
-            try {
-                setLoading(true)
-                const res = await teachersApi.fetchPublicTeacherById(id)
-                const realData = res?.data
-                                const teacherData = {
-                    id: realData?.teacher_id || realData?.id || id,
-                    name: realData?.name || '',
-                    title: realData?.degree || realData?.title || '',
-                    image: realData?.image || realData?.imageUrl || realData?.avatar || realData?.photo || realData?.photoUrl || realData?.profileImage || realData?.user?.photoUrl || realData?.user?.image || null,
-                    rating: realData?.rating && Number(realData.rating) > 0 ? Number(realData.rating).toFixed(1) : '5.0',
-                    reviewsCount: realData?.reviewsCount || realData?.ratingsCount || 0,
-                    experience: realData?.yearsOfExperience !== undefined ? `${realData.yearsOfExperience} ${t('teacher.yearsExperience', 'سنوات خبرة')}` : '',
-                    location: realData?.country || '',
-                    sessionsCount: realData?.totalLessons ? `+${realData.totalLessons}` : "0",
-                    tags: Array.isArray(realData?.specializations) && realData.specializations.length > 0
-                        ? realData.specializations.map(s => typeof s === 'object' ? s.name : s).concat(realData.country ? [realData.country] : [])
-                        : (realData?.country ? [realData.country] : []),
-                    about: realData?.bio || realData?.aboutAr || realData?.aboutEn || '',
-                    philosophy: realData?.philosophy || '',
-                    credentials: Array.isArray(realData?.achievements) ? realData.achievements : (realData?.degree ? [realData.degree] : []),
-                    stats: {
-                        studentsCount: realData?.totalStudents ? `${realData.totalStudents}+` : "0",
-                        sessionsCount: realData?.totalLessons ? `${realData.totalLessons}+` : "0",
-                        experience: realData?.yearsOfExperience !== undefined ? `${realData.yearsOfExperience} ${t('teacher.yearsExperience', 'سنوات خبرة')}` : ''
-                    },
-                    subjects: Array.isArray(realData?.specializations) && realData.specializations.length > 0
-                        ? realData.specializations.map((s, idx) => ({
-                            id: s.id || idx + 1,
-                            name: typeof s === 'object' ? s.name : s,
-                            description: typeof s === 'object' && s.description ? s.description : ''
-                        }))
-                        : [],
-                    levels: Array.isArray(realData?.levels) ? realData.levels : [],
-                    schedule: Array.isArray(realData?.schedule) ? realData.schedule : [],
-                    availability: Array.isArray(realData?.availability) ? realData.availability : (Array.isArray(realData?.schedule) ? realData.schedule : []),
-                }
-                setTeacher(teacherData)
-                setLoading(false)
-            } catch (err) {
-                setError(err.message)
-                setLoading(false)
-            }
-        }
-        fetchTeacher()
-    }, [id, t])
     if (loading) {
         return (
             <div className="min-h-screen bg-[#EEF2F0]/80 dark:bg-slate-950 flex items-center justify-center">
@@ -87,7 +93,7 @@ export default function TeacherProfile() {
             </div>
         )
     }
-    if (error || !teacher) {
+    if (isError || !teacher) {
         return (
             <div className="min-h-screen bg-[#EEF2F0]/80 dark:bg-slate-950 flex items-center justify-center">
                 {seoHead}

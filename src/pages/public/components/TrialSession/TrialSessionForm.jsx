@@ -6,8 +6,6 @@ import {
   AlertCircle,
   User,
   Mail,
-  Globe,
-  ChevronDown,
   BookOpen,
   Sparkles,
   Clock,
@@ -15,8 +13,9 @@ import {
   RotateCcw,
 } from 'lucide-react'
 import CountryPhoneInput from '@/shared/components/CountryPhoneInput.jsx'
+import CountrySelect from '@/shared/components/CountrySelect.jsx'
+import AppSelect from '@/shared/components/AppSelect.jsx'
 import ContactInfoCards from '@/shared/components/ContactInfoCards.jsx'
-import { getCountryName } from '@/shared/utils/countryUtils'
 import { trackWhatsAppConversion } from '@/shared/utils/analytics'
 import { DEFAULT_DAYS, DEFAULT_TIMES } from './trialSessionConstants'
 
@@ -39,10 +38,11 @@ function TrialSessionForm({
   t,
   isRtl,
 }) {
+  const whatsappDigits = String(contactInfo?.whatsapp || '').replace(/\D/g, '') || WHATSAPP_CONFIRM_PHONE
   const instantWhatsappMessage = isRtl
-    ? `السلام عليكم، تم تقديم طلب حجز حصة تجريبية مجانية للطالب (${formData.name || 'طالب جديد'}) وأرغب في تأكيد الموعد بأسرع وقت.`
-    : `Hi! I just submitted a trial session request for student (${formData.name || 'New Student'}) and would like to confirm the schedule as soon as possible.`
-  const instantWhatsappUrl = `https://wa.me/${WHATSAPP_CONFIRM_PHONE}?text=${encodeURIComponent(instantWhatsappMessage)}`
+    ? `السلام عليكم، تم تقديم طلب حجز حصة تجريبية مجانية للطالب (${formData.name?.trim() || 'طالب جديد'}) وأرغب في تأكيد الموعد بأسرع وقت.`
+    : `Hi! I just submitted a trial session request for student (${formData.name?.trim() || 'New Student'}) and would like to confirm the schedule as soon as possible.`
+  const instantWhatsappUrl = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(instantWhatsappMessage)}`
   const handleInstantWhatsAppClick = (e) => {
     e.preventDefault()
     trackWhatsAppConversion(instantWhatsappUrl)
@@ -193,30 +193,6 @@ function TrialSessionForm({
               </div>
               <div className="space-y-1.5">
                 <label className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300">
-                  {t('trialSessionLanding.form.studentEmail', 'البريد الإلكتروني للطالب')} *
-                </label>
-                <div className="relative">
-                  <input
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => onInputChange('email', e.target.value)}
-                    required
-                    dir="ltr"
-                    placeholder={t('trialSessionLanding.form.studentEmailPlaceholder', 'student@example.com')}
-                    className={`w-full px-4 py-3 sm:py-3.5 ps-11 rounded-2xl border text-xs sm:text-sm font-medium bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-white transition-all focus:ring-2 focus:ring-[#00695C] focus:outline-hidden ${
-                      errors.email ? 'border-rose-400 bg-rose-50/30' : 'border-slate-200 dark:border-slate-700'
-                    }`}
-                  />
-                  <div className="absolute inset-y-0 start-3.5 flex items-center pointer-events-none text-slate-400">
-                    <Mail size={18} />
-                  </div>
-                </div>
-                {errors.email && <p className="text-[11px] font-bold text-rose-500 mt-1">{errors.email}</p>}
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <div className="space-y-1.5">
-                <label className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300">
                   {t('trialSessionLanding.form.parentEmail', 'البريد الإلكتروني لولي الأمر')} *
                 </label>
                 <div className="relative">
@@ -237,12 +213,31 @@ function TrialSessionForm({
                 </div>
                 {errors.parentEmail && <p className="text-[11px] font-bold text-rose-500 mt-1">{errors.parentEmail}</p>}
               </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="space-y-1.5">
+                <label className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300">
+                  {t('trialSessionLanding.form.country', 'الدولة')} *
+                </label>
+                <CountrySelect
+                  showGlobeIcon
+                  countries={countriesList}
+                  value={formData.country}
+                  onChange={(val) => onInputChange('country', val)}
+                  getOptionValue={(c) => String(c.id || c._id || c.code || '')}
+                  placeholder={t('trialSessionLanding.form.selectCountry', '-- اختر الدولة --')}
+                  error={Boolean(errors.country)}
+                  buttonClassName="py-3 sm:py-3.5"
+                />
+                {errors.country && <p className="text-[11px] font-bold text-rose-500 mt-1">{errors.country}</p>}
+              </div>
               <div className="space-y-1.5">
                 <label className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300">
                   {t('trialSessionLanding.form.phone', 'رقم هاتف ولي الأمر')} *
                 </label>
                 <CountryPhoneInput
                   hideLabel
+                  reverseOnRtl
                   value={formData.phone}
                   onChange={onPhoneChange}
                   error={errors.phone}
@@ -254,36 +249,33 @@ function TrialSessionForm({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div className="space-y-1.5">
                 <label className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300">
-                  {t('trialSessionLanding.form.country', 'الدولة')} *
+                  {t('trialSessionLanding.form.curriculum', 'المنهج الدراسي المراد تجربته')} *
                 </label>
                 <div className="relative">
-                  <select
-                    value={formData.country}
-                    onChange={(e) => onInputChange('country', e.target.value)}
+                  <AppSelect
+                    value={formData.curriculum}
+                    onChange={(e) => onInputChange('curriculum', e.target.value)}
                     required
-                    className={`w-full px-4 py-3 sm:py-3.5 ps-11 pe-10 rounded-2xl border text-xs sm:text-sm font-medium bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-white transition-all appearance-none cursor-pointer focus:ring-2 focus:ring-[#00695C] focus:outline-hidden ${
-                      errors.country ? 'border-rose-400 bg-rose-50/30' : 'border-slate-200 dark:border-slate-700'
-                    }`}
+                    error={Boolean(errors.curriculum)}
+                    buttonClassName="ps-11 py-3 sm:py-3.5"
                   >
-                    <option value="">{t('trialSessionLanding.form.selectCountry', '-- اختر الدولة --')}</option>
-                    {countriesList.map((c) => {
-                      const countryId = c.id || c._id || c.code
-                      const nameDisplay = getCountryName(c, isRtl)
+                    <option value="">{t('trialSessionLanding.form.selectCurriculum', '-- اختر المنهج --')}</option>
+                    {curriculaList.map((curr) => {
+                      const displayName = isRtl
+                        ? (curr.titleAr || curr.name || curr.titleEn || '')
+                        : (curr.titleEn || curr.name || curr.titleAr || '')
                       return (
-                        <option key={countryId} value={countryId}>
-                          {c.flag ? `${c.flag} ` : ''}{nameDisplay}
+                        <option key={curr.id} value={curr.id}>
+                          {displayName}
                         </option>
                       )
                     })}
-                  </select>
-                  <div className="absolute inset-y-0 start-3.5 flex items-center pointer-events-none text-slate-400">
-                    <Globe size={18} />
-                  </div>
-                  <div className="absolute inset-y-0 end-3.5 flex items-center pointer-events-none text-slate-400">
-                    <ChevronDown size={18} />
+                  </AppSelect>
+                  <div className="absolute inset-y-0 start-3.5 flex items-center pointer-events-none text-slate-400 z-10">
+                    <BookOpen size={18} />
                   </div>
                 </div>
-                {errors.country && <p className="text-[11px] font-bold text-rose-500 mt-1">{errors.country}</p>}
+                {errors.curriculum && <p className="text-[11px] font-bold text-rose-500 mt-1">{errors.curriculum}</p>}
               </div>
               <div className="space-y-1.5">
                 <label className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300">
@@ -309,53 +301,19 @@ function TrialSessionForm({
                 {errors.studentAge && <p className="text-[11px] font-bold text-rose-500 mt-1">{errors.studentAge}</p>}
               </div>
             </div>
-            <div className="space-y-1.5">
-              <label className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300">
-                {t('trialSessionLanding.form.curriculum', 'المنهج الدراسي المراد تجربته')} *
-              </label>
-              <div className="relative">
-                <select
-                  value={formData.curriculum}
-                  onChange={(e) => onInputChange('curriculum', e.target.value)}
-                  required
-                  className={`w-full px-4 py-3 sm:py-3.5 ps-11 pe-10 rounded-2xl border text-xs sm:text-sm font-medium bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-white transition-all appearance-none cursor-pointer focus:ring-2 focus:ring-[#00695C] focus:outline-hidden ${
-                    errors.curriculum ? 'border-rose-400 bg-rose-50/30' : 'border-slate-200 dark:border-slate-700'
-                  }`}
-                >
-                  <option value="">{t('trialSessionLanding.form.selectCurriculum', '-- اختر المنهج --')}</option>
-                  {curriculaList.map((curr) => {
-                    const displayName = isRtl
-                      ? (curr.titleAr || curr.name || curr.titleEn || '')
-                      : (curr.titleEn || curr.name || curr.titleAr || '')
-                    return (
-                      <option key={curr.id} value={curr.id}>
-                        {displayName}
-                      </option>
-                    )
-                  })}
-                </select>
-                <div className="absolute inset-y-0 start-3.5 flex items-center pointer-events-none text-slate-400">
-                  <BookOpen size={18} />
-                </div>
-                <div className="absolute inset-y-0 end-3.5 flex items-center pointer-events-none text-slate-400">
-                  <ChevronDown size={18} />
-                </div>
-              </div>
-              {errors.curriculum && <p className="text-[11px] font-bold text-rose-500 mt-1">{errors.curriculum}</p>}
-            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div className="space-y-1.5">
                 <label className="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300">
                   {t('trialSessionLanding.form.preferredDay', 'اليوم المفضل للحصة')} *
                 </label>
                 <div className="relative">
-                  <select
+                  <AppSelect
                     value={formData.preferredDay}
                     onChange={(e) => onInputChange('preferredDay', e.target.value)}
                     required
-                    className={`w-full px-4 py-3 sm:py-3.5 ps-11 pe-10 rounded-2xl border text-xs sm:text-sm font-medium bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-white transition-all appearance-none cursor-pointer focus:ring-2 focus:ring-[#00695C] focus:outline-hidden ${
-                      errors.preferredDay ? 'border-rose-400 bg-rose-50/30' : 'border-slate-200 dark:border-slate-700'
-                    }`}
+                    error={Boolean(errors.preferredDay)}
+                    buttonClassName="ps-11 py-3 sm:py-3.5"
+                    searchable={false}
                   >
                     <option value="">{t('trialSessionLanding.form.selectDay', '-- اختر اليوم المفضل --')}</option>
                     {DEFAULT_DAYS.map((day) => (
@@ -363,12 +321,9 @@ function TrialSessionForm({
                         {isRtl ? day.labelAr : day.labelEn}
                       </option>
                     ))}
-                  </select>
-                  <div className="absolute inset-y-0 start-3.5 flex items-center pointer-events-none text-slate-400">
+                  </AppSelect>
+                  <div className="absolute inset-y-0 start-3.5 flex items-center pointer-events-none text-slate-400 z-10">
                     <Calendar size={18} />
-                  </div>
-                  <div className="absolute inset-y-0 end-3.5 flex items-center pointer-events-none text-slate-400">
-                    <ChevronDown size={18} />
                   </div>
                 </div>
                 {errors.preferredDay && <p className="text-[11px] font-bold text-rose-500 mt-1">{errors.preferredDay}</p>}
@@ -378,13 +333,13 @@ function TrialSessionForm({
                   {t('trialSessionLanding.form.preferredTime', 'الوقت المفضل للحصة')} *
                 </label>
                 <div className="relative">
-                  <select
+                  <AppSelect
                     value={formData.preferredTime}
                     onChange={(e) => onInputChange('preferredTime', e.target.value)}
                     required
-                    className={`w-full px-4 py-3 sm:py-3.5 ps-11 pe-10 rounded-2xl border text-xs sm:text-sm font-medium bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-white transition-all appearance-none cursor-pointer focus:ring-2 focus:ring-[#00695C] focus:outline-hidden ${
-                      errors.preferredTime ? 'border-rose-400 bg-rose-50/30' : 'border-slate-200 dark:border-slate-700'
-                    }`}
+                    error={Boolean(errors.preferredTime)}
+                    buttonClassName="ps-11 py-3 sm:py-3.5"
+                    searchable={false}
                   >
                     <option value="">{t('trialSessionLanding.form.selectTime', '-- اختر الفترة المناسبة --')}</option>
                     {DEFAULT_TIMES.map((time) => (
@@ -392,12 +347,9 @@ function TrialSessionForm({
                         {isRtl ? time.labelAr : time.labelEn}
                       </option>
                     ))}
-                  </select>
-                  <div className="absolute inset-y-0 start-3.5 flex items-center pointer-events-none text-slate-400">
+                  </AppSelect>
+                  <div className="absolute inset-y-0 start-3.5 flex items-center pointer-events-none text-slate-400 z-10">
                     <Clock size={18} />
-                  </div>
-                  <div className="absolute inset-y-0 end-3.5 flex items-center pointer-events-none text-slate-400">
-                    <ChevronDown size={18} />
                   </div>
                 </div>
                 {errors.preferredTime && <p className="text-[11px] font-bold text-rose-500 mt-1">{errors.preferredTime}</p>}
