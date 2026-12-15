@@ -136,12 +136,10 @@
     }
     .preview-join-button,
     button.preview-join-button,
-    button[class*="join"],
-    button[type="submit"],
-    .btn-primary,
-    .join-btn,
-    button[aria-label*="Join"],
-    button[aria-label*="join"] {
+    .preview-wrapper .btn-primary,
+    .preview-action-container .btn-primary,
+    .preview-action-container button[type="submit"],
+    .join-btn {
       display: inline-flex !important;
       visibility: visible !important;
       opacity: 1 !important;
@@ -574,6 +572,11 @@
         if (fallbackOverlay) fallbackOverlay.style.display = 'none';
         if (fallbackError) { fallbackError.textContent = ''; fallbackError.style.display = 'none'; }
       }
+      let hasJoinedMeeting = false;
+      function markMeetingJoined() {
+        hasJoinedMeeting = true;
+        try { previewObserver.disconnect(); } catch (e) {}
+      }
       let autoPollTimer = null;
       let autoPollAttempts = 0;
       const MAX_AUTO_POLL_ATTEMPTS = 25;
@@ -602,6 +605,7 @@
             console.log('[ZoomEmbed v2] Auto-checking if teacher started meeting (attempt ' + autoPollAttempts + ')...');
             zoomClient.join(Object.assign({}, cfg)).then(function(res) {
               console.log('[ZoomEmbed v2] Meeting joined via student poll!', res);
+              markMeetingJoined();
               stopAutoPoll();
               if (statusBox) statusBox.style.display = 'none';
               hideFallback();
@@ -709,6 +713,7 @@
             window.ZoomMtg.inMeetingServiceListener('onMeetingStatus', function(data) {
               console.log('[ZoomEmbed v2] Meeting status changed:', data);
               if (data && (data.meetingStatus === 1 || data.meetingStatus === 2)) {
+                markMeetingJoined();
                 if (statusBox) statusBox.style.display = 'none';
               }
             });
@@ -743,6 +748,7 @@
               userEmail: (userEmail && String(userEmail).trim()) ? String(userEmail).trim() : DEFAULT_ZOOM_EMAIL,
               success: function(res) {
                 console.log('[ZoomEmbed v2] Joined successfully via ZoomMtg', res);
+                markMeetingJoined();
                 stopAutoPoll();
                 hideFallback();
                 if (statusBox) statusBox.style.display = 'none';
@@ -852,6 +858,7 @@
           return client.join(Object.assign({}, currentJoinConfig));
         }).then(function(res) {
           console.log('[ZoomEmbed v2] Zoom joined successfully!', res);
+          markMeetingJoined();
           stopAutoPoll();
           if (statusBox) statusBox.style.display = 'none';
           hideFallback();
@@ -901,16 +908,19 @@
         }
       }
       const previewObserver = new MutationObserver(function() {
+        if (hasJoinedMeeting) {
+          try { previewObserver.disconnect(); } catch (e) {}
+          return;
+        }
         try {
-          const joinBtn = document.querySelector('.preview-join-button') ||
-            document.querySelector('button[aria-label="Join"]') ||
-            document.querySelector('button[aria-label*="Join"]') ||
-            document.querySelector('button.btn-primary');
+          const joinBtn = document.querySelector('.preview-join-button');
           if (joinBtn && joinBtn.offsetParent !== null && !joinBtn.dataset.autoclicked) {
             joinBtn.dataset.autoclicked = 'true';
             console.log('[ZoomEmbed] Auto-clicking preview Join button');
             setTimeout(function() {
-              joinBtn.click();
+              if (!hasJoinedMeeting) {
+                joinBtn.click();
+              }
             }, 300);
           }
         } catch (e) {}

@@ -1,4 +1,6 @@
 import api from './axiosConfig';
+import { API_BASE_URL } from '@/shared/config/apiConfig.js';
+import { getCookie } from '@/shared/utils/cookieUtils.js';
 
 export const teacherSessionsApi = {
   fetchSessions: async (params = {}) => {
@@ -164,5 +166,48 @@ export const teacherSessionsApi = {
       skipLang: true,
     });
     return response.data ?? null;
+  },
+
+  sendSessionHeartbeat: async (sessionId) => {
+    if (!sessionId) return null;
+    try {
+      const response = await api.post(
+        `/api/v1/teacher/sessions/${sessionId}/heartbeat`,
+        {},
+        { skipLang: true },
+      );
+      return response.data ?? null;
+    } catch {
+      return null;
+    }
+  },
+
+  endSessionMeeting: async (sessionId, { force = false } = {}) => {
+    if (!sessionId) return null;
+    const response = await api.post(
+      `/api/v1/teacher/sessions/${sessionId}/end-meeting`,
+      { force },
+      { skipLang: true },
+    );
+    return response.data ?? null;
+  },
+
+  endSessionMeetingKeepalive: (sessionId, { force = false } = {}) => {
+    if (!sessionId || typeof fetch !== 'function') return;
+    const token = getCookie('access_token');
+    const apiKey = typeof localStorage !== 'undefined' ? localStorage.getItem('x_api_key') : null;
+    const secret = typeof localStorage !== 'undefined' ? localStorage.getItem('secret') : null;
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    if (apiKey) headers['X-API-KEY'] = apiKey;
+    if (secret) headers.Secret = secret;
+    const baseUrl = String(API_BASE_URL || '').replace(/\/+$/, '');
+    fetch(`${baseUrl}/api/v1/teacher/sessions/${sessionId}/end-meeting`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ force }),
+      keepalive: true,
+      credentials: 'include',
+    }).catch(() => {});
   },
 };

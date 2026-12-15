@@ -42,6 +42,7 @@ export default function DuringSessionTab({ session, onEndSession, onBackToBefore
   const isRtl = i18n?.language?.startsWith('ar') ?? true;
   const [isRewardModalOpen, setIsRewardModalOpen] = useState(false);
   const [isEvalModalOpen, setIsEvalModalOpen] = useState(false);
+  const [isEnding, setIsEnding] = useState(false);
   const sessionId = session?.id || session?._id;
   const { data: joinDataRes, isLoading, refetch, isFetching } = useQuery({
     queryKey: ['teacher-session-join', sessionId],
@@ -56,6 +57,40 @@ export default function DuringSessionTab({ session, onEndSession, onBackToBefore
   const joinData = useMemo(() => {
     return joinDataRes?.data || joinDataRes || null;
   }, [joinDataRes]);
+
+  const canStream = Boolean(sessionId && joinData && joinData.canJoinNow !== false);
+
+  useEffect(() => {
+    if (!canStream || !sessionId) return undefined;
+
+    teacherSessionsApi.sendSessionHeartbeat(sessionId);
+    const intervalId = setInterval(() => {
+      teacherSessionsApi.sendSessionHeartbeat(sessionId);
+    }, 45 * 1000);
+
+    const handlePageHide = () => {
+      teacherSessionsApi.endSessionMeetingKeepalive(sessionId, { force: false });
+    };
+
+    window.addEventListener('pagehide', handlePageHide);
+    return () => {
+      clearInterval(intervalId);
+      window.removeEventListener('pagehide', handlePageHide);
+    };
+  }, [canStream, sessionId]);
+
+  const handleEndSessionClick = async () => {
+    if (isEnding) return;
+    setIsEnding(true);
+    try {
+      if (sessionId) {
+        await teacherSessionsApi.endSessionMeeting(sessionId, { force: true }).catch(() => {});
+      }
+      await Promise.resolve(onEndSession(session));
+    } finally {
+      setIsEnding(false);
+    }
+  };
   const sessionTitle = typeof session?.title === 'object' && session?.title !== null
     ? (isRtl ? session.title.ar : session.title.en)
     : (session?.title || session?.subject || t('teacherLive.liveSessionTitle', 'حصة مباشرة'));
@@ -123,8 +158,9 @@ export default function DuringSessionTab({ session, onEndSession, onBackToBefore
             </button>
             <button
               type="button"
-              onClick={() => onEndSession(session)}
-              className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
+              onClick={handleEndSessionClick}
+              disabled={isEnding}
+              className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 disabled:opacity-60 text-white text-xs font-bold shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
             >
               <CheckCircle className="w-4 h-4 text-emerald-400" />
               <span>{t('teacherLive.endSessionAndEvaluate', 'إنهاء الحصة والانتقال للتقييم')}</span>

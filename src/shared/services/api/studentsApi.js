@@ -52,7 +52,7 @@ export const mapStudentData = (item) => {
     sessionsUsed = Number(rawBalance.used ?? 0);
     sessionsBalance = rawBalance.remaining !== undefined
       ? Number(rawBalance.remaining)
-      : Math.max(0, sessionsTotal - sessionsUsed);
+      : Math.max(0, sessionsTotal);
   } else if (typeof rawBalance === 'number') {
     sessionsBalance = rawBalance;
     sessionsTotal = rawBalance;

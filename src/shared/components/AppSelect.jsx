@@ -81,6 +81,7 @@ export default function AppSelect({
   className = '',
   buttonClassName = '',
   dropdownAlign = 'start',
+  dropdownMinWidth = 200,
 }) {
   const { i18n } = useTranslation();
   const isRtl = i18n?.language?.startsWith('ar') ?? true;
@@ -165,7 +166,7 @@ export default function AppSelect({
     const rect = triggerRef.current.getBoundingClientRect();
     const viewportW = window.innerWidth;
     const viewportH = window.innerHeight;
-    const width = Math.min(Math.max(rect.width, 200), viewportW - 16);
+    const width = Math.min(Math.max(rect.width, dropdownMinWidth), viewportW - 16);
 
     const spaceBelow = viewportH - rect.bottom;
     const spaceAbove = rect.top;
@@ -185,7 +186,7 @@ export default function AppSelect({
       width,
       openUpward,
     };
-  }, [dropdownAlign, isRtl, showSearch]);
+  }, [dropdownAlign, dropdownMinWidth, isRtl, showSearch]);
 
   const closeDropdown = useCallback(() => {
     setIsOpen(false);
@@ -346,9 +347,11 @@ export default function AppSelect({
         )
       : null;
 
+  const hasExplicitWidth = /(?:^|\s)(?:[a-z]+:)*w-/.test(className);
+
   return (
     <div
-      className={`relative w-full text-start ${className}`}
+      className={`relative ${hasExplicitWidth ? '' : 'w-full'} text-start ${className}`}
       dir={isRtl ? 'rtl' : 'ltr'}
     >
       {required && (

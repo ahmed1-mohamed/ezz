@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -39,6 +39,51 @@ export default function StudentLive() {
   });
 
   const [isJoining, setIsJoining] = useState(false);
+  const currentMeetingIdRef = useRef(null);
+  const hasJoinMeetingId = Boolean(joinData?.meetingId || joinData?.meetingNumber);
+
+  useEffect(() => {
+    currentMeetingIdRef.current = joinData?.meetingId || joinData?.meetingNumber || null;
+  }, [joinData]);
+
+  useEffect(() => {
+    const sid = session?.id || session?._id;
+    if (stage !== 'during' || !sid || !hasJoinMeetingId) {
+      return undefined;
+    }
+
+    let isCancelled = false;
+    let checkCount = 0;
+    const maxChecks = 15;
+
+    const intervalId = setInterval(async () => {
+      if (isCancelled || checkCount >= maxChecks) {
+        clearInterval(intervalId);
+        return;
+      }
+      checkCount += 1;
+      try {
+        const freshData = await studentPortalApi.joinSession(sid);
+        if (isCancelled || !freshData || freshData.canJoinNow === false) return;
+        const freshMeetingId = freshData.meetingId || freshData.meetingNumber || null;
+        if (
+          freshMeetingId &&
+          currentMeetingIdRef.current &&
+          String(freshMeetingId) !== String(currentMeetingIdRef.current)
+        ) {
+          currentMeetingIdRef.current = freshMeetingId;
+          setJoinData(freshData);
+        }
+      } catch {
+        // Silent background check during live class
+      }
+    }, 20 * 1000);
+
+    return () => {
+      isCancelled = true;
+      clearInterval(intervalId);
+    };
+  }, [stage, session, hasJoinMeetingId]);
 
   useEffect(() => {
     return () => {
