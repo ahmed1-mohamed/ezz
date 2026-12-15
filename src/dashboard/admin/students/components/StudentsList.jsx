@@ -190,7 +190,7 @@ export default function StudentsList({
                   const balance = typeof rawBalance === 'object' && rawBalance !== null
                     ? (rawBalance.remaining !== undefined
                         ? Number(rawBalance.remaining)
-                        : Math.max(0, Number(rawBalance.total ?? 0) - Number(rawBalance.used ?? 0)))
+                        : Math.max(0, Number(rawBalance.total ?? 0)))
                     : Number(rawBalance || 0)
                   const rawCountry = student.country || '-'
                   const countryDisplay = typeof rawCountry === 'object' && rawCountry !== null

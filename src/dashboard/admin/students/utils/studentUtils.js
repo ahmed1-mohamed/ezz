@@ -4,7 +4,7 @@ export const getRemainingSessions = (balance) => {
   if (typeof balance === 'object' && balance !== null) {
     return balance.remaining !== undefined
       ? Number(balance.remaining)
-      : Math.max(0, Number(balance.total ?? 0) - Number(balance.used ?? 0))
+      : Math.max(0, Number(balance.total ?? 0))
   }
   return Number(balance || 0)
 }

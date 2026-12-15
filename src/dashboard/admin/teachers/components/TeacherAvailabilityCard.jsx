@@ -24,27 +24,29 @@ function Time12HourInput({ value, onChange, isRtl }) {
   const parts = getTimeParts(value)
 
   return (
-    <div className="flex items-center gap-1.5" dir="ltr">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_4.75rem] items-center gap-1.5" dir="ltr">
       <AppSelect
         aria-label={isRtl ? 'الساعة' : 'Hour'}
         value={parts.hour}
         onChange={(e) => onChange(to24HourTime({ ...parts, hour: e.target.value }))}
         searchable={false}
         size="sm"
-        className="min-w-0 flex-1"
+        dropdownMinWidth={88}
+        buttonClassName="px-2.5 py-2 gap-1"
       >
         {Array.from({ length: 12 }, (_, index) => String(index + 1)).map((hour) => (
           <option key={hour} value={hour}>{hour}</option>
         ))}
       </AppSelect>
-      <span className="font-bold text-slate-500">:</span>
+      <span className="font-bold text-slate-500 text-center">:</span>
       <AppSelect
         aria-label={isRtl ? 'الدقائق' : 'Minute'}
         value={parts.minute}
         onChange={(e) => onChange(to24HourTime({ ...parts, minute: e.target.value }))}
         searchable={false}
         size="sm"
-        className="min-w-0 flex-1"
+        dropdownMinWidth={88}
+        buttonClassName="px-2.5 py-2 gap-1"
       >
         {Array.from({ length: 60 }, (_, index) => String(index).padStart(2, '0')).map((minute) => (
           <option key={minute} value={minute}>{minute}</option>
@@ -56,7 +58,8 @@ function Time12HourInput({ value, onChange, isRtl }) {
         onChange={(e) => onChange(to24HourTime({ ...parts, period: e.target.value }))}
         searchable={false}
         size="sm"
-        className="w-20 shrink-0"
+        dropdownMinWidth={88}
+        buttonClassName="px-2.5 py-2 gap-1"
       >
         <option value="am">{isRtl ? 'ص' : 'AM'}</option>
         <option value="pm">{isRtl ? 'م' : 'PM'}</option>
@@ -127,8 +130,8 @@ export default function TeacherAvailabilityCard({
         </div>
       </div>
       <div className="bg-[#f8faf9] dark:bg-slate-950/40 p-5 rounded-2xl border border-slate-100 dark:border-slate-800/80 space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4" dir={isRtl ? 'rtl' : 'ltr'}>
-          <div>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-4" dir={isRtl ? 'rtl' : 'ltr'}>
+          <div className="min-w-0 md:col-span-2 xl:col-span-4">
             <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5">
               {isRtl ? 'اليوم' : 'Day'}
             </label>
@@ -145,13 +148,13 @@ export default function TeacherAvailabilityCard({
               ))}
             </AppSelect>
           </div>
-          <div>
+          <div className="min-w-0 xl:col-span-4">
             <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5">
               {isRtl ? 'من الساعة' : 'From'}
             </label>
             <Time12HourInput value={startTime} onChange={setStartTime} isRtl={isRtl} />
           </div>
-          <div>
+          <div className="min-w-0 xl:col-span-4">
             <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5">
               {isRtl ? 'إلى الساعة' : 'To'}
             </label>
