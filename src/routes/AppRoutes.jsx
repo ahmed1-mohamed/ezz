@@ -21,7 +21,7 @@ const Curriculums = lazy(() => import('../pages/public/Curriculums.jsx'))
 const Pricing = lazy(() => import('../pages/public/Pricing.jsx'))
 const Teachers = lazy(() => import('../pages/public/Teachers.jsx'))
 const Contact = lazy(() => import('../pages/public/Contact.jsx'))
-const SchedulePage = lazy(() => import('../pages/public/SchedulePage.jsx'))
+// const SchedulePage = lazy(() => import('../pages/public/SchedulePage.jsx'))
 const TeacherProfile = lazy(() => import('../pages/public/TeacherProfile.jsx'))
 const TrialSession = lazy(() => import('../pages/public/TrialSession.jsx'))
 const ThankYou = lazy(() => import('../pages/public/ThankYou.jsx'))
@@ -169,7 +169,7 @@ export default function AppRoutes() {
                         <Route path="/teachers" element={<Navigate to="/ar/teachers" replace />} />
                         <Route path="/teachers/:id" element={<LegacyTeacherRedirect />} />
                         <Route path="/pricing" element={<Navigate to="/ar/pricing" replace />} />
-                        <Route path="/schedule" element={<Navigate to="/ar/schedule" replace />} />
+                        {/* <Route path="/schedule" element={<Navigate to="/ar/schedule" replace />} /> */}
                         <Route path="/contact" element={<Navigate to="/ar/contact" replace />} />
                         <Route path="/trial-session" element={<Navigate to="/ar/trial-session" replace />} />
                         <Route path="/trial" element={<Navigate to="/ar/trial-session" replace />} />
@@ -207,7 +207,7 @@ export default function AppRoutes() {
                             <Route path="pricing" element={<Pricing />} />
                             <Route path="teachers" element={<Teachers />} />
                             <Route path="teachers/:id" element={<TeacherProfile />} />
-                            <Route path="schedule" element={<SchedulePage />} />
+                            {/* <Route path="schedule" element={<SchedulePage />} /> */}
                             <Route path="contact" element={<Contact />} />
                             <Route path="trial-session" element={<TrialSession />} />
                             <Route path="trial-session/thank-you" element={<ThankYou />} />

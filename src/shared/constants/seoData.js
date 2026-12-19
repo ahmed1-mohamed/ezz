@@ -78,17 +78,17 @@ export const SEO_CONFIG = {
       en: 'Flexible and competitive subscription plans tailored for students and parents with special offers.',
     },
   },
-  schedule: {
-    path: 'schedule',
-    title: {
-      ar: 'جدول الحصص الدراسية | أكاديمية منارة العز',
-      en: 'Academic Schedule | Manarat Al-Ezz',
-    },
-    description: {
-      ar: 'متابعة جدول الحصص الدراسية اليومية والمواعيد المتاحة للدروس المباشرة.',
-      en: 'View daily academic sessions schedule and available live lesson times.',
-    },
-  },
+  // schedule: {
+  //   path: 'schedule',
+  //   title: {
+  //     ar: 'جدول الحصص الدراسية | أكاديمية منارة العز',
+  //     en: 'Academic Schedule | Manarat Al-Ezz',
+  //   },
+  //   description: {
+  //     ar: 'متابعة جدول الحصص الدراسية اليومية والمواعيد المتاحة للدروس المباشرة.',
+  //     en: 'View daily academic sessions schedule and available live lesson times.',
+  //   },
+  // },
   contact: {
     path: 'contact',
     title: {

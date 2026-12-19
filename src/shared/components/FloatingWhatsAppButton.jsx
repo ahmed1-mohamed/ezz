@@ -1,6 +1,8 @@
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useDispatch, useSelector } from 'react-redux';
 import { trackWhatsAppConversion } from '@/shared/utils/analytics';
+import { fetchContactInfo } from '@/store/landingSlice';
 
 const WHATSAPP_PHONE = '971503417838';
 
@@ -16,10 +18,22 @@ const TRIAL_MESSAGE_EN =
  */
 function FloatingWhatsAppButton({ customMessage = '' }) {
   const { i18n } = useTranslation();
+  const dispatch = useDispatch();
+  const contactInfo = useSelector((state) => state.landing?.contactInfo);
+  const hasFetchedRef = useRef(false);
   const isRtl = i18n.language?.startsWith('ar') ?? true;
+
+  useEffect(() => {
+    if (!contactInfo && !hasFetchedRef.current) {
+      hasFetchedRef.current = true;
+      dispatch(fetchContactInfo());
+    }
+  }, [dispatch, contactInfo]);
+
   const defaultMessage = isRtl ? TRIAL_MESSAGE_AR : TRIAL_MESSAGE_EN;
   const message = customMessage || defaultMessage;
-  const whatsappUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`;
+  const whatsappDigits = String(contactInfo?.whatsapp || '').replace(/\D/g, '') || WHATSAPP_PHONE;
+  const whatsappUrl = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(message)}`;
   const handleButtonClick = useCallback(
     (e) => {
       e.preventDefault();

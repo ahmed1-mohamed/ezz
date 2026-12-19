@@ -1,23 +1,35 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { useDispatch, useSelector } from 'react-redux'
 import { CheckCircle2, Home, Calendar } from 'lucide-react'
 import { trackTrialSessionConversion, trackWhatsAppConversion } from '@/shared/utils/analytics'
 import PlatformLogoIcon from '@/shared/components/PlatformLogoIcon.jsx'
+import { fetchContactInfo } from '@/store/landingSlice'
 
 const WHATSAPP_CONFIRM_PHONE = '971503417838'
 
 export default function ThankYou() {
   const { t, i18n } = useTranslation()
+  const dispatch = useDispatch()
+  const contactInfo = useSelector((state) => state.landing?.contactInfo)
+  const hasFetchedRef = useRef(false)
   const currentLang = i18n.language?.startsWith('en') ? 'en' : 'ar'
   const isRtl = currentLang === 'ar'
   useEffect(() => {
     trackTrialSessionConversion()
   }, [])
+  useEffect(() => {
+    if (!contactInfo && !hasFetchedRef.current) {
+      hasFetchedRef.current = true
+      dispatch(fetchContactInfo())
+    }
+  }, [dispatch, contactInfo])
   const whatsappMessage = isRtl
     ? 'السلام عليكم، أتممت حجز الحصة التجريبية المجانية وأرغب في تأكيد الموعد واختيار المعلم المناسب.'
     : 'Hi! I have submitted my free trial booking and would like to confirm the schedule and teacher selection.'
-  const whatsappUrl = `https://wa.me/${WHATSAPP_CONFIRM_PHONE}?text=${encodeURIComponent(whatsappMessage)}`
+  const whatsappDigits = String(contactInfo?.whatsapp || '').replace(/\D/g, '') || WHATSAPP_CONFIRM_PHONE
+  const whatsappUrl = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(whatsappMessage)}`
   const handleWhatsAppClick = (e) => {
     e.preventDefault()
     trackWhatsAppConversion(whatsappUrl)

@@ -14,11 +14,11 @@ export const publicNavigation = [
     path: "/curriculums",
     order: 3,
   },
-  {
-    labelKey: "public.nav.dailySchedule",
-    path: "/schedule",
-    order: 4,
-  },
+  // {
+  //   labelKey: "public.nav.dailySchedule",
+  //   path: "/schedule",
+  //   order: 4,
+  // },
   {
     labelKey: "public.nav.pricing",
     path: "/pricing",
