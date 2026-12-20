@@ -123,6 +123,7 @@ export default function Footer() {
         { label: t('public.nav.pricing', 'الأسعار'), href: `/${currentLang}/pricing` },
         { label: t('public.nav.aboutUs', 'من نحن'), href: `/${currentLang}/about` },
         { label: t('public.nav.contactUs', 'تواصل معنا'), href: `/${currentLang}/contact` },
+        { label: t('public.footer.privacyPolicy', isRtl ? 'سياسة الخصوصية' : 'Privacy Policy'), href: `/${currentLang}/privacy-policy` },
     ]
     const Chevron = isRtl ? ChevronLeft : ChevronRight
     return (

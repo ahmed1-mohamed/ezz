@@ -100,6 +100,17 @@ export const SEO_CONFIG = {
       en: 'We welcome your inquiries 24/7 via phone, WhatsApp, and email.',
     },
   },
+  privacyPolicy: {
+    path: 'privacy-policy',
+    title: {
+      ar: 'سياسة الخصوصية | أكاديمية منارة العز',
+      en: 'Privacy Policy | Manarat Al-Ezz Academy',
+    },
+    description: {
+      ar: 'تعرّف على سياسة الخصوصية وحماية بيانات الطلاب وأولياء الأمور وتسجيلات الحصص في أكاديمية منارة العز (Manart Alezz FZE).',
+      en: 'Read the Manarat Al-Ezz Academy (Manart Alezz FZE) Privacy Policy explaining how we protect family and student data and class recordings.',
+    },
+  },
   trialSession: {
     path: 'trial-session',
     title: {

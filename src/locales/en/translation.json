@@ -987,7 +987,7 @@
     },
     "cta": {
       "title": "Are you ready to start your journey towards the light?",
-      "desc": "Join thousands of students today and get a 20% discount on all educational programs.",
+      "desc": "Join our students today and start with a free trial class.",
       "btn": "Join Now and Start"
     },
     "today": "Today",
@@ -1096,6 +1096,7 @@
       "legalLicense": "Manart Alezz FZE, a Free Zone Establishment licensed by Sharjah Publishing City – Free Zone Authority, Government of Sharjah, United Arab Emirates. Trade License No. 4429961.01.",
       "policies": "Policies & Terms",
       "privacy": "Privacy",
+      "privacyPolicy": "Privacy Policy",
       "terms": "Terms & Conditions",
       "refund": "Refund Policy",
       "support": "Technical Support",
@@ -1198,7 +1199,7 @@
   },
   "heroSection": {
     "title": "Are you ready to start your journey of light?",
-    "description": "Join thousands of students today and get a 20% discount on all educational programs.",
+    "description": "Join our students today and start with a free trial class.",
     "cta": "Get Started Now"
   },
   "statistics": {
@@ -1734,7 +1735,7 @@
   },
   "cta": {
     "title": "Are you ready to start your journey towards the light?",
-    "desc": "Join thousands of students today and get a 20% discount on all educational programs.",
+    "desc": "Join our students today and start with a free trial class.",
     "btn": "Join Now and Start"
   },
   "parentDashboard": {

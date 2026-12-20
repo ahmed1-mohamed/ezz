@@ -3,6 +3,18 @@ import { initReactI18next } from "react-i18next";
 import enTranslation from "./locales/en/translation.json";
 import arTranslation from "./locales/ar/translation.json";
 
+export function getPreferredLanguage() {
+  try {
+    const saved = typeof localStorage !== "undefined" ? localStorage.getItem("appLanguage") : null;
+    if (saved === "ar" || saved === "en") {
+      return saved;
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  return "en";
+}
+
 function getInitialLanguage() {
   if (typeof window !== "undefined" && window.location && window.location.pathname) {
     const match = window.location.pathname.match(/^\/(ar|en)(\/|$)/);
@@ -10,7 +22,7 @@ function getInitialLanguage() {
       return match[1];
     }
   }
-  return localStorage.getItem("appLanguage") || "ar";
+  return getPreferredLanguage();
 }
 
 const initialLanguage = getInitialLanguage();
