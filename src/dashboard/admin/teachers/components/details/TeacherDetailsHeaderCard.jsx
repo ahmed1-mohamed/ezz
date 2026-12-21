@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Users, DollarSign, BookOpen, Star, Pencil, Copy, Check } from 'lucide-react'
+import { Users, DollarSign, BookOpen, Star, Pencil, Copy, Check, Presentation } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 
 export default function TeacherDetailsHeaderCard({ teacher, isRtl = true, onOpenHourlyRateModal }) {
@@ -32,6 +32,8 @@ export default function TeacherDetailsHeaderCard({ teacher, isRtl = true, onOpen
   const totalEarnings = teacher?.totalEarnings ?? 0
   const dueEarnings = teacher?.dueEarnings ?? 0
   const actualLessons = Number(teacher?.actualLessons ?? 0)
+  const trialLessons = Number(teacher?.trialLessons ?? 0)
+  const paidTrialLessons = Number(teacher?.paidTrialLessons ?? 0)
   const ratingNumber = Number(teacher?.rating ?? 0)
   const rating = ratingNumber.toFixed(1)
   const specializationNames = (Array.isArray(teacher?.specializations) ? teacher.specializations : [])
@@ -124,7 +126,7 @@ export default function TeacherDetailsHeaderCard({ teacher, isRtl = true, onOpen
           <span>{isSuspended ? (isRtl ? 'موقوف' : 'Suspended') : (isRtl ? 'نشط' : 'Active')}</span>
         </span>
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-2">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2">
         <div className="bg-[#edf4f3] dark:bg-slate-950/40 rounded-2xl p-4 flex items-center justify-between">
           <div className="p-2.5 bg-[#005953] text-white rounded-xl flex items-center justify-center shrink-0">
             <Users size={18} />
@@ -170,14 +172,38 @@ export default function TeacherDetailsHeaderCard({ teacher, isRtl = true, onOpen
           </div>
           <div className="text-end">
             <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">
-              {isRtl ? 'الحصص' : 'Lessons'}
+              {isRtl ? 'الحصص الفعلية' : 'Actual Lessons'}
             </span>
             <span className="text-lg font-extrabold text-slate-800 dark:text-white block mt-0.5">
               {actualLessons}
             </span>
           </div>
         </div>
-        <div className="bg-[#edf4f3] dark:bg-slate-950/40 rounded-2xl p-4 flex items-center justify-between col-span-2 sm:col-span-1">
+        <div className="bg-[#edf4f3] dark:bg-slate-950/40 rounded-2xl p-4 flex items-center justify-between">
+          <div className="p-2.5 bg-[#005953] text-white rounded-xl flex items-center justify-center shrink-0">
+            <Presentation size={18} />
+          </div>
+          <div className="text-end">
+            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">
+              {isRtl ? 'الحصص التجريبية' : 'Trial Lessons'}
+            </span>
+            <div className="flex items-center justify-end gap-1.5 mt-0.5">
+              <span className="text-lg font-extrabold text-slate-800 dark:text-white leading-none">
+                {trialLessons}
+              </span>
+              <span
+                className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none ${
+                  paidTrialLessons > 0
+                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                    : 'bg-slate-200/80 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                }`}
+              >
+                {isRtl ? `${paidTrialLessons} مدفوعة` : `${paidTrialLessons} paid`}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div className="bg-[#edf4f3] dark:bg-slate-950/40 rounded-2xl p-4 flex items-center justify-between">
           <div className="p-2.5 bg-[#005953] text-white rounded-xl flex items-center justify-center shrink-0">
             <DollarSign size={18} />
           </div>
