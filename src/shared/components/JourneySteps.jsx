@@ -86,24 +86,13 @@ export default React.memo(function JourneySteps() {
                                 }}
                                 viewport={{ once: true }}
                                 whileHover={{ y: -10 }}
-                                style={{ willChange: 'transform, opacity' }}
                                 className="relative flex flex-col items-center text-center"
                             >
-                                <motion.div
-                                    animate={{
-                                        y: [0, -8, 0],
-                                    }}
-                                    transition={{
-                                        duration: 3,
-                                        repeat: Infinity,
-                                        ease: "easeInOut",
-                                    }}
-                                    className="absolute -top-4 sm:-top-5 start-1/2 -translate-x-1/2 md:translate-x-0 md:end-[30%] md:start-auto z-20"
-                                >
+                                <div className="absolute -top-4 sm:-top-5 start-1/2 -translate-x-1/2 md:translate-x-0 md:end-[30%] md:start-auto z-20 animate-float-gentle">
                                     <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-[#8B6B00] shadow-md flex items-center justify-center border-4 border-white dark:border-slate-800">
                                         <Icon className="w-4 h-4 sm:w-6 sm:h-6 text-white" />
                                     </div>
-                                </motion.div>
+                                </div>
                                 <motion.div
                                     whileHover={{ scale: 1.08 }}
                                     className="relative z-20 w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full border-[4px] sm:border-[5px] border-[#F0C343] bg-[#F8F8F8] dark:bg-slate-800 shadow-sm flex items-center justify-center"

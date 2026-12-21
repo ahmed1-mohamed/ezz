@@ -65,13 +65,11 @@ const TeacherSliderCard = React.memo(function TeacherSliderCard({ teacher, index
             className="flex flex-col items-center text-center bg-white dark:bg-slate-900 rounded-[2.2rem] p-7 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)] border border-slate-100 dark:border-slate-800 hover:shadow-[0_20px_40px_rgba(15,122,108,0.12)] hover:border-[#0F7A6C]/30 transition-all duration-300 w-[78vw] max-w-[280px] sm:w-[280px] lg:w-[290px] shrink-0 snap-start select-none"
         >
             <div className="relative w-32 h-32 md:w-36 md:h-36 mb-6 shrink-0">
-                <motion.div
-                    className="absolute inset-0 rounded-full bg-gradient-to-br from-[#0F7A6C]/20 to-[#17B89C]/20 blur-md"
-                    animate={{ rotate: 360 }}
-                    transition={{
-                        duration: 20,
-                        repeat: Infinity,
-                        ease: 'linear',
+                <div
+                    className="absolute -inset-2 rounded-full pointer-events-none"
+                    style={{
+                        background:
+                            'radial-gradient(circle, rgba(15,122,108,0.22) 0%, rgba(23,184,156,0.12) 48%, transparent 72%)',
                     }}
                 />
                 {imgUrl ? (
@@ -210,8 +208,8 @@ export default React.memo(function TeachersSection({ eliteTeachers: propTeachers
     }
     return (
         <section className="bg-gradient-to-b from-slate-50 to-white dark:from-slate-950 dark:to-slate-900 py-20 sm:py-24 px-4 relative overflow-hidden">
-            <div className="absolute top-0 start-0 w-[500px] h-[500px] bg-[#0F7A6C]/5 dark:bg-[#0F7A6C]/15 rounded-full blur-[100px] -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
-            <div className="absolute bottom-0 end-0 w-[400px] h-[400px] bg-[#D4AF37]/5 dark:bg-[#D4AF37]/15 rounded-full blur-[80px] translate-x-1/3 translate-y-1/3 pointer-events-none" />
+            <div className="absolute top-0 start-0 w-[500px] h-[500px] rounded-full bg-[radial-gradient(circle,rgba(15,122,108,0.08)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(15,122,108,0.22)_0%,transparent_70%)] -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
+            <div className="absolute bottom-0 end-0 w-[400px] h-[400px] rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.08)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(212,175,55,0.22)_0%,transparent_70%)] translate-x-1/3 translate-y-1/3 pointer-events-none" />
             <div className="max-w-7xl mx-auto relative z-10">
                 <motion.div
                     initial={{ opacity: 0, y: 30 }}
@@ -264,7 +262,7 @@ export default React.memo(function TeachersSection({ eliteTeachers: propTeachers
                         onClick={() => scroll('prev')}
                         disabled={!canScrollPrev}
                         aria-label={isRtl ? 'السابق' : 'Previous'}
-                        className={`hidden lg:flex absolute top-1/2 -translate-y-1/2 -start-5 z-20 w-12 h-12 rounded-full items-center justify-center bg-white/95 backdrop-blur-md shadow-xl border border-slate-200 text-slate-700 hover:bg-[#0F7A6C] hover:text-white hover:border-[#0F7A6C] dark:bg-slate-800/95 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-[#0F7A6C] dark:hover:text-white transition-all duration-300 active:scale-95 cursor-pointer ${
+                        className={`hidden lg:flex absolute top-1/2 -translate-y-1/2 -start-5 z-20 w-12 h-12 rounded-full items-center justify-center bg-white shadow-xl border border-slate-200 text-slate-700 hover:bg-[#0F7A6C] hover:text-white hover:border-[#0F7A6C] dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-[#0F7A6C] dark:hover:text-white transition-all duration-300 active:scale-95 cursor-pointer ${
                             canScrollPrev ? 'opacity-90 hover:opacity-100' : 'opacity-0 pointer-events-none'
                         }`}
                     >
@@ -275,7 +273,7 @@ export default React.memo(function TeachersSection({ eliteTeachers: propTeachers
                         onClick={() => scroll('next')}
                         disabled={!canScrollNext}
                         aria-label={isRtl ? 'التالي' : 'Next'}
-                        className={`hidden lg:flex absolute top-1/2 -translate-y-1/2 -end-5 z-20 w-12 h-12 rounded-full items-center justify-center bg-white/95 backdrop-blur-md shadow-xl border border-slate-200 text-slate-700 hover:bg-[#0F7A6C] hover:text-white hover:border-[#0F7A6C] dark:bg-slate-800/95 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-[#0F7A6C] dark:hover:text-white transition-all duration-300 active:scale-95 cursor-pointer ${
+                        className={`hidden lg:flex absolute top-1/2 -translate-y-1/2 -end-5 z-20 w-12 h-12 rounded-full items-center justify-center bg-white shadow-xl border border-slate-200 text-slate-700 hover:bg-[#0F7A6C] hover:text-white hover:border-[#0F7A6C] dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-[#0F7A6C] dark:hover:text-white transition-all duration-300 active:scale-95 cursor-pointer ${
                             canScrollNext ? 'opacity-90 hover:opacity-100' : 'opacity-0 pointer-events-none'
                         }`}
                     >
@@ -287,7 +285,7 @@ export default React.memo(function TeachersSection({ eliteTeachers: propTeachers
                         onMouseMove={handleMouseMove}
                         onMouseUp={handleMouseUp}
                         onMouseLeave={handleMouseUp}
-                        className={`flex gap-6 overflow-x-auto overflow-y-hidden pb-6 pt-2 scroll-smooth snap-x snap-mandatory focus:outline-none [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+                        className={`flex gap-6 overflow-x-auto overflow-y-hidden overscroll-x-contain [touch-action:pan-x_pan-y] pb-6 pt-2 snap-x snap-proximity focus:outline-none [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
                             isDragging ? 'cursor-grabbing select-none' : 'cursor-grab'
                         }`}
                         style={{ WebkitOverflowScrolling: 'touch' }}

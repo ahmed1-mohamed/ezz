@@ -51,7 +51,7 @@ function FloatingWhatsAppButton({ customMessage = '' }) {
         target="_blank"
         rel="noopener noreferrer"
         onClick={handleButtonClick}
-        className="flex items-center gap-2.5 rounded-full bg-[#25D366] px-4 sm:px-5 py-3 sm:py-3.5 text-white font-bold text-xs sm:text-sm shadow-[0_10px_25px_rgba(37,211,102,0.45)] hover:shadow-[0_12px_30px_rgba(37,211,102,0.6)] hover:bg-[#1EBE5D] hover:scale-105 active:scale-95 transition-all duration-200 group cursor-pointer border-2 border-white/30 backdrop-blur-xs"
+        className="flex items-center gap-2.5 rounded-full bg-[#25D366] px-4 sm:px-5 py-3 sm:py-3.5 text-white font-bold text-xs sm:text-sm shadow-[0_10px_25px_rgba(37,211,102,0.45)] hover:shadow-[0_12px_30px_rgba(37,211,102,0.6)] hover:bg-[#1EBE5D] hover:scale-105 active:scale-95 transition-all duration-200 group cursor-pointer border-2 border-white/30"
         aria-label={isRtl ? 'تواصل معنا عبر واتساب' : 'Chat with us on WhatsApp'}
       >
         <span className="relative flex h-3 w-3 shrink-0">

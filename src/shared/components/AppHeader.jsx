@@ -16,7 +16,7 @@ export default function AppHeader({ title }) {
         return user.name || ''
     })()
     return (
-        <header className="flex flex-col gap-3 sm:gap-4 rounded-2xl sm:rounded-3xl border border-slate-200/80 bg-white/95 p-4 sm:p-5 shadow-soft backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/90 lg:flex-row lg:items-center lg:justify-between text-start">
+        <header className="flex flex-col gap-3 sm:gap-4 rounded-2xl sm:rounded-3xl border border-slate-200/80 bg-white/95 p-4 sm:p-5 shadow-soft dark:border-slate-800 dark:bg-slate-900/95 lg:flex-row lg:items-center lg:justify-between text-start">
             <div>
                 <p className="text-xs sm:text-sm uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">{t('dashboard.overview', 'نظرة عامة')}</p>
                 <h1 className="mt-1 sm:mt-2 text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{title}</h1>

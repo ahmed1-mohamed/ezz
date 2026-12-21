@@ -372,7 +372,7 @@ export default function AdminStudentEvaluations() {
       <div className="bg-gradient-to-br from-[#0f7a6c] via-[#0b5c51] to-[#08423a] rounded-3xl p-6 sm:p-8 text-white shadow-lg shadow-[#0f7a6c]/15 relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs text-xs font-bold text-emerald-100">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-bold text-emerald-100">
               <Sparkles className="w-3.5 h-3.5 text-amber-300" />
               <span>{t('adminStudentEvaluations.title', 'تقييمات الطلاب')}</span>
             </div>
@@ -386,7 +386,7 @@ export default function AdminStudentEvaluations() {
               )}
             </p>
           </div>
-          <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm p-1.5 rounded-2xl border border-white/15 self-start md:self-center">
+          <div className="flex items-center gap-2 bg-white/15 p-1.5 rounded-2xl border border-white/15 self-start md:self-center">
             <button
               type="button"
               onClick={() => setActiveTab('pending')}

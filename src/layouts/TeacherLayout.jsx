@@ -215,7 +215,7 @@ export default function TeacherLayout() {
         </div>
       </aside>
       <div className={`flex-1 flex flex-col min-w-0 ${isLiveRoom ? 'h-screen max-h-screen overflow-hidden' : ''}`}>
-        <header className="lg:hidden sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-4 py-3 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+        <header className="lg:hidden sticky top-0 z-30 bg-white/[0.98] dark:bg-slate-900/[0.98] px-4 py-3 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <button
               type="button"

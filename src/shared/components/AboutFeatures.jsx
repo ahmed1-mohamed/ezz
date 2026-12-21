@@ -49,7 +49,7 @@ export default React.memo(function AboutFeatures() {
                     transition={{ duration: 0.4, delay: 0.1 }}
                     className="lg:col-span-4 bg-[#FECD31] rounded-[2rem] p-8 flex flex-col justify-center space-y-6 shadow-sm"
                 >
-                    <div className="w-14 h-14 border-2 border-[#5c4700]/20 flex items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm text-[#5c4700]">
+                    <div className="w-14 h-14 border-2 border-[#5c4700]/20 flex items-center justify-center rounded-xl bg-white/20 text-[#5c4700]">
                         <MonitorPlay className="w-7 h-7" />
                     </div>
                     <div className="space-y-3 text-start">
@@ -95,7 +95,7 @@ export default React.memo(function AboutFeatures() {
                     transition={{ duration: 0.4, delay: 0.1 }}
                     className="lg:col-span-4 bg-[#00695C] dark:bg-[#005247] rounded-[2rem] p-8 flex flex-col justify-center space-y-6 shadow-sm border border-transparent dark:border-emerald-700/30"
                 >
-                    <div className="w-14 h-14 border-2 border-white/20 flex items-center justify-center rounded-xl bg-white/10 backdrop-blur-sm text-white">
+                    <div className="w-14 h-14 border-2 border-white/20 flex items-center justify-center rounded-xl bg-white/10 text-white">
                         <BookOpen className="w-7 h-7" />
                     </div>
                     <div className="space-y-3 text-start">

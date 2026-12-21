@@ -477,7 +477,7 @@ export default function PrivacyPolicy() {
         <div className="absolute inset-0 opacity-15 pointer-events-none bg-[radial-gradient(circle_at_top_left,#FECD31_0%,transparent_45%),radial-gradient(circle_at_bottom_right,#34d399_0%,transparent_45%)]" />
         <div className="relative z-10 max-w-3xl space-y-4">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-bold backdrop-blur-xs">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-bold">
               <span className="w-2 h-2 rounded-full bg-[#FECD31]" />
               <span>{copy.heroBadge}</span>
             </span>
@@ -512,7 +512,11 @@ export default function PrivacyPolicy() {
                   <a
                     key={item.id}
                     href={`#${item.id}`}
-                    onClick={() => setActiveSectionId(item.id)}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      setActiveSectionId(item.id)
+                      document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                    }}
                     className={`whitespace-nowrap lg:whitespace-normal px-3 py-2 rounded-xl transition-colors block ${
                       isActive
                         ? 'bg-[#00695C]/10 dark:bg-emerald-950/60 text-[#00695C] dark:text-emerald-400 font-bold'

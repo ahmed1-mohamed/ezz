@@ -42,7 +42,13 @@ const StudentSliderCard = React.memo(function StudentSliderCard({ student, index
             className="flex flex-col items-center text-center bg-white dark:bg-slate-900 rounded-[2.2rem] p-7 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.03)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.25)] border border-slate-100 dark:border-slate-800 hover:shadow-[0_20px_40px_rgba(212,175,55,0.12)] hover:border-[#D4AF37]/30 transition-all duration-300 w-[78vw] max-w-[270px] sm:w-[270px] shrink-0 snap-start select-none"
         >
             <div className="relative mb-6 group shrink-0">
-                <div className="absolute inset-0 rounded-full bg-[#EAB308] opacity-40 blur-md group-hover:blur-xl transition-all duration-300 transform scale-105" />
+                <div
+                    className="absolute -inset-3 rounded-full pointer-events-none opacity-75 group-hover:opacity-100 transition-opacity duration-300"
+                    style={{
+                        background:
+                            'radial-gradient(circle, rgba(234,179,8,0.45) 0%, rgba(234,179,8,0.15) 55%, transparent 75%)',
+                    }}
+                />
                 <div className="relative rounded-full bg-gradient-to-br from-[#FDE047] to-[#CA8A04] p-1.5 shadow-md">
                     <div className="bg-white dark:bg-slate-900 rounded-full w-28 h-28 sm:w-32 sm:h-32 p-1 overflow-hidden flex items-center justify-center">
                         {imgUrl ? (
@@ -234,7 +240,7 @@ export default React.memo(function StarsSection({ featuredStudents }) {
                         onClick={() => scroll('prev')}
                         disabled={!canScrollPrev}
                         aria-label={isRtl ? 'السابق' : 'Previous'}
-                        className={`hidden lg:flex absolute top-1/2 -translate-y-1/2 -start-5 z-20 w-12 h-12 rounded-full items-center justify-center bg-white/95 backdrop-blur-md shadow-xl border border-slate-200 text-slate-700 hover:bg-[#0F7A6C] hover:text-white hover:border-[#0F7A6C] dark:bg-slate-800/95 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-[#0F7A6C] dark:hover:text-white transition-all duration-300 active:scale-95 cursor-pointer ${
+                        className={`hidden lg:flex absolute top-1/2 -translate-y-1/2 -start-5 z-20 w-12 h-12 rounded-full items-center justify-center bg-white shadow-xl border border-slate-200 text-slate-700 hover:bg-[#0F7A6C] hover:text-white hover:border-[#0F7A6C] dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-[#0F7A6C] dark:hover:text-white transition-all duration-300 active:scale-95 cursor-pointer ${
                             canScrollPrev ? 'opacity-90 hover:opacity-100' : 'opacity-0 pointer-events-none'
                         }`}
                     >
@@ -245,7 +251,7 @@ export default React.memo(function StarsSection({ featuredStudents }) {
                         onClick={() => scroll('next')}
                         disabled={!canScrollNext}
                         aria-label={isRtl ? 'التالي' : 'Next'}
-                        className={`hidden lg:flex absolute top-1/2 -translate-y-1/2 -end-5 z-20 w-12 h-12 rounded-full items-center justify-center bg-white/95 backdrop-blur-md shadow-xl border border-slate-200 text-slate-700 hover:bg-[#0F7A6C] hover:text-white hover:border-[#0F7A6C] dark:bg-slate-800/95 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-[#0F7A6C] dark:hover:text-white transition-all duration-300 active:scale-95 cursor-pointer ${
+                        className={`hidden lg:flex absolute top-1/2 -translate-y-1/2 -end-5 z-20 w-12 h-12 rounded-full items-center justify-center bg-white shadow-xl border border-slate-200 text-slate-700 hover:bg-[#0F7A6C] hover:text-white hover:border-[#0F7A6C] dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-[#0F7A6C] dark:hover:text-white transition-all duration-300 active:scale-95 cursor-pointer ${
                             canScrollNext ? 'opacity-90 hover:opacity-100' : 'opacity-0 pointer-events-none'
                         }`}
                     >
@@ -257,7 +263,7 @@ export default React.memo(function StarsSection({ featuredStudents }) {
                         onMouseMove={handleMouseMove}
                         onMouseUp={handleMouseUp}
                         onMouseLeave={handleMouseUp}
-                        className={`flex gap-6 overflow-x-auto overflow-y-hidden pb-6 pt-2 scroll-smooth snap-x snap-mandatory focus:outline-none [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+                        className={`flex gap-6 overflow-x-auto overflow-y-hidden overscroll-x-contain [touch-action:pan-x_pan-y] pb-6 pt-2 snap-x snap-proximity focus:outline-none [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
                             isDragging ? 'cursor-grabbing select-none' : 'cursor-grab'
                         }`}
                         style={{ WebkitOverflowScrolling: 'touch' }}

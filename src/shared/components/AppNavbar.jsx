@@ -36,10 +36,11 @@ export default memo(function AppNavbar() {
 
     useEffect(() => {
         const handleScroll = () => {
-            const scrollTop = window.scrollY
-            setIsScrolled(scrollTop > 10)
+            const next = window.scrollY > 10
+            setIsScrolled((prev) => (prev === next ? prev : next))
         }
-        window.addEventListener('scroll', handleScroll)
+        handleScroll()
+        window.addEventListener('scroll', handleScroll, { passive: true })
         return () => window.removeEventListener('scroll', handleScroll)
     }, [])
 
@@ -90,7 +91,7 @@ export default memo(function AppNavbar() {
             animate={{ y: 0 }}
             transition={{ duration: 0.6, ease: 'easeOut' }}
             className={`sticky top-0 z-50 w-full transition-all duration-300 ${isScrolled
-                ? 'bg-white/95 backdrop-blur-xl shadow-lg border-b border-slate-200/50 dark:bg-slate-950/95 dark:border-slate-800/60 dark:shadow-slate-950/50'
+                ? 'bg-white/[0.98] shadow-lg border-b border-slate-200/50 dark:bg-slate-950/[0.98] dark:border-slate-800/60 dark:shadow-slate-950/50'
                 : 'bg-white shadow-sm border-b border-slate-100/50 dark:bg-slate-950 dark:border-slate-900'
                 }`}
         >
@@ -231,7 +232,7 @@ export default memo(function AppNavbar() {
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.95, y: -10 }}
                             transition={{ duration: 0.2, ease: 'easeOut' }}
-                            className="absolute left-4 right-4 top-16 z-[999] bg-white/95 backdrop-blur-xl rounded-2xl shadow-xl border border-slate-200/50 dark:bg-slate-900/95 dark:border-slate-800 p-6 flex flex-col space-y-4 lg:hidden"
+                            className="absolute left-4 right-4 top-16 z-[999] bg-white/[0.98] rounded-2xl shadow-xl border border-slate-200/50 dark:bg-slate-900/[0.98] dark:border-slate-800 p-6 flex flex-col space-y-4 lg:hidden"
                         >
                             <div className="flex items-center gap-2.5 pb-3 border-b border-slate-200/60 dark:border-slate-800">
                                 <img

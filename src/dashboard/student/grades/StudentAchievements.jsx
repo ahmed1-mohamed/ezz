@@ -32,7 +32,7 @@ function RewardCard({ reward, isRtl, index }) {
             : bgColor,
         }}
       >
-        <div className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-3xl shadow-md text-white">
+        <div className="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center text-3xl shadow-md text-white">
           {reward.icon && (reward.icon.startsWith('http') || reward.icon.startsWith('/')) ? (
             <img src={reward.icon} alt="" className="w-10 h-10 object-contain" />
           ) : (

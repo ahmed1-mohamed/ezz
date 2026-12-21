@@ -36,12 +36,11 @@ export default function TeachersHero({ isRtl = true }) {
           className="order-1 lg:order-2 flex justify-center flex-1"
         >
           <div className="relative w-full max-w-lg">
-            <div className="absolute z-0 inset-0 -m-8 rounded-full bg-brand-100/50 dark:bg-brand-900/20 blur-3xl mix-blend-multiply" />
-            <motion.div
-              animate={{ y: [0, -15, 0] }}
-              transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut' }}
-              className="relative z-10 overflow-hidden rounded-[2rem] border-8 border-white dark:border-slate-800 bg-white dark:bg-slate-800 shadow-2xl"
-            >
+            <div
+              className="absolute z-0 inset-0 -m-8 rounded-full pointer-events-none"
+              style={{ background: 'radial-gradient(circle, rgba(15,122,108,0.18) 0%, transparent 70%)' }}
+            />
+            <div className="relative z-10 overflow-hidden rounded-[2rem] border-8 border-white dark:border-slate-800 bg-white dark:bg-slate-800 shadow-2xl animate-float-gentle">
               <img
                 src={imageSrc}
                 alt={t('teacher.badge', 'معلمونا')}
@@ -49,7 +48,7 @@ export default function TeachersHero({ isRtl = true }) {
                 height="320"
                 className="w-full h-64 sm:h-72 lg:h-[320px] object-cover"
               />
-            </motion.div>
+            </div>
           </div>
         </motion.div>
       </div>

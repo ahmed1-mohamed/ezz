@@ -202,7 +202,7 @@ export default function ManagersList({
           </button>
         </form>
       </div>
-      <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white/90 shadow-soft backdrop-blur-xl dark:border-slate-700/60 dark:bg-slate-900/80">
+      <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white/95 shadow-soft dark:border-slate-700/60 dark:bg-slate-900/95">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-start text-sm">
             <caption className="sr-only">

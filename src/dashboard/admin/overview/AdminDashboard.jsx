@@ -264,7 +264,7 @@ export default function AdminDashboard() {
                 </div>
             </div>
             <div className="space-y-4 sm:space-y-6 pt-6">
-                <div className="rounded-2xl sm:rounded-3xl border border-slate-200/80 bg-white/90 p-4 sm:p-6 shadow-soft backdrop-blur-xl dark:border-slate-700/60 dark:bg-slate-900/80">
+                <div className="rounded-2xl sm:rounded-3xl border border-slate-200/80 bg-white/95 p-4 sm:p-6 shadow-soft dark:border-slate-700/60 dark:bg-slate-900/95">
                     <div className="flex items-center justify-between mb-4">
                         <h3 className="flex items-center gap-2 font-bold text-slate-800 dark:text-slate-100 text-lg">
                             <span className="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse shrink-0" />

@@ -17,7 +17,6 @@
   }
 
   html {
-    scroll-behavior: smooth;
     scroll-padding-top: 4.5rem;
     font-family: var(--font-primary);
   }
@@ -79,6 +78,22 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+  @keyframes float-gentle {
+    0%, 100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -10px, 0);
+    }
+  }
+  .animate-float-gentle {
+    animation: float-gentle 5s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .animate-float-gentle {
+      animation: none;
+    }
   }
 }
 

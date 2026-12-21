@@ -127,10 +127,10 @@ import { ParentExams, ParentNotifications } from '../dashboard/parent/components
 const NotFound = lazy(() => import('../pages/public/NotFound.jsx'))
 const Unauthorized = lazy(() => import('../pages/public/Unauthorized.jsx'))
 
-const pageTransition = { duration: 0.3, ease: 'easeOut' }
-const pageInitial = { opacity: 0, y: 12 }
-const pageAnimate = { opacity: 1, y: 0 }
-const pageExit = { opacity: 0, y: -12 }
+const pageTransition = { duration: 0.2, ease: 'easeOut' }
+const pageInitial = { opacity: 0 }
+const pageAnimate = { opacity: 1 }
+const pageExit = { opacity: 0 }
 
 const AnimatedPage = memo(function AnimatedPage({ children }) {
     return (

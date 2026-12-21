@@ -54,7 +54,6 @@ const TeacherCard = React.memo(function TeacherCard({ teacher, t, index = 0 }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.4, delay: index * 0.05 }}
-      style={{ willChange: 'transform, opacity' }}
       className="group w-full max-w-[320px] mx-auto overflow-hidden rounded-[28px] bg-[#F5F5F2] dark:bg-slate-900 border border-transparent dark:border-slate-800 shadow-sm transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl flex flex-col justify-between"
     >
       <div

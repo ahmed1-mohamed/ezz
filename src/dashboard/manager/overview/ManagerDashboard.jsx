@@ -29,7 +29,7 @@ export default function ManagerDashboard() {
             </section>
             <div className="space-y-6">
                 <div className="grid gap-6 md:grid-cols-2 text-start">
-                    <div className="rounded-3xl border border-slate-200/80 bg-white/90 p-5 sm:p-6 shadow-soft backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/80">
+                    <div className="rounded-3xl border border-slate-200/80 bg-white/95 p-5 sm:p-6 shadow-soft dark:border-slate-800 dark:bg-slate-900/95">
                         <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">{t('manager.pipelineTitle')}</h2>
                         <p className="mt-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400">{t('manager.pipelineDescription')}</p>
                         <ul className="mt-4 space-y-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
@@ -38,7 +38,7 @@ export default function ManagerDashboard() {
                             <li>{t('manager.pipelineItem3')}</li>
                         </ul>
                     </div>
-                    <div className="rounded-3xl border border-slate-200/80 bg-white/90 p-5 sm:p-6 shadow-soft backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/80">
+                    <div className="rounded-3xl border border-slate-200/80 bg-white/95 p-5 sm:p-6 shadow-soft dark:border-slate-800 dark:bg-slate-900/95">
                         <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">{t('manager.teamPulseTitle')}</h2>
                         <p className="mt-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400">{t('manager.teamPulseDescription')}</p>
                         <div className="mt-5 flex flex-wrap gap-2.5">

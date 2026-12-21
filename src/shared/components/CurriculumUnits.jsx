@@ -104,7 +104,7 @@ export default React.memo(function CurriculumUnits() {
                                     }}
                                     className={`relative shrink-0 flex items-center gap-2 sm:gap-3 px-4 py-2 sm:px-6 sm:py-3.5 rounded-full font-bold text-xs sm:text-base md:text-lg transition-all duration-300 overflow-hidden cursor-pointer whitespace-nowrap ${isActive
                                         ? 'bg-[#00695C] text-white shadow-lg shadow-[#00695C]/30 border border-[#00695C]'
-                                        : 'bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-850 hover:border-slate-300 dark:hover:border-slate-700 shadow-2xs'
+                                        : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-850 hover:border-slate-300 dark:hover:border-slate-700 shadow-2xs'
                                         }`}
                                 >
                                     {isActive && (
@@ -134,8 +134,14 @@ export default React.memo(function CurriculumUnits() {
                             className="space-y-6 sm:space-y-10 lg:space-y-14"
                         >
                             <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-[2.5rem] md:rounded-[3rem] p-4 sm:p-8 md:p-12 shadow-2xl shadow-[#00695C]/5 dark:shadow-black/20 border border-slate-100 dark:border-slate-800 relative overflow-hidden flex flex-col lg:flex-row gap-5 sm:gap-8 lg:gap-14 items-center">
-                                <div className="absolute top-0 end-0 w-[500px] h-[500px] bg-gradient-to-bl from-[#00695C]/5 dark:from-[#00695C]/15 to-transparent rounded-full blur-3xl pointer-events-none" />
-                                <div className="absolute bottom-0 start-0 w-[400px] h-[400px] bg-gradient-to-tr from-amber-500/5 dark:from-amber-500/10 to-transparent rounded-full blur-3xl pointer-events-none" />
+                                <div
+                                    className="absolute top-0 end-0 w-[500px] h-[500px] rounded-full pointer-events-none"
+                                    style={{ background: 'radial-gradient(circle, rgba(0,105,92,0.10) 0%, transparent 70%)' }}
+                                />
+                                <div
+                                    className="absolute bottom-0 start-0 w-[400px] h-[400px] rounded-full pointer-events-none"
+                                    style={{ background: 'radial-gradient(circle, rgba(245,158,11,0.09) 0%, transparent 70%)' }}
+                                />
                                 {currentData.image && (
                                     <div className="w-full max-w-[340px] sm:max-w-[380px] lg:max-w-none lg:w-[360px] xl:w-[400px] shrink-0 relative z-10 mx-auto lg:mx-0">
                                         <div className="relative rounded-2xl sm:rounded-[2.2rem] overflow-hidden bg-white dark:bg-slate-800/80 shadow-xl shadow-[#00695C]/5 dark:shadow-black/30 border border-slate-100 dark:border-slate-800 group transition-all duration-300 flex flex-col">

@@ -197,7 +197,7 @@ export default function AnalyticsChartSection() {
                 onMouseLeave={() => setHoveredIndex(null)}
               >
                 {isHovered && (
-                  <div className="absolute -top-16 z-30 bg-slate-900/95 text-white text-xs font-bold px-3.5 py-2 rounded-2xl shadow-xl whitespace-nowrap border border-slate-700 pointer-events-none animate-in fade-in zoom-in-95 backdrop-blur-xs">
+                  <div className="absolute -top-16 z-30 bg-slate-900/95 text-white text-xs font-bold px-3.5 py-2 rounded-2xl shadow-xl whitespace-nowrap border border-slate-700 pointer-events-none animate-in fade-in zoom-in-95">
                     <div className="text-slate-300 text-[11px] mb-1 font-medium">{p.label}</div>
                     <div className="flex items-center justify-between gap-3 text-emerald-400">
                       <span>{isRtl ? 'إجمالي المحصل:' : 'Total collected:'}</span>
