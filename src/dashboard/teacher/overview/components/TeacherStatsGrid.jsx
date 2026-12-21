@@ -3,6 +3,7 @@ import {
   GraduationCap,
   Users,
   Video,
+  Presentation,
   Clock,
   Wallet,
   AlertCircle,
@@ -14,6 +15,7 @@ export default React.memo(function TeacherStatsGrid({
   totalStudents,
   totalGroups,
   totalSessions,
+  totalTrialSessions = 0,
   totalTeachingHours,
   totalEarnings,
   dueEarnings,
@@ -42,6 +44,13 @@ export default React.memo(function TeacherStatsGrid({
       iconBg: 'bg-[#f5f3ff] text-[#8b5cf6] dark:bg-purple-950/60 dark:text-purple-400',
     },
     {
+      id: 'trialSessions',
+      label: t('teacherDashboard.trialSessions', 'الحصص التجريبية'),
+      value: totalTrialSessions,
+      icon: Presentation,
+      iconBg: 'bg-[#f0fdfa] text-[#0d9488] dark:bg-teal-950/60 dark:text-teal-400',
+    },
+    {
       id: 'hours',
       label: t('teacherDashboard.teachingHours', 'ساعات التدريس'),
       value: totalTeachingHours,
@@ -68,7 +77,7 @@ export default React.memo(function TeacherStatsGrid({
       <h2 className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100 text-start">
         {t('teacherDashboard.overview', 'نظرة عامة')}
       </h2>
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3.5">
         {statCards.map((card) => {
           const Icon = card.icon;
           return (

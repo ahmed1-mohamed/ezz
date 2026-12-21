@@ -55,7 +55,10 @@ export default function CurriculumOverviewCard({
   return (
     <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 p-6 sm:p-8 shadow-xs relative overflow-hidden text-start">
       <div className="absolute top-0 inset-x-0 h-40 bg-gradient-to-b from-[#00594C]/5 to-transparent pointer-events-none" />
-      <div className="absolute top-0 end-0 w-80 h-80 bg-[#00594C]/5 dark:bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
+      <div
+        className="absolute top-0 end-0 w-80 h-80 rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(0,89,76,0.08) 0%, transparent 70%)' }}
+      />
       <div className="relative z-10 flex flex-col md:flex-row gap-6 lg:gap-8 items-start">
         <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl overflow-hidden shrink-0 border-4 border-slate-100 dark:border-slate-800 shadow-md bg-slate-50 dark:bg-slate-800/80 flex items-center justify-center">
           {curriculumImage && failedImage !== curriculumImage ? (

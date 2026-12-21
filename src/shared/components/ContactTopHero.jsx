@@ -33,22 +33,10 @@ export default React.memo(function ContactTopHero() {
                     transition={{ duration: 0.8, ease: 'easeOut', delay: 0.2 }}
                     className="w-full lg:w-1/2 flex justify-center lg:justify-end relative order-1 lg:order-2"
                 >
-                    <motion.div
-                        animate={{ y: [0, -12, 0] }}
-                        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                        className="relative w-full max-w-sm lg:max-w-md xl:max-w-lg"
-                    >
-                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[110%] h-[110%] bg-gradient-to-tr from-[#00695C]/20 to-[#735C00]/20 blur-3xl rounded-full opacity-70 mix-blend-multiply" />
-                        <motion.div
-                            animate={{ rotate: [0, 3, 0] }}
-                            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-                            className="absolute inset-0 rounded-2xl transform translate-y-5 -translate-x-5 scale-[1.03] backdrop-blur-sm border border-white/20 dark:border-slate-800"
-                        />
-                        <motion.div
-                            animate={{ rotate: [0, -3, 0] }}
-                            transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-                            className="absolute inset-0 rounded-2xl transform -translate-y-4 translate-x-4 scale-[1.03] backdrop-blur-sm border border-white/20 dark:border-slate-800"
-                        />
+                    <div className="relative w-full max-w-sm lg:max-w-md xl:max-w-lg animate-float-gentle">
+                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[110%] h-[110%] rounded-full bg-[radial-gradient(circle,rgba(0,105,92,0.22)_0%,rgba(115,92,0,0.14)_45%,transparent_72%)] pointer-events-none" />
+                        <div className="absolute inset-0 rounded-2xl transform translate-y-5 -translate-x-5 rotate-2 scale-[1.03] bg-white/40 dark:bg-slate-800/40 border border-white/40 dark:border-slate-700/60 pointer-events-none" />
+                        <div className="absolute inset-0 rounded-2xl transform -translate-y-4 translate-x-4 -rotate-2 scale-[1.03] bg-white/40 dark:bg-slate-800/40 border border-white/40 dark:border-slate-700/60 pointer-events-none" />
                         <div className="relative group p-2.5 rounded-2xl shadow-2xl">
                             <div className="relative overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">
                                 <motion.img
@@ -63,7 +51,7 @@ export default React.memo(function ContactTopHero() {
                                 <div className="absolute inset-0 bg-gradient-to-t from-[#00695C]/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20 pointer-events-none" />
                             </div>
                         </div>
-                    </motion.div>
+                    </div>
                 </motion.div>
             </div>
         </section>

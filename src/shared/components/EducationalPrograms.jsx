@@ -158,8 +158,8 @@ export default React.memo(function EducationalPrograms({ curricula: propCurricul
             id="educational-programs"
             className="relative bg-gradient-to-b from-slate-50 to-white dark:from-slate-950 dark:to-slate-900 py-20 sm:py-24 px-4 sm:px-6 lg:px-8 overflow-hidden"
         >
-            <div className="absolute top-[-120px] start-[-120px] h-[400px] w-[400px] rounded-full bg-[#0F7A6C]/10 dark:bg-[#0F7A6C]/20 blur-[120px]" />
-            <div className="absolute bottom-[-120px] end-[-120px] h-[400px] w-[400px] rounded-full bg-[#D4AF37]/10 dark:bg-[#D4AF37]/20 blur-[120px]" />
+            <div className="absolute top-[-120px] start-[-120px] h-[400px] w-[400px] rounded-full bg-[radial-gradient(circle,rgba(15,122,108,0.14)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(15,122,108,0.24)_0%,transparent_70%)] pointer-events-none" />
+            <div className="absolute bottom-[-120px] end-[-120px] h-[400px] w-[400px] rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.14)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(212,175,55,0.24)_0%,transparent_70%)] pointer-events-none" />
             <div className="relative mx-auto max-w-7xl">
                 <motion.div
                     initial={{ opacity: 0, y: 25 }}
@@ -212,7 +212,7 @@ export default React.memo(function EducationalPrograms({ curricula: propCurricul
                         onClick={() => scroll('prev')}
                         disabled={!canScrollPrev}
                         aria-label={isRtl ? 'السابق' : 'Previous'}
-                        className={`hidden lg:flex absolute top-1/2 -translate-y-1/2 -start-5 z-20 w-12 h-12 rounded-full items-center justify-center bg-white/95 backdrop-blur-md shadow-xl border border-slate-200 text-slate-700 hover:bg-[#0F7A6C] hover:text-white hover:border-[#0F7A6C] dark:bg-slate-800/95 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-[#0F7A6C] dark:hover:text-white transition-all duration-300 active:scale-95 cursor-pointer ${
+                        className={`hidden lg:flex absolute top-1/2 -translate-y-1/2 -start-5 z-20 w-12 h-12 rounded-full items-center justify-center bg-white shadow-xl border border-slate-200 text-slate-700 hover:bg-[#0F7A6C] hover:text-white hover:border-[#0F7A6C] dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-[#0F7A6C] dark:hover:text-white transition-all duration-300 active:scale-95 cursor-pointer ${
                             canScrollPrev ? 'opacity-90 hover:opacity-100' : 'opacity-0 pointer-events-none'
                         }`}
                     >
@@ -223,7 +223,7 @@ export default React.memo(function EducationalPrograms({ curricula: propCurricul
                         onClick={() => scroll('next')}
                         disabled={!canScrollNext}
                         aria-label={isRtl ? 'التالي' : 'Next'}
-                        className={`hidden lg:flex absolute top-1/2 -translate-y-1/2 -end-5 z-20 w-12 h-12 rounded-full items-center justify-center bg-white/95 backdrop-blur-md shadow-xl border border-slate-200 text-slate-700 hover:bg-[#0F7A6C] hover:text-white hover:border-[#0F7A6C] dark:bg-slate-800/95 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-[#0F7A6C] dark:hover:text-white transition-all duration-300 active:scale-95 cursor-pointer ${
+                        className={`hidden lg:flex absolute top-1/2 -translate-y-1/2 -end-5 z-20 w-12 h-12 rounded-full items-center justify-center bg-white shadow-xl border border-slate-200 text-slate-700 hover:bg-[#0F7A6C] hover:text-white hover:border-[#0F7A6C] dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-[#0F7A6C] dark:hover:text-white transition-all duration-300 active:scale-95 cursor-pointer ${
                             canScrollNext ? 'opacity-90 hover:opacity-100' : 'opacity-0 pointer-events-none'
                         }`}
                     >
@@ -235,8 +235,8 @@ export default React.memo(function EducationalPrograms({ curricula: propCurricul
                         onMouseMove={handleMouseMove}
                         onMouseUp={handleMouseUpOrLeave}
                         onMouseLeave={handleMouseUpOrLeave}
-                        className={`flex gap-6 sm:gap-8 overflow-x-auto scroll-smooth snap-x snap-mandatory py-4 px-2 no-scrollbar [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] ${
-                            isDragging ? 'cursor-grabbing select-none' : 'cursor-grab'
+                        className={`flex gap-6 sm:gap-8 overflow-x-auto overflow-y-hidden overscroll-x-contain [touch-action:pan-x_pan-y] snap-x snap-proximity py-6 px-2 no-scrollbar [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] ${
+                            isDragging ? 'cursor-grabbing select-none' : 'scroll-smooth cursor-grab'
                         }`}
                     >
                         {programsList.map((prog, index) => (
@@ -246,7 +246,6 @@ export default React.memo(function EducationalPrograms({ curricula: propCurricul
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ duration: 0.5, delay: Math.min(index * 0.08, 0.4) }}
-                                style={{ willChange: 'transform, opacity' }}
                                 className="group relative overflow-hidden rounded-[2.2rem] bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800 shadow-md transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_60px_rgba(0,0,0,0.12)] dark:hover:shadow-[0_20px_60px_rgba(0,0,0,0.5)] flex flex-col justify-between w-[82vw] max-w-[340px] sm:w-[350px] lg:w-[380px] shrink-0 snap-start"
                             >
                                 <div className="flex-1 flex flex-col">
@@ -272,7 +271,7 @@ export default React.memo(function EducationalPrograms({ curricula: propCurricul
                                         )}
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent pointer-events-none" />
                                         {prog.badge && (
-                                            <span className="absolute top-4 start-4 rounded-full bg-white/95 dark:bg-slate-900/90 backdrop-blur-md px-3.5 py-1 text-xs sm:text-sm font-bold text-[#0F7A6C] dark:text-emerald-400 shadow-md border border-white/60 dark:border-slate-700">
+                                            <span className="absolute top-4 start-4 rounded-full bg-white/95 dark:bg-slate-900/95 px-3.5 py-1 text-xs sm:text-sm font-bold text-[#0F7A6C] dark:text-emerald-400 shadow-md border border-white/60 dark:border-slate-700">
                                                 {prog.badge}
                                             </span>
                                         )}

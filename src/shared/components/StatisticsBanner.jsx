@@ -44,8 +44,8 @@ export default React.memo(function StatisticsBanner({ data }) {
                 transition={{ duration: 0.8, ease: "easeOut" }}
                 className="w-full min-h-[100px] sm:min-h-[132px] lg:min-h-[180px] bg-gradient-to-r from-[#0F7A6C] to-[#0B5C51] relative overflow-hidden rounded-[2rem] shadow-[0_20px_40px_rgba(15,122,108,0.2)] border border-[#17B89C]/20"
             >
-                <div className="absolute top-0 start-0 w-[300px] h-[300px] bg-white/10 rounded-full blur-[80px] -translate-x-1/2 -translate-y-1/2" />
-                <div className="absolute bottom-0 end-0 w-[200px] h-[200px] bg-[#D4AF37]/20 rounded-full blur-[60px] translate-x-1/3 translate-y-1/3" />
+                <div className="absolute top-0 start-0 w-[300px] h-[300px] rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.16)_0%,transparent_70%)] -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
+                <div className="absolute bottom-0 end-0 w-[200px] h-[200px] rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.28)_0%,transparent_70%)] translate-x-1/3 translate-y-1/3 pointer-events-none" />
                 <div className="absolute top-1/2 start-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjIiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSIvPjwvc3ZnPg==')] opacity-50 mix-blend-overlay pointer-events-none" />
                 <div className="relative z-10 h-full flex items-center justify-center px-6 sm:px-10 lg:px-12 py-8 sm:py-10">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-12 lg:gap-16 max-w-8xl w-full mx-auto divide-y sm:divide-y-0 sm:divide-x rtl:divide-x-reverse divide-white/10">

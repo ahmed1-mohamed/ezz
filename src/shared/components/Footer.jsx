@@ -1,14 +1,16 @@
+import { useEffect, useRef } from "react"
 import { useTranslation } from "react-i18next"
+import { useDispatch, useSelector } from "react-redux"
 import { ChevronLeft, ChevronRight, ShieldCheck, Mail, Phone } from "lucide-react"
 import { Link } from "react-router-dom"
 import logoImg from '@/images/programs/NewLogo.webp'
 import { trackWhatsAppConversion } from '@/shared/utils/analytics'
+import { fetchContactInfo } from '@/store/landingSlice'
 
 const SUPPORT_EMAIL = 'support@mezzedu.com'
 const PHONE_1 = '+971 566126838'
-const PHONE_1_CLEAN = '+971566126838'
 const PHONE_2 = '+971 503417838'
- const WHATSAPP_CHAT_URL = 'https://wa.me/message/W7OPZCRZT6PPE1'
+const WHATSAPP_CHAT_URL = 'https://wa.me/message/W7OPZCRZT6PPE1'
 
 function LinkedInIcon({ className = "w-5 h-5" }) {
     return (
@@ -96,13 +98,32 @@ const SOCIAL_LINKS = [
 
 export default function Footer() {
     const { t, i18n } = useTranslation()
+    const dispatch = useDispatch()
+    const contactInfo = useSelector((state) => state.landing?.contactInfo)
+    const hasFetchedRef = useRef(false)
     const currentLang = i18n?.language?.startsWith('en') ? 'en' : 'ar'
     const isRtl = currentLang === 'ar'
+
+    useEffect(() => {
+        if (!contactInfo && !hasFetchedRef.current) {
+            hasFetchedRef.current = true
+            dispatch(fetchContactInfo())
+        }
+    }, [dispatch, contactInfo])
+
+    const email = contactInfo?.email?.trim() || SUPPORT_EMAIL
+    const phone = contactInfo?.phone?.trim() || PHONE_1
+    const phoneClean = phone.replace(/\s+/g, '')
+    const whatsapp = contactInfo?.whatsapp?.trim() || PHONE_2
+    const whatsappDigits = whatsapp.replace(/\D/g, '')
+    const whatsappUrl = contactInfo?.whatsappUrl || (contactInfo?.whatsapp?.trim() && whatsappDigits ? `https://wa.me/${whatsappDigits}` : WHATSAPP_CHAT_URL)
+
     const quickLinks = [
         { label: t('public.nav.curriculums', 'المناهج'), href: `/${currentLang}/curriculums` },
         { label: t('public.nav.pricing', 'الأسعار'), href: `/${currentLang}/pricing` },
         { label: t('public.nav.aboutUs', 'من نحن'), href: `/${currentLang}/about` },
         { label: t('public.nav.contactUs', 'تواصل معنا'), href: `/${currentLang}/contact` },
+        { label: t('public.footer.privacyPolicy', isRtl ? 'سياسة الخصوصية' : 'Privacy Policy'), href: `/${currentLang}/privacy-policy` },
     ]
     const Chevron = isRtl ? ChevronLeft : ChevronRight
     return (
@@ -167,36 +188,36 @@ export default function Footer() {
                         </h3>
                         <div className="space-y-3 pt-0.5">
                             <a
-                                href={`mailto:${SUPPORT_EMAIL}`}
+                                href={`mailto:${email}`}
                                 className="group flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:text-[#00695C] dark:hover:text-emerald-400 transition-colors"
                             >
                                 <Mail className="w-5 h-5 text-[#735C00] dark:text-amber-400 shrink-0 group-hover:scale-110 transition-transform" />
                                 <span dir="ltr" className="font-medium text-xs sm:text-sm text-start">
-                                    {SUPPORT_EMAIL}
+                                    {email}
                                 </span>
                             </a>
                             <a
-                                href={`tel:${PHONE_1_CLEAN}`}
+                                href={`tel:${phoneClean}`}
                                 className="group flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:text-[#00695C] dark:hover:text-emerald-400 transition-colors"
                             >
                                 <Phone className="w-5 h-5 text-[#735C00] dark:text-amber-400 shrink-0 group-hover:scale-110 transition-transform" />
                                 <span dir="ltr" className="font-medium text-xs sm:text-sm text-start">
-                                    {PHONE_1}
+                                    {phone}
                                 </span>
                             </a>
                             <a
-                                href={WHATSAPP_CHAT_URL}
+                                href={whatsappUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={(e) => {
                                     e.preventDefault()
-                                    trackWhatsAppConversion(WHATSAPP_CHAT_URL)
+                                    trackWhatsAppConversion(whatsappUrl)
                                 }}
                                 className="group flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:text-[#00695C] dark:hover:text-emerald-400 transition-colors"
                             >
                                 <WhatsAppIcon className="w-5 h-5 text-[#735C00] dark:text-amber-400 shrink-0 group-hover:scale-110 transition-transform" />
                                 <span dir="ltr" className="font-medium text-xs sm:text-sm text-start">
-                                    {PHONE_2}
+                                    {whatsapp}
                                 </span>
                             </a>
                         </div>

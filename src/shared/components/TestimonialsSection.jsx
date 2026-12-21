@@ -34,7 +34,6 @@ const TestimonialCard = React.memo(({ item, index }) => {
             }}
             viewport={{ once: true }}
             whileHover={{ y: -8 }}
-            style={{ willChange: 'transform, opacity' }}
             className="group relative w-[85vw] max-w-[340px] sm:w-[360px] lg:w-[380px] shrink-0 snap-start select-none"
         >
             <div className="absolute inset-0 rounded-[32px] bg-gradient-to-br from-[#0F7A6C]/5 to-[#17B89C]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
@@ -236,7 +235,7 @@ export default React.memo(function TestimonialsSection({ testimonials: customTes
                         onClick={() => scroll('prev')}
                         disabled={!canScrollPrev}
                         aria-label={isRtl ? 'السابق' : 'Previous'}
-                        className={`hidden lg:flex absolute top-1/2 -translate-y-1/2 -start-5 z-20 w-12 h-12 rounded-full items-center justify-center bg-white/95 backdrop-blur-md shadow-xl border border-slate-200 text-slate-700 hover:bg-[#0F7A6C] hover:text-white hover:border-[#0F7A6C] dark:bg-slate-800/95 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-[#0F7A6C] dark:hover:text-white transition-all duration-300 active:scale-95 cursor-pointer ${
+                        className={`hidden lg:flex absolute top-1/2 -translate-y-1/2 -start-5 z-20 w-12 h-12 rounded-full items-center justify-center bg-white shadow-xl border border-slate-200 text-slate-700 hover:bg-[#0F7A6C] hover:text-white hover:border-[#0F7A6C] dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-[#0F7A6C] dark:hover:text-white transition-all duration-300 active:scale-95 cursor-pointer ${
                             canScrollPrev ? 'opacity-90 hover:opacity-100' : 'opacity-0 pointer-events-none'
                         }`}
                     >
@@ -247,7 +246,7 @@ export default React.memo(function TestimonialsSection({ testimonials: customTes
                         onClick={() => scroll('next')}
                         disabled={!canScrollNext}
                         aria-label={isRtl ? 'التالي' : 'Next'}
-                        className={`hidden lg:flex absolute top-1/2 -translate-y-1/2 -end-5 z-20 w-12 h-12 rounded-full items-center justify-center bg-white/95 backdrop-blur-md shadow-xl border border-slate-200 text-slate-700 hover:bg-[#0F7A6C] hover:text-white hover:border-[#0F7A6C] dark:bg-slate-800/95 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-[#0F7A6C] dark:hover:text-white transition-all duration-300 active:scale-95 cursor-pointer ${
+                        className={`hidden lg:flex absolute top-1/2 -translate-y-1/2 -end-5 z-20 w-12 h-12 rounded-full items-center justify-center bg-white shadow-xl border border-slate-200 text-slate-700 hover:bg-[#0F7A6C] hover:text-white hover:border-[#0F7A6C] dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-[#0F7A6C] dark:hover:text-white transition-all duration-300 active:scale-95 cursor-pointer ${
                             canScrollNext ? 'opacity-90 hover:opacity-100' : 'opacity-0 pointer-events-none'
                         }`}
                     >
@@ -259,7 +258,7 @@ export default React.memo(function TestimonialsSection({ testimonials: customTes
                         onMouseMove={handleMouseMove}
                         onMouseUp={handleMouseUp}
                         onMouseLeave={handleMouseUp}
-                        className={`flex gap-6 overflow-x-auto overflow-y-hidden pb-6 pt-2 scroll-smooth snap-x snap-mandatory focus:outline-none [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+                        className={`flex gap-6 overflow-x-auto overflow-y-hidden overscroll-x-contain [touch-action:pan-x_pan-y] pb-6 pt-2 snap-x snap-proximity focus:outline-none [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
                             isDragging ? 'cursor-grabbing select-none' : 'cursor-grab'
                         }`}
                         style={{ WebkitOverflowScrolling: 'touch' }}

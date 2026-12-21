@@ -33,8 +33,14 @@ function TrialSessionHero({ t, isRtl }) {
   }, [])
   return (
     <section className="relative overflow-hidden rounded-3xl sm:rounded-[36px] bg-gradient-to-br from-[#004D40] via-[#00695C] to-[#0A3D36] text-white p-6 sm:p-10 lg:p-14 shadow-2xl border border-emerald-600/30">
-      <div className="absolute top-0 end-0 -mt-16 -me-16 w-80 h-80 rounded-full bg-amber-400/10 blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 start-0 -mb-16 -ms-16 w-80 h-80 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none" />
+      <div
+        className="absolute top-0 end-0 -mt-16 -me-16 w-80 h-80 rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(251,191,36,0.14) 0%, transparent 70%)' }}
+      />
+      <div
+        className="absolute bottom-0 start-0 -mb-16 -ms-16 w-80 h-80 rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(52,211,153,0.14) 0%, transparent 70%)' }}
+      />
       <div className="relative z-10 max-w-4xl mx-auto text-center space-y-6">
         <div className="flex flex-wrap items-center justify-center gap-3">
           <img
@@ -44,11 +50,11 @@ function TrialSessionHero({ t, isRtl }) {
             width="56"
             height="56"
           />
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs sm:text-sm font-bold text-amber-300 shadow-sm">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 border border-white/20 text-xs sm:text-sm font-bold text-amber-300 shadow-sm">
             <Sparkles size={16} className="text-amber-300 animate-pulse" />
             <span>{t('trialSessionLanding.badge', isRtl ? 'حصة تجريبية مجانية' : 'Free Trial Session')}</span>
           </div>
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-400/20 backdrop-blur-md border border-amber-300/40 text-xs sm:text-sm font-black text-amber-300 shadow-sm animate-pulse">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-400/20 border border-amber-300/40 text-xs sm:text-sm font-black text-amber-300 shadow-sm animate-pulse">
             <Percent size={15} className="text-amber-300" />
             <span>{t('trialSessionLanding.discountBadge', isRtl ? 'خصم 20%' : '20% Off')}</span>
           </div>
@@ -100,7 +106,7 @@ function TrialSessionHero({ t, isRtl }) {
             return (
               <div
                 key={perk.title}
-                className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 flex items-start gap-3 shadow-xs"
+                className="p-4 rounded-2xl bg-white/12 border border-white/10 flex items-start gap-3 shadow-xs"
               >
                 <div className="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center shrink-0">
                   <IconComp size={20} />

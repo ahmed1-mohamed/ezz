@@ -208,7 +208,7 @@ export default function CountrySelect({
             transition={{ duration: 0.18 }}
             className={`absolute top-full mt-2 ${
               dropdownAlign === 'end' ? 'end-0' : 'start-0'
-            } w-full min-w-[15rem] bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-100 dark:border-slate-800 overflow-hidden flex flex-col z-50 text-start`}
+            } w-full min-w-[15rem] bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-100 dark:border-slate-800 overflow-hidden flex flex-col z-50 text-start`}
           >
             <div className="p-2.5 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2 bg-slate-50/60 dark:bg-slate-900/60">
               <Search className="w-4 h-4 text-slate-400 shrink-0" />

@@ -274,6 +274,7 @@ export default function TeacherDashboard() {
   const totalStudents = stats.totalStudents ?? 0;
   const totalGroups = stats.totalGroups ?? 0;
   const totalSessions = stats.totalSessions ?? 0;
+  const totalTrialSessions = stats.totalTrialSessions ?? 0;
   const totalTeachingHours = stats.totalTeachingHours ?? 0;
   const totalEarnings = stats.totalEarnings !== undefined && stats.totalEarnings !== null
     ? `${Number(stats.totalEarnings).toLocaleString('en-US')} ${currency}`
@@ -374,6 +375,7 @@ export default function TeacherDashboard() {
         totalStudents={totalStudents}
         totalGroups={totalGroups}
         totalSessions={totalSessions}
+        totalTrialSessions={totalTrialSessions}
         totalTeachingHours={totalTeachingHours}
         totalEarnings={totalEarnings}
         dueEarnings={dueEarnings}

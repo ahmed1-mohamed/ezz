@@ -61,7 +61,7 @@ export default React.memo(function Courses() {
                 initial={{ opacity: 0, y: -20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
-                className="rounded-3xl border border-slate-200/80 bg-white/90 p-6 sm:p-10 shadow-soft backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/90 text-center sm:text-start"
+                className="rounded-3xl border border-slate-200/80 bg-white/95 p-6 sm:p-10 shadow-soft dark:border-slate-800 dark:bg-slate-900/95 text-center sm:text-start"
             >
                 <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 text-[#00695C] dark:bg-emerald-950/40 dark:text-emerald-400 text-xs sm:text-sm font-bold border border-emerald-200/60 dark:border-emerald-800/60 mb-3">
                     <Sparkles className="w-4 h-4" />
@@ -135,7 +135,7 @@ export default React.memo(function Courses() {
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.4, delay: idx * 0.08 }}
-                            className="group rounded-3xl border border-slate-200/80 bg-white/90 p-6 shadow-sm backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/90 flex flex-col justify-between hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden"
+                            className="group rounded-3xl border border-slate-200/80 bg-white/95 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/95 flex flex-col justify-between hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden"
                         >
                             <div>
                                 {course.image ? (

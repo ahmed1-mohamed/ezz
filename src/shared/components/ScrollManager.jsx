@@ -22,7 +22,7 @@ export default function ScrollManager() {
                 const scrollData = { x: window.scrollX, y: window.scrollY }
                 sessionStorage.setItem(`scroll_${location.key || location.pathname}`, JSON.stringify(scrollData))
                 sessionStorage.setItem(`scroll_refresh_${location.pathname}`, JSON.stringify(scrollData))
-            }, 100)
+            }, 250)
         }
         window.addEventListener('scroll', handleScroll, { passive: true })
         const handleBeforeUnload = () => {
@@ -58,56 +58,61 @@ export default function ScrollManager() {
                 clearTimeout(t2)
             }
         }
-        const savedPosition = sessionStorage.getItem(`scroll_${location.key || location.pathname}`)
-        const savedRefresh = sessionStorage.getItem(`scroll_refresh_${location.pathname}`)
+        const isReload = typeof performance !== 'undefined' &&
+            performance.getEntriesByType?.('navigation')?.[0]?.type === 'reload'
+        const shouldRestore = navType === 'POP' || isReload
+        const savedPosition = shouldRestore
+            ? sessionStorage.getItem(`scroll_${location.key || location.pathname}`)
+            : null
+        const savedRefresh = isReload
+            ? sessionStorage.getItem(`scroll_refresh_${location.pathname}`)
+            : null
         const activeSave = savedPosition || savedRefresh
         if (activeSave) {
             const { x, y } = JSON.parse(activeSave)
             let isRestored = false
-            const restore = () => {
-                if (isRestored) return
-                window.scrollTo(x, y)
-                if (Math.abs(window.scrollY - y) < 5 || window.scrollY >= document.documentElement.scrollHeight - window.innerHeight) {
-                    isRestored = true
-                    allowSavingRef.current = true
-                }
-            }
+            let observer = null
             const stopRestoration = () => {
                 isRestored = true
                 allowSavingRef.current = true
+                if (observer) {
+                    observer.disconnect()
+                    observer = null
+                }
+            }
+            const restore = () => {
+                if (isRestored) return
+                window.scrollTo({ left: x, top: y, behavior: 'instant' })
+                if (Math.abs(window.scrollY - y) < 5 || window.scrollY >= document.documentElement.scrollHeight - window.innerHeight) {
+                    stopRestoration()
+                }
             }
             window.addEventListener('wheel', stopRestoration, { passive: true })
             window.addEventListener('touchmove', stopRestoration, { passive: true })
             window.addEventListener('keydown', stopRestoration, { passive: true })
-            const observer = new ResizeObserver(() => {
+            observer = new ResizeObserver(() => {
                 restore()
             })
             observer.observe(document.documentElement)
             restore()
-            const t1 = setTimeout(restore, 50)
-            const t2 = setTimeout(restore, 150)
-            const t3 = setTimeout(restore, 300)
-            const t4 = setTimeout(restore, 600)
-            const t5 = setTimeout(restore, 1000)
+            const t1 = setTimeout(restore, 100)
+            const t2 = setTimeout(restore, 250)
             const safetyTimeout = setTimeout(() => {
-                allowSavingRef.current = true
-            }, 1500)
+                stopRestoration()
+            }, 500)
             return () => {
-                observer.disconnect()
+                if (observer) observer.disconnect()
                 window.removeEventListener('wheel', stopRestoration)
                 window.removeEventListener('touchmove', stopRestoration)
                 window.removeEventListener('keydown', stopRestoration)
                 clearTimeout(t1)
                 clearTimeout(t2)
-                clearTimeout(t3)
-                clearTimeout(t4)
-                clearTimeout(t5)
                 clearTimeout(safetyTimeout)
             }
         } else {
             allowSavingRef.current = true
             if (navType === 'PUSH') {
-                window.scrollTo(0, 0)
+                window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
             }
         }
     }, [location.pathname, location.search, location.key, location.state?.scrollToHero, navType])

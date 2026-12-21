@@ -1,6 +1,6 @@
 export default function StatsCard({ title, value, change, icon, accent = 'bg-brand-500/10 text-brand-700 dark:text-brand-300' }) {
     return (
-        <div className="rounded-2xl sm:rounded-3xl border border-slate-200/80 bg-white/90 p-4 sm:p-5 shadow-soft backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/80 text-start">
+        <div className="rounded-2xl sm:rounded-3xl border border-slate-200/80 bg-white/95 p-4 sm:p-5 shadow-soft dark:border-slate-800 dark:bg-slate-900/95 text-start">
             <div className="flex items-center justify-between gap-3 sm:gap-4">
                 <div className="min-w-0 flex-1">
                     <p className="text-xs uppercase tracking-[0.12em] font-semibold text-slate-400 dark:text-slate-500 truncate">{title}</p>

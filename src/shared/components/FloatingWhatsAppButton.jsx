@@ -1,6 +1,8 @@
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useDispatch, useSelector } from 'react-redux';
 import { trackWhatsAppConversion } from '@/shared/utils/analytics';
+import { fetchContactInfo } from '@/store/landingSlice';
 
 const WHATSAPP_PHONE = '971503417838';
 
@@ -16,10 +18,22 @@ const TRIAL_MESSAGE_EN =
  */
 function FloatingWhatsAppButton({ customMessage = '' }) {
   const { i18n } = useTranslation();
+  const dispatch = useDispatch();
+  const contactInfo = useSelector((state) => state.landing?.contactInfo);
+  const hasFetchedRef = useRef(false);
   const isRtl = i18n.language?.startsWith('ar') ?? true;
+
+  useEffect(() => {
+    if (!contactInfo && !hasFetchedRef.current) {
+      hasFetchedRef.current = true;
+      dispatch(fetchContactInfo());
+    }
+  }, [dispatch, contactInfo]);
+
   const defaultMessage = isRtl ? TRIAL_MESSAGE_AR : TRIAL_MESSAGE_EN;
   const message = customMessage || defaultMessage;
-  const whatsappUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`;
+  const whatsappDigits = String(contactInfo?.whatsapp || '').replace(/\D/g, '') || WHATSAPP_PHONE;
+  const whatsappUrl = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(message)}`;
   const handleButtonClick = useCallback(
     (e) => {
       e.preventDefault();
@@ -37,7 +51,7 @@ function FloatingWhatsAppButton({ customMessage = '' }) {
         target="_blank"
         rel="noopener noreferrer"
         onClick={handleButtonClick}
-        className="flex items-center gap-2.5 rounded-full bg-[#25D366] px-4 sm:px-5 py-3 sm:py-3.5 text-white font-bold text-xs sm:text-sm shadow-[0_10px_25px_rgba(37,211,102,0.45)] hover:shadow-[0_12px_30px_rgba(37,211,102,0.6)] hover:bg-[#1EBE5D] hover:scale-105 active:scale-95 transition-all duration-200 group cursor-pointer border-2 border-white/30 backdrop-blur-xs"
+        className="flex items-center gap-2.5 rounded-full bg-[#25D366] px-4 sm:px-5 py-3 sm:py-3.5 text-white font-bold text-xs sm:text-sm shadow-[0_10px_25px_rgba(37,211,102,0.45)] hover:shadow-[0_12px_30px_rgba(37,211,102,0.6)] hover:bg-[#1EBE5D] hover:scale-105 active:scale-95 transition-all duration-200 group cursor-pointer border-2 border-white/30"
         aria-label={isRtl ? 'تواصل معنا عبر واتساب' : 'Chat with us on WhatsApp'}
       >
         <span className="relative flex h-3 w-3 shrink-0">

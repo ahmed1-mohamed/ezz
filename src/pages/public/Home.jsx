@@ -30,11 +30,6 @@ const itemVariants = {
     visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } }
 }
 
-const heroImageAnimation = {
-    animate: { y: [0, -12, 0] },
-    transition: { repeat: Infinity, duration: 4, ease: 'easeInOut' }
-}
-
 const safeJsonParse = (key) => {
     try {
         return JSON.parse(localStorage.getItem(key))
@@ -137,11 +132,7 @@ export default memo(function Home() {
                                     }}
                                     aria-hidden="true"
                                 />
-                                <motion.div
-                                    animate={heroImageAnimation.animate}
-                                    transition={heroImageAnimation.transition}
-                                    className="relative z-10 overflow-hidden rounded-2xl sm:rounded-[36px] border border-slate-200 bg-white dark:bg-slate-900 dark:border-slate-700 shadow-[0_25px_60px_rgba(0,0,0,0.12)] w-full"
-                                >
+                                <div className="relative z-10 overflow-hidden rounded-2xl sm:rounded-[36px] border border-slate-200 bg-white dark:bg-slate-900 dark:border-slate-700 shadow-[0_25px_60px_rgba(0,0,0,0.12)] w-full animate-float-gentle">
                                     <img
                                         src={heroImage}
                                         alt={t('home.heroImageAlt', 'أكاديمية منارة العز')}
@@ -152,7 +143,7 @@ export default memo(function Home() {
                                         height="1024"
                                         className="w-full rounded-lg h-auto max-h-[340px] sm:max-h-[440px] lg:max-h-[500px] xl:max-h-[540px] object-cover aspect-[3/2]"
                                     />
-                                </motion.div>
+                                </div>
                             </div>
                         </motion.div>
                     </div>

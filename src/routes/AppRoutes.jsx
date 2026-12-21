@@ -1,5 +1,5 @@
 import { Suspense, lazy, memo } from 'react'
-import { Navigate, Route, Routes, useParams } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useAuth } from '@/shared/context/useAuth.jsx'
 import ProtectedRoute from './ProtectedRoute.jsx'
@@ -7,6 +7,7 @@ import RoleBasedRoute from './RoleBasedRoute.jsx'
 import PermissionRoute from './PermissionRoute.jsx'
 import { getRedirectPath } from '@/shared/services/authService.js'
 import { getCookie } from '@/shared/utils/cookieUtils.js'
+import { getPreferredLanguage } from '@/i18n.js'
 const PublicLayout = lazy(() => import('../layouts/PublicLayout.jsx'))
 const Login = lazy(() => import('../pages/auth/Login.jsx'))
 const Register = lazy(() => import('../pages/auth/Register.jsx'))
@@ -21,7 +22,8 @@ const Curriculums = lazy(() => import('../pages/public/Curriculums.jsx'))
 const Pricing = lazy(() => import('../pages/public/Pricing.jsx'))
 const Teachers = lazy(() => import('../pages/public/Teachers.jsx'))
 const Contact = lazy(() => import('../pages/public/Contact.jsx'))
-const SchedulePage = lazy(() => import('../pages/public/SchedulePage.jsx'))
+const PrivacyPolicy = lazy(() => import('../pages/public/PrivacyPolicy.jsx'))
+// const SchedulePage = lazy(() => import('../pages/public/SchedulePage.jsx'))
 const TeacherProfile = lazy(() => import('../pages/public/TeacherProfile.jsx'))
 const TrialSession = lazy(() => import('../pages/public/TrialSession.jsx'))
 const ThankYou = lazy(() => import('../pages/public/ThankYou.jsx'))
@@ -125,10 +127,10 @@ import { ParentExams, ParentNotifications } from '../dashboard/parent/components
 const NotFound = lazy(() => import('../pages/public/NotFound.jsx'))
 const Unauthorized = lazy(() => import('../pages/public/Unauthorized.jsx'))
 
-const pageTransition = { duration: 0.3, ease: 'easeOut' }
-const pageInitial = { opacity: 0, y: 12 }
-const pageAnimate = { opacity: 1, y: 0 }
-const pageExit = { opacity: 0, y: -12 }
+const pageTransition = { duration: 0.2, ease: 'easeOut' }
+const pageInitial = { opacity: 0 }
+const pageAnimate = { opacity: 1 }
+const pageExit = { opacity: 0 }
 
 const AnimatedPage = memo(function AnimatedPage({ children }) {
     return (
@@ -144,9 +146,19 @@ const AnimatedPage = memo(function AnimatedPage({ children }) {
     )
 })
 
+function LocalizedRedirect({ to = '' }) {
+    const location = useLocation()
+    const lang = getPreferredLanguage()
+    const cleanPath = to.replace(/^\/+/, '')
+    const target = cleanPath ? `/${lang}/${cleanPath}` : `/${lang}`
+    return <Navigate to={`${target}${location.search}${location.hash}`} replace />
+}
+
 function LegacyTeacherRedirect() {
     const { id } = useParams()
-    return <Navigate to={`/ar/teachers/${id || ''}`} replace />
+    const location = useLocation()
+    const lang = getPreferredLanguage()
+    return <Navigate to={`/${lang}/teachers/${id || ''}${location.search}${location.hash}`} replace />
 }
 
 export default function AppRoutes() {
@@ -161,20 +173,21 @@ export default function AppRoutes() {
                 }
             >
                 <Routes>
-                        {/* Legacy Public Route Redirects to default Arabic (/ar/...) */}
-                        <Route path="/" element={<Navigate to="/ar" replace />} />
-                        <Route path="/about" element={<Navigate to="/ar/about" replace />} />
-                        <Route path="/courses" element={<Navigate to="/ar/courses" replace />} />
-                        <Route path="/curriculums" element={<Navigate to="/ar/curriculums" replace />} />
-                        <Route path="/teachers" element={<Navigate to="/ar/teachers" replace />} />
+                        {/* Legacy Public Route Redirects to preferred language (default English /en/...) */}
+                        <Route path="/" element={<LocalizedRedirect to="" />} />
+                        <Route path="/about" element={<LocalizedRedirect to="about" />} />
+                        <Route path="/courses" element={<LocalizedRedirect to="courses" />} />
+                        <Route path="/curriculums" element={<LocalizedRedirect to="curriculums" />} />
+                        <Route path="/teachers" element={<LocalizedRedirect to="teachers" />} />
                         <Route path="/teachers/:id" element={<LegacyTeacherRedirect />} />
-                        <Route path="/pricing" element={<Navigate to="/ar/pricing" replace />} />
-                        <Route path="/schedule" element={<Navigate to="/ar/schedule" replace />} />
-                        <Route path="/contact" element={<Navigate to="/ar/contact" replace />} />
-                        <Route path="/trial-session" element={<Navigate to="/ar/trial-session" replace />} />
-                        <Route path="/trial" element={<Navigate to="/ar/trial-session" replace />} />
-                        <Route path="/trial-session/thank-you" element={<Navigate to="/ar/trial-session/thank-you" replace />} />
-                        <Route path="/thank-you" element={<Navigate to="/ar/trial-session/thank-you" replace />} />
+                        <Route path="/pricing" element={<LocalizedRedirect to="pricing" />} />
+                        {/* <Route path="/schedule" element={<LocalizedRedirect to="schedule" />} /> */}
+                        <Route path="/contact" element={<LocalizedRedirect to="contact" />} />
+                        <Route path="/privacy-policy" element={<LocalizedRedirect to="privacy-policy" />} />
+                        <Route path="/trial-session" element={<LocalizedRedirect to="trial-session" />} />
+                        <Route path="/trial" element={<LocalizedRedirect to="trial-session" />} />
+                        <Route path="/trial-session/thank-you" element={<LocalizedRedirect to="trial-session/thank-you" />} />
+                        <Route path="/thank-you" element={<LocalizedRedirect to="trial-session/thank-you" />} />
 
                         {/* Unified Public Payment Routes without language prefix (for Stripe redirects & unified callbacks) */}
                         <Route
@@ -207,8 +220,9 @@ export default function AppRoutes() {
                             <Route path="pricing" element={<Pricing />} />
                             <Route path="teachers" element={<Teachers />} />
                             <Route path="teachers/:id" element={<TeacherProfile />} />
-                            <Route path="schedule" element={<SchedulePage />} />
+                            {/* <Route path="schedule" element={<SchedulePage />} /> */}
                             <Route path="contact" element={<Contact />} />
+                            <Route path="privacy-policy" element={<PrivacyPolicy />} />
                             <Route path="trial-session" element={<TrialSession />} />
                             <Route path="trial-session/thank-you" element={<ThankYou />} />
                             <Route path="thank-you" element={<ThankYou />} />

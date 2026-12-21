@@ -99,7 +99,7 @@ export default function ParentsList({
           />
         </div>
       </div>
-      <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white/90 shadow-soft backdrop-blur-xl dark:border-slate-700/60 dark:bg-slate-900/80">
+      <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white/95 shadow-soft dark:border-slate-700/60 dark:bg-slate-900/95">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-sm">
             <thead className="bg-slate-50/75 text-slate-500 dark:bg-slate-950/40 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800">

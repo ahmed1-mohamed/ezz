@@ -149,10 +149,13 @@ export default function TeacherAdminEvaluationsTab() {
   return (
     <div className="space-y-6">
       <div className="bg-gradient-to-r from-[#0f7a6c] to-[#14a693] rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
-        <div className="absolute -end-12 -bottom-12 w-56 h-56 bg-white/10 rounded-full blur-2xl pointer-events-none" />
+        <div
+          className="absolute -end-12 -bottom-12 w-56 h-56 rounded-full pointer-events-none"
+          style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.14) 0%, transparent 70%)' }}
+        />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 text-start max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-white/15 backdrop-blur-md border border-white/20">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-white/15 border border-white/20">
               <ShieldCheck size={14} />
               <span>{isRtl ? 'الإدارة الأكاديمية' : 'Academic Administration'}</span>
             </div>

@@ -13,7 +13,7 @@ export default memo(function PublicLayout() {
   const { lang: urlLang } = useParams()
   const { i18n } = useTranslation()
   const location = useLocation()
-  const lang = urlLang || localStorage.getItem('appLanguage') || i18n.language || 'ar'
+  const lang = urlLang || localStorage.getItem('appLanguage') || i18n.language || 'en'
   const isValidLang = !urlLang || urlLang === 'ar' || urlLang === 'en'
   useEffect(() => {
     if (urlLang && (urlLang === 'ar' || urlLang === 'en') && i18n.language !== urlLang) {
