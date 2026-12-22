@@ -6,9 +6,10 @@ import { useTranslation } from 'react-i18next'
 import Spinner from '@/shared/components/Spinner'
 import toast from 'react-hot-toast'
 import SelectField from './SelectField'
+import CountrySelect from '@/shared/components/CountrySelect.jsx'
 import PackageImageUpload from './PackageImageUpload'
 import PackageFeaturesField from './PackageFeaturesField'
-import { sortCountries, getCountryName } from '@/shared/utils/countryUtils'
+import { sortCountries } from '@/shared/utils/countryUtils'
 import FamilyTiersField from './FamilyTiersField'
 import {
   EMPTY_PACKAGE,
@@ -377,17 +378,19 @@ export default function PackageFormPanel({ isOpen, onClose, onSave, onRemoveDisc
                 </div>
               )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <SelectField
-                  id="country"
-                  label={t('adminDashboard.packages.country', 'الدولة')}
-                  value={form.country || ''}
-                  onChange={(v) => setField('country', v)}
-                  options={sortedCountries.map((c) => ({
-                    value: c.id || c._id,
-                    label: `${c.flag ? `${c.flag} ` : ''}${getCountryName(c, isRtl)}`,
-                  }))}
-                  placeholder={t('adminDashboard.packages.selectCountry', 'اختر الدولة')}
-                />
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 text-start">
+                    {t('adminDashboard.packages.country', 'الدولة')}
+                  </label>
+                  <CountrySelect
+                    countries={sortedCountries}
+                    value={form.country || ''}
+                    getOptionValue={(c) => String(c.id || c._id || '')}
+                    onChange={(v) => setField('country', v)}
+                    placeholder={t('adminDashboard.packages.selectCountry', 'اختر الدولة')}
+                    buttonClassName="rounded-xl py-2.5 px-3.5 text-sm"
+                  />
+                </div>
                 <SelectField
                   id="sessions_language"
                   label={p('language')}

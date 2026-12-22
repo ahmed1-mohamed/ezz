@@ -74,7 +74,7 @@ export default function TeacherDetailsAvailabilityCard({ teacher, isRtl = true }
               <span key={day.key} className={chipClass(slots.length > 0)}>
                 <span>{isRtl ? day.ar : day.en}</span>
                 {slots.map((slot, idx) => (
-                  <span key={idx} className="text-[11px] font-medium opacity-90" dir="ltr">
+                  <span key={idx} className="text-[11px] font-medium opacity-90" dir={isRtl ? 'rtl' : 'ltr'}>
                     {formatAvailabilityTime(slot.startTime, isRtl)} - {formatAvailabilityTime(slot.endTime, isRtl)}
                   </span>
                 ))}

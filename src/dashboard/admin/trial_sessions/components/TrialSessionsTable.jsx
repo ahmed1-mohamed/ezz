@@ -10,6 +10,7 @@ import {
   CheckCheck,
   AlertCircle,
 } from 'lucide-react'
+import { formatClock12h } from '@/shared/utils/timeFormatUtils'
 
 function formatDate(dateStr, isRtl = true) {
   if (!dateStr) return '-'
@@ -38,21 +39,7 @@ function resolveText(val, isRtl = true) {
 }
 
 function formatTime(timeVal, isRtl = true) {
-  if (!timeVal) return ''
-  try {
-    if (String(timeVal).includes('T')) {
-      const d = new Date(timeVal)
-      if (!isNaN(d.getTime())) {
-        return new Intl.DateTimeFormat(isRtl ? 'ar-EG' : 'en-US', {
-          hour: '2-digit',
-          minute: '2-digit',
-        }).format(d)
-      }
-    }
-  } catch {
-    return String(timeVal)
-  }
-  return String(timeVal)
+  return formatClock12h(timeVal, isRtl)
 }
 
 export default function TrialSessionsTable({

@@ -25,6 +25,7 @@ import { getApiErrorText } from '@/shared/utils/errorHandler.js';
 import TabErrorState from '@/shared/components/TabErrorState.jsx';
 import TeacherNewComplaintModal from './TeacherNewComplaintModal.jsx';
 import TeacherComplaintDetailsModal from './TeacherComplaintDetailsModal.jsx';
+import { formatClock12h } from '@/shared/utils/timeFormatUtils.js';
 
 function formatDate(isoString, isRtl) {
   if (!isoString) return '—';
@@ -36,22 +37,13 @@ function formatDate(isoString, isRtl) {
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
-    hour12: false,
+    hour12: true,
   });
 }
 
-function formatTime(val) {
+function formatTime(val, isRtl = true) {
   if (!val) return '—';
-  if (typeof val === 'string') {
-    if (val.includes('T')) {
-      const d = new Date(val);
-      if (!isNaN(d.getTime())) {
-        return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
-      }
-    }
-    return val.length > 5 ? val.substring(0, 5) : val;
-  }
-  return String(val);
+  return formatClock12h(val, isRtl) || String(val);
 }
 
 function extractReplyDate(item) {
@@ -534,7 +526,7 @@ export default function TeacherComplaints() {
                           <span>{t('teacher.proposedSchedule', 'الموعد المقترح')}:</span> {item.proposedNewDate}{' '}
                           {item.proposedStartTime && (
                             <span className="font-mono">
-                              ({formatTime(item.proposedStartTime)} - {formatTime(item.proposedEndTime)})
+                              (<span dir={isRtl ? 'rtl' : 'ltr'}>{formatTime(item.proposedStartTime, isRtl)} - {formatTime(item.proposedEndTime, isRtl)}</span>)
                             </span>
                           )}
                         </span>

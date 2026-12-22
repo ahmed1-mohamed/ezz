@@ -3,25 +3,16 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { teacherSessionsApi } from '@/shared/services/api/teacherSessionsApi.js';
+import { formatTimeRange12hText } from '@/shared/utils/timeFormatUtils.js';
 
 import TeacherSessionsHeader from './components/TeacherSessionsHeader.jsx';
 import TeacherSessionsFilterBar from './components/TeacherSessionsFilterBar.jsx';
 import TeacherSessionsTable from './components/TeacherSessionsTable.jsx';
 import TeacherSessionsEmptyState from './components/TeacherSessionsEmptyState.jsx';
 
-function formatTimeDisplay(timeStr) {
+function formatTimeDisplay(timeStr, isRtl = true) {
   if (!timeStr) return '-';
-  const str = String(timeStr).trim();
-  if (/^\d{4}-\d{2}-\d{2}T/.test(str)) {
-    const d = new Date(str);
-    if (!isNaN(d.getTime())) {
-      return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
-    }
-  }
-  if (/^\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}$/.test(str)) {
-    return str.split('-').map((s) => s.trim()).join(' - ');
-  }
-  return str;
+  return formatTimeRange12hText(timeStr, null, isRtl) || String(timeStr);
 }
 
 function formatDateDisplay(value, isRtl) {
@@ -97,8 +88,8 @@ export default function TeacherSessions() {
             : item.groupName || item.group) || t('teacherDashboard.groupName', 'مجموعة دراسية'),
         date: formatDateDisplay(item.startTime || item.date, isRtl),
         time: item.startTime
-          ? `${formatTimeDisplay(item.startTime)} - ${formatTimeDisplay(item.endTime)}`
-          : formatTimeDisplay(item.time),
+          ? `${formatTimeDisplay(item.startTime, isRtl)} - ${formatTimeDisplay(item.endTime, isRtl)}`
+          : formatTimeDisplay(item.time, isRtl),
         status: normalizeSessionStatus(item),
         studentsCount: getStudentsCount(item),
         zoomJoinUrl: item.zoomJoinUrl || item.joinUrl || item.meetingUrl || null,

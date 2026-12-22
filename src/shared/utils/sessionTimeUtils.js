@@ -25,5 +25,5 @@ export function formatSessionSchedule(startTime, locale) {
   }
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime())) return value;
-  return `${parsed.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' })} · ${parsed.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}`;
+  return `${parsed.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' })} · ${parsed.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: true })}`;
 }

@@ -6,16 +6,25 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/shared/context/useAuth.jsx';
-import ZoomMeetingPlayer from '@/shared/components/ZoomMeetingPlayer.jsx';
+import { useActiveMeeting } from '@/shared/context/useActiveMeeting.js';
+import MeetingDockSlot from '@/shared/components/MeetingDockSlot.jsx';
 
-function ElapsedSessionTimer() {
-  const [seconds, setSeconds] = React.useState(0);
+function ElapsedSessionTimer({ startedAt }) {
+  const [seconds, setSeconds] = React.useState(() =>
+    startedAt ? Math.max(0, Math.floor((Date.now() - startedAt) / 1000)) : 0
+  );
   React.useEffect(() => {
-    const interval = setInterval(() => {
-      setSeconds((prev) => prev + 1);
-    }, 1000);
+    const tick = () => {
+      if (startedAt) {
+        setSeconds(Math.max(0, Math.floor((Date.now() - startedAt) / 1000)));
+      } else {
+        setSeconds((prev) => prev + 1);
+      }
+    };
+    tick();
+    const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [startedAt]);
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
   const secs = seconds % 60;
@@ -40,16 +49,16 @@ export default React.memo(function StudentDuringSessionView({
   session,
   joinData,
   onLeaveSession,
-  onRefreshJoinData,
-  isRefreshing = false,
 }) {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
+  const { activeMeeting, startMeeting } = useActiveMeeting();
   const isRtl = i18n?.language?.startsWith('ar') ?? true;
+  const sessionId = session?.id || session?._id || activeMeeting?.sessionId;
   const groupName = resolveName(session?.group, isRtl) || session?.groupName || '-';
   const teacherName = resolveName(session?.teacher, isRtl) || session?.teacherName || '-';
   const sessionTitle = resolveName(session?.title, isRtl) || session?.className || t('studentDashboard.live.nextSessionTitle', 'الحصة المباشرة');
-  const studentName = (() => {
+  const studentName = React.useMemo(() => {
     if (!user) return 'الطالب';
     const isSpecialRole = user.role === 'Admin' || user.role === 'super_admin' || user.role === 'Manager';
     const rawName = (typeof user.name === 'object' && user.name !== null)
@@ -60,8 +69,53 @@ export default React.memo(function StudentDuringSessionView({
       return `${rawName || 'Admin'} ${roleLabel}`;
     }
     return rawName || 'الطالب';
-  })();
+  }, [user, isRtl]);
   const studentEmail = user?.email || '';
+  const isAlreadyActive = Boolean(
+    activeMeeting?.portal === 'student' &&
+    sessionId &&
+    String(activeMeeting.sessionId) === String(sessionId)
+  );
+  const resolvedMeetingId = joinData?.meetingId || joinData?.meetingNumber || session?.meetingId || session?.meetingNumber;
+  const resolvedJoinUrl = joinData?.joinUrl || session?.joinUrl || session?.zoomJoinUrl || session?.zoom_join_url;
+
+  React.useEffect(() => {
+    if (isAlreadyActive || !sessionId) return;
+    if (!resolvedMeetingId && !resolvedJoinUrl) return;
+    startMeeting({
+      portal: 'student',
+      sessionId,
+      session,
+      meetingId: resolvedMeetingId,
+      passcode: joinData?.passcode || joinData?.password || session?.passcode || session?.password,
+      role: joinData?.role !== undefined ? joinData.role : 0,
+      sdkSignature: joinData?.sdkSignature || session?.sdkSignature || joinData?.signature || session?.signature,
+      startUrl: '',
+      joinUrl: resolvedJoinUrl,
+      zakToken: joinData?.zak || joinData?.zakToken || joinData?.zak_token,
+      leaveUrl: '/dashboard/student/schedule',
+      returnPath: `/dashboard/student/live?stage=during&sessionId=${sessionId}`,
+      userName: studentName,
+      userEmail: joinData?.userEmail || studentEmail || import.meta.env?.VITE_ZOOM_EMAIL || import.meta.env?.NEXT_PUBLIC_ZOOM_EMAIL || 'manartalezzacademy1@gmail.com',
+      sessionTitle,
+      groupName,
+      teacherName,
+      showExternalJoinButton: true,
+    });
+  }, [
+    isAlreadyActive,
+    sessionId,
+    session,
+    joinData,
+    resolvedMeetingId,
+    resolvedJoinUrl,
+    studentName,
+    studentEmail,
+    sessionTitle,
+    groupName,
+    teacherName,
+    startMeeting,
+  ]);
   return (
     <div className="h-full flex-1 min-h-0 flex flex-col space-y-3 max-w-6xl w-full mx-auto overflow-hidden" dir={isRtl ? 'rtl' : 'ltr'}>
       <header className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl px-4 py-2.5 sm:px-5 sm:py-3 shadow-xs border border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0">
@@ -81,7 +135,7 @@ export default React.memo(function StudentDuringSessionView({
         <div className="flex items-center gap-3 self-end md:self-center flex-wrap">
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-            <ElapsedSessionTimer />
+            <ElapsedSessionTimer startedAt={isAlreadyActive ? activeMeeting?.startedAt : null} />
           </div>
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400 border border-rose-200/60 dark:border-rose-900/40">
             <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
@@ -97,22 +151,9 @@ export default React.memo(function StudentDuringSessionView({
           </button>
         </div>
       </header>
-      <ZoomMeetingPlayer
-        meetingId={joinData?.meetingId || joinData?.meetingNumber || session?.meetingId || session?.meetingNumber}
-        passcode={joinData?.passcode || joinData?.password || session?.passcode || session?.password}
-        role={joinData?.role !== undefined ? joinData.role : 0}
-        sdkSignature={joinData?.sdkSignature || session?.sdkSignature || joinData?.signature || session?.signature}
-        startUrl=""
-        joinUrl={joinData?.joinUrl || session?.joinUrl || session?.zoomJoinUrl || session?.zoom_join_url}
-        zakToken={joinData?.zak || joinData?.zakToken || joinData?.zak_token}
-        leaveUrl="/dashboard/student/schedule"
-        userName={studentName}
-        userEmail={joinData?.userEmail || studentEmail || user?.email || import.meta.env?.VITE_ZOOM_EMAIL || import.meta.env?.NEXT_PUBLIC_ZOOM_EMAIL || 'manartalezzacademy1@gmail.com'}
-        sessionTitle={sessionTitle}
-        className="w-full flex-1 min-h-0 h-full overflow-hidden"
-        onRefreshJoinData={onRefreshJoinData}
-        isRefreshing={isRefreshing}
-        showExternalJoinButton={true}
+      <MeetingDockSlot
+        sessionId={sessionId}
+        className="w-full flex-1 min-h-[320px] sm:min-h-[360px]"
       />
     </div>
   );

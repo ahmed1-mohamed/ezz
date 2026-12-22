@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { studentPortalApi } from '@/shared/services/api/studentPortalApi';
 import Spinner from '@/shared/components/Spinner';
+import { formatTimeRange12hText } from '@/shared/utils/timeFormatUtils';
 
 export default function StudentSchedule() {
   const { t, i18n } = useTranslation();
@@ -362,7 +363,7 @@ export default function StudentSchedule() {
                         <div className="col-span-3 text-start">
                           <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">
                             <Clock size={16} className="text-[#00594C] dark:text-emerald-400 shrink-0" />
-                            <span>{session.timeRange || (session.durationMinutes ? `${session.durationMinutes} دقيقة` : '-')}</span>
+                            <span dir={isRtl ? 'rtl' : 'ltr'}>{session.timeRange ? formatTimeRange12hText(session.timeRange, null, isRtl) : (session.durationMinutes ? `${session.durationMinutes} دقيقة` : '-')}</span>
                           </div>
                         </div>
                         <div className="col-span-4 text-start">
@@ -422,7 +423,7 @@ export default function StudentSchedule() {
                         <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-300 pt-1">
                           <div className="flex items-center gap-1.5 font-bold">
                             <Clock size={14} className="text-[#00594C] dark:text-emerald-400" />
-                            <span>{session.timeRange || '-'}</span>
+                            <span dir={isRtl ? 'rtl' : 'ltr'}>{session.timeRange ? formatTimeRange12hText(session.timeRange, null, isRtl) : '-'}</span>
                           </div>
                           <div className="flex items-center gap-1.5">
                             <User size={14} className="text-slate-400" />

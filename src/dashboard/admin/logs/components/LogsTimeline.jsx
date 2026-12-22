@@ -49,7 +49,8 @@ const formatDateTime = (isoString, isRtl) => {
     })
     const time = d.toLocaleTimeString(isRtl ? 'ar-EG' : 'en-US', {
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
+      hour12: true,
     })
     return { date, time }
   } catch {
@@ -104,7 +105,7 @@ const LogsTimeline = memo(({ logs, isRtl, isLoading, t }) => {
                 </div>
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-400 dark:text-slate-500">
                   <Clock size={12} className="shrink-0" />
-                  <span dir="ltr">{time}</span>
+                  <span dir={isRtl ? 'rtl' : 'ltr'}>{time}</span>
                 </div>
               </div>
               <div className="relative z-10 shrink-0">

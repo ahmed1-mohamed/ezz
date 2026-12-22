@@ -17,12 +17,13 @@ import { teacherGroupsApi } from '@/shared/services/api/teacherGroupsApi.js';
 import { teacherSessionsApi } from '@/shared/services/api/teacherSessionsApi.js';
 import { formatSessionSchedule } from '@/shared/utils/sessionTimeUtils.js';
 import AppSelect from '@/shared/components/AppSelect.jsx';
+import Time12HourInput from '@/shared/components/Time12HourInput.jsx';
 
 const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024;
 
 const formatSessionOption = (sess, isRtl) => {
   const start = sess.startTime || sess.scheduledAt || sess.date;
-  return formatSessionSchedule(start, isRtl ? 'ar-EG' : 'en-GB');
+  return formatSessionSchedule(start, isRtl ? 'ar-EG' : 'en-US');
 };
 import { showSuccessToast, showErrorToast } from '@/shared/utils/sweetAlert.js';
 
@@ -346,12 +347,10 @@ export default function TeacherNewComplaintModal({ onClose }) {
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
                     {t('teacher.proposedStartTime', 'وقت البداية')} <span className="text-rose-500">*</span>
                   </label>
-                  <input
-                    type="time"
-                    required
+                  <Time12HourInput
                     value={proposedStartTime}
-                    onChange={(e) => setProposedStartTime(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition-all"
+                    onChange={setProposedStartTime}
+                    isRtl={isRtl}
                   />
                 </div>
               </div>

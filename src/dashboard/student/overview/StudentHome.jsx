@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
+import { formatTimeRange12hText } from '@/shared/utils/timeFormatUtils';
 import {
   Calendar,
   CheckSquare,
@@ -53,7 +54,8 @@ function StatCard({ label, value, icon: Icon, color }) {
 }
 
 function NextSessionCard({ nextSession }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n?.language?.startsWith('ar') ?? true;
   const navigate = useNavigate();
   if (!nextSession) {
     return (
@@ -81,7 +83,11 @@ function NextSessionCard({ nextSession }) {
   const dayStr = nextSession.day || '';
   const dateStr = nextSession.date || nextSession.formattedDate || '';
   const displayDate = dayStr && dateStr ? `${dayStr}، ${dateStr}` : (dateStr || dayStr || t('studentDashboard.home.nextSession.today', 'اليوم'));
-  const timeStr = nextSession.timeRange || (nextSession.startTime && nextSession.endTime ? `${nextSession.startTime} - ${nextSession.endTime}` : (nextSession.startTime || '-'));
+  const timeStr = formatTimeRange12hText(
+    nextSession.timeRange || nextSession.startTime,
+    nextSession.timeRange ? null : (nextSession.endTime || null),
+    isRtl,
+  ) || '-';
   const durationStr = nextSession.durationTime ? `${nextSession.durationTime} ${t('common.minutes', 'دقيقة')}` : '';
   const canJoinNow = Boolean(nextSession.canJoinNow);
   const statusLabel = nextSession.status || (canJoinNow ? t('studentDashboard.home.nextSession.liveNow', 'جارية الآن') : t('studentDashboard.home.nextSession.statusScheduled', 'مجدولة'));

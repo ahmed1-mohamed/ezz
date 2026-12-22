@@ -351,7 +351,7 @@ export default function ComplaintCard({ item, isRtl, t, onDelete, onResolve, onR
     const date = new Date(isoString)
     if (Number.isNaN(date.getTime())) return String(isoString)
     return date.toLocaleDateString(isRtl ? 'ar-EG' : 'en-US', {
-      year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+      year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true,
     })
   }
   const resolveLabel = isPostpone
@@ -412,7 +412,7 @@ export default function ComplaintCard({ item, isRtl, t, onDelete, onResolve, onR
               {replyInfo.repliedAt && (
                 <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700/80 dark:text-emerald-400/80 ms-auto font-mono">
                   <Clock size={12} className="shrink-0" />
-                  <span dir="ltr">{formatDate(replyInfo.repliedAt)}</span>
+                  <span dir={isRtl ? 'rtl' : 'ltr'}>{formatDate(replyInfo.repliedAt)}</span>
                 </div>
               )}
             </div>
@@ -451,7 +451,7 @@ export default function ComplaintCard({ item, isRtl, t, onDelete, onResolve, onR
                 <div className="flex items-center gap-2 text-slate-700 dark:text-slate-200 sm:col-span-2 lg:col-span-1">
                   <Clock size={15} className="text-amber-600 dark:text-amber-400 shrink-0" />
                   <span className="font-semibold text-slate-500 dark:text-slate-400">{t('adminDashboard.complaints.proposedTime', 'الوقت المقترح')}:</span>
-                  <span className="font-bold font-mono" dir="ltr">
+                  <span className="font-bold font-mono" dir={isRtl ? 'rtl' : 'ltr'}>
                     {proposedTimeLabel}{proposedUtcOffset ? ` (${proposedUtcOffset})` : ''}
                   </span>
                 </div>
@@ -550,7 +550,7 @@ export default function ComplaintCard({ item, isRtl, t, onDelete, onResolve, onR
                       )}
                     </div>
                     {replyInfo.repliedAt && (
-                      <div className="flex items-center gap-1 text-xs font-semibold text-emerald-700/80 dark:text-emerald-400/80 font-mono" dir="ltr">
+                      <div className="flex items-center gap-1 text-xs font-semibold text-emerald-700/80 dark:text-emerald-400/80 font-mono" dir={isRtl ? 'rtl' : 'ltr'}>
                         <Clock size={13} />
                         <span>{formatDate(replyInfo.repliedAt)}</span>
                       </div>

@@ -7,6 +7,8 @@ import AppRoutes from './routes/AppRoutes.jsx'
 import IndexingPolicy from '@/shared/components/IndexingPolicy.jsx'
 import ScrollManager from '@/shared/components/ScrollManager.jsx'
 import AppErrorBoundary from '@/shared/components/AppErrorBoundary.jsx'
+import { ActiveMeetingProvider } from '@/shared/context/ActiveMeetingContext.jsx'
+import GlobalMeetingHost from '@/shared/components/GlobalMeetingHost.jsx'
 
 function App() {
   const queryClient = useQueryClient()
@@ -58,16 +60,19 @@ function App() {
     <div dir={isArabic ? 'rtl' : 'ltr'} className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300">
       <ScrollManager />
       <IndexingPolicy />
-      <AppErrorBoundary
-        isRtl={isArabic}
-        homePath={isArabic ? '/ar' : '/en'}
-        errorTitle={i18n.t('errorBoundary.title')}
-        errorDescription={i18n.t('errorBoundary.description')}
-        reloadLabel={i18n.t('errorBoundary.reload')}
-        homeLabel={i18n.t('errorBoundary.home')}
-      >
-        <AppRoutes key={currentLang} />
-      </AppErrorBoundary>
+      <ActiveMeetingProvider>
+        <AppErrorBoundary
+          isRtl={isArabic}
+          homePath={isArabic ? '/ar' : '/en'}
+          errorTitle={i18n.t('errorBoundary.title')}
+          errorDescription={i18n.t('errorBoundary.description')}
+          reloadLabel={i18n.t('errorBoundary.reload')}
+          homeLabel={i18n.t('errorBoundary.home')}
+        >
+          <AppRoutes key={currentLang} />
+        </AppErrorBoundary>
+        <GlobalMeetingHost />
+      </ActiveMeetingProvider>
       <Toaster 
         position={isArabic ? 'top-left' : 'top-right'}
         reverseOrder={false}

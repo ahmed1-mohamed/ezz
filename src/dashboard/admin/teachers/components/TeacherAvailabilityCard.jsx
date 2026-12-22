@@ -4,69 +4,7 @@ import { toast } from 'react-hot-toast'
 import { DAYS_OF_WEEK } from '../utils/teacherConstants'
 import { formatAvailabilityTime } from '../utils/formatAvailabilityTime'
 import AppSelect from '@/shared/components/AppSelect'
-
-const getTimeParts = (value) => {
-  const [hourValue = '00', minute = '00'] = String(value || '00:00').split(':')
-  const hour = Number(hourValue)
-  return {
-    hour: String(hour % 12 || 12),
-    minute,
-    period: hour >= 12 ? 'pm' : 'am',
-  }
-}
-
-const to24HourTime = ({ hour, minute, period }) => {
-  const normalizedHour = Number(hour) % 12 + (period === 'pm' ? 12 : 0)
-  return `${String(normalizedHour).padStart(2, '0')}:${minute}`
-}
-
-function Time12HourInput({ value, onChange, isRtl }) {
-  const parts = getTimeParts(value)
-
-  return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_4.75rem] items-center gap-1.5" dir="ltr">
-      <AppSelect
-        aria-label={isRtl ? 'الساعة' : 'Hour'}
-        value={parts.hour}
-        onChange={(e) => onChange(to24HourTime({ ...parts, hour: e.target.value }))}
-        searchable={false}
-        size="sm"
-        dropdownMinWidth={88}
-        buttonClassName="px-2.5 py-2 gap-1"
-      >
-        {Array.from({ length: 12 }, (_, index) => String(index + 1)).map((hour) => (
-          <option key={hour} value={hour}>{hour}</option>
-        ))}
-      </AppSelect>
-      <span className="font-bold text-slate-500 text-center">:</span>
-      <AppSelect
-        aria-label={isRtl ? 'الدقائق' : 'Minute'}
-        value={parts.minute}
-        onChange={(e) => onChange(to24HourTime({ ...parts, minute: e.target.value }))}
-        searchable={false}
-        size="sm"
-        dropdownMinWidth={88}
-        buttonClassName="px-2.5 py-2 gap-1"
-      >
-        {Array.from({ length: 60 }, (_, index) => String(index).padStart(2, '0')).map((minute) => (
-          <option key={minute} value={minute}>{minute}</option>
-        ))}
-      </AppSelect>
-      <AppSelect
-        aria-label={isRtl ? 'صباحًا أو مساءً' : 'AM or PM'}
-        value={parts.period}
-        onChange={(e) => onChange(to24HourTime({ ...parts, period: e.target.value }))}
-        searchable={false}
-        size="sm"
-        dropdownMinWidth={88}
-        buttonClassName="px-2.5 py-2 gap-1"
-      >
-        <option value="am">{isRtl ? 'ص' : 'AM'}</option>
-        <option value="pm">{isRtl ? 'م' : 'PM'}</option>
-      </AppSelect>
-    </div>
-  )
-}
+import Time12HourInput from '@/shared/components/Time12HourInput'
 
 export default function TeacherAvailabilityCard({
   formData = {},
@@ -199,7 +137,7 @@ export default function TeacherAvailabilityCard({
                   <span className="text-xs font-bold text-slate-800 dark:text-slate-100 block">
                     {getDayLabel(slot.day)}
                   </span>
-                  <span className="text-xs font-mono font-semibold text-[#005953] dark:text-[#14a693]" dir="ltr">
+                  <span className="text-xs font-mono font-semibold text-[#005953] dark:text-[#14a693]" dir={isRtl ? 'rtl' : 'ltr'}>
                     {formatAvailabilityTime(slot.startTime, isRtl)} - {formatAvailabilityTime(slot.endTime, isRtl)}
                   </span>
                 </div>

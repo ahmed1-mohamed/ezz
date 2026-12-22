@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Video, Calendar, Clock, Users, User, PlayCircle, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { formatTimeRange12hText } from '@/shared/utils/timeFormatUtils';
 
 const SECOND_IN_MS = 1000;
 const MINUTE_IN_MS = SECOND_IN_MS * 60;
@@ -76,7 +77,11 @@ export default React.memo(function StudentBeforeSessionView({
   const teacherName = resolveName(session.teacher, isRtl) || session.teacherName || '-';
   const sessionTitle = resolveName(session.title, isRtl) || session.className || `${t('studentDashboard.live.sessionNumber', 'الحصة')} #${session.sessionNumber || 1}`;
   const isLive = session.status === 'live' || session.status === 'in_progress' || session.status === 'جارية' || Boolean(session.canJoinNow);
-  const timeRange = session.timeRange || (session.startTime ? `${session.startTime} ${session.endTime ? `- ${session.endTime}` : ''}` : '-');
+  const timeRange = formatTimeRange12hText(
+    session.timeRange || session.startTime,
+    session.timeRange ? null : (session.endTime || null),
+    isRtl,
+  ) || '-';
   const duration = session.durationTime || session.durationMinutes || session.duration || 60;
   const isTimeReached = timeLeft.totalMs <= 0 || isLive;
   return (
@@ -144,7 +149,7 @@ export default React.memo(function StudentBeforeSessionView({
                 {t('studentDashboard.live.sessionTimeLabel', 'تاريخ وموعد الحصة')}
               </span>
               <span className="text-sm font-black text-slate-800 dark:text-white truncate block">
-                {session.day ? `${session.day} • ` : ''}{session.date || ''} ({timeRange})
+                {session.day ? `${session.day} • ` : ''}{session.date || ''} (<span dir={isRtl ? 'rtl' : 'ltr'}>{timeRange}</span>)
               </span>
             </div>
           </div>

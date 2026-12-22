@@ -19,6 +19,7 @@ import { adminGroupsApi } from '@/shared/services/api/adminGroupsApi'
 import { showSuccessToast, showErrorToast } from '@/shared/utils/sweetAlert'
 import { getApiErrorText } from '@/shared/utils/errorHandler'
 import Spinner from '@/shared/components/Spinner'
+import Time12HourInput from '@/shared/components/Time12HourInput.jsx'
 import { formatGroupScheduleSlot, getTimeZonePlace } from '@/dashboard/admin/groups/utils/groupTimeUtils'
 
 const SESSION_TYPES = [
@@ -531,7 +532,7 @@ export default function CreateSessionModal({
               />
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div className="space-y-1.5 sm:col-span-1">
               <label className="block text-xs font-bold text-slate-600 dark:text-slate-300">
                 <span className="flex items-center gap-1">
@@ -568,16 +569,14 @@ export default function CreateSessionModal({
                   <span className="text-rose-500">*</span>
                 </span>
               </label>
-              <input
-                type="time"
+              <Time12HourInput
                 value={startTime}
-                onChange={(e) => {
-                  setStartTime(e.target.value)
+                onChange={(val) => {
+                  setStartTime(val)
                   setFormErrors((prev) => ({ ...prev, startTime: undefined, endTime: undefined }))
                 }}
-                className={`w-full bg-[#f8faf9] dark:bg-slate-800/80 border rounded-2xl px-3 py-2.5 text-xs sm:text-sm text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-[#005953]/20 focus:border-[#005953] transition-all cursor-pointer ${
-                  formErrors.startTime ? 'border-red-500' : 'border-slate-200 dark:border-slate-700'
-                }`}
+                isRtl={isRtl}
+                error={Boolean(formErrors.startTime)}
               />
               {formErrors.startTime && (
                 <p className="text-[11px] text-red-500 font-bold px-1">{formErrors.startTime}</p>
@@ -591,16 +590,14 @@ export default function CreateSessionModal({
                   <span className="text-rose-500">*</span>
                 </span>
               </label>
-              <input
-                type="time"
+              <Time12HourInput
                 value={endTime}
-                onChange={(e) => {
-                  setEndTime(e.target.value)
+                onChange={(val) => {
+                  setEndTime(val)
                   setFormErrors((prev) => ({ ...prev, endTime: undefined }))
                 }}
-                className={`w-full bg-[#f8faf9] dark:bg-slate-800/80 border rounded-2xl px-3 py-2.5 text-xs sm:text-sm text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-[#005953]/20 focus:border-[#005953] transition-all cursor-pointer ${
-                  formErrors.endTime ? 'border-red-500' : 'border-slate-200 dark:border-slate-700'
-                }`}
+                isRtl={isRtl}
+                error={Boolean(formErrors.endTime)}
               />
               {durationMinutes > 0 && (
                 <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 px-1 block">

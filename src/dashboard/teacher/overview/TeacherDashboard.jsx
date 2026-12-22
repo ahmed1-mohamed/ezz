@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/shared/context/useAuth.jsx';
 import { dashboardApi } from '@/shared/services/api/dashboardApi.js';
+import { formatClock12h, formatTimeRange12hText } from '@/shared/utils/timeFormatUtils.js';
 import TeacherDashboardHeader from './components/TeacherDashboardHeader.jsx';
 import TeacherStatsGrid from './components/TeacherStatsGrid.jsx';
 import TeacherNextSessionCard from './components/TeacherNextSessionCard.jsx';
@@ -56,9 +57,9 @@ function getCalendarDayDifference(value) {
   return getDateOrdinal(parts.dateKey) - getDateOrdinal(todayKey);
 }
 
-function formatClockTime(value) {
+function formatClockTime(value, isRtl = true) {
   const parts = getZonedDateParts(value);
-  return parts ? parts.hours + ':' + parts.minutes : '';
+  return parts ? formatClock12h(`${parts.hours}:${parts.minutes}`, isRtl) : '';
 }
 
 function calculateCountdown(startTime, isRtl, t) {
@@ -114,11 +115,13 @@ function formatSessionCard(s, idx, isRtl, t) {
 
   const dateVal = s.startTime || s.scheduledAt || s.startDate || s.date;
   const dayDifference = getCalendarDayDifference(dateVal);
-  const startClock = formatClockTime(dateVal);
-  const endClock = formatClockTime(s.endTime);
-  const timeRange = s.timeRange || (startClock
-    ? startClock + (endClock ? ' - ' + endClock : '')
-    : '');
+  const startClock = formatClockTime(dateVal, isRtl);
+  const endClock = formatClockTime(s.endTime, isRtl);
+  const timeRange = s.timeRange
+    ? formatTimeRange12hText(s.timeRange, null, isRtl)
+    : (startClock
+        ? startClock + (endClock ? ' - ' + endClock : '')
+        : '');
   let dayLabel = s.day || '';
   if (dayDifference === 0) {
     dayLabel = t('teacherDashboard.today', isRtl ? 'اليوم' : 'Today');
@@ -308,11 +311,13 @@ export default function TeacherDashboard() {
     const startTimeVal = rawNext.startTime || rawNext.scheduledAt || rawNext.startDate || rawNext.date;
     const { countdown, countdownUnit } = calculateCountdown(startTimeVal, isRtl, t);
     const dayDifference = getCalendarDayDifference(startTimeVal);
-    const startClock = formatClockTime(startTimeVal);
-    const endClock = formatClockTime(rawNext.endTime);
-    const timeRange = rawNext.timeRange || (startClock
-      ? startClock + (endClock ? ' - ' + endClock : '')
-      : '');
+    const startClock = formatClockTime(startTimeVal, isRtl);
+    const endClock = formatClockTime(rawNext.endTime, isRtl);
+    const timeRange = rawNext.timeRange
+      ? formatTimeRange12hText(rawNext.timeRange, null, isRtl)
+      : (startClock
+          ? startClock + (endClock ? ' - ' + endClock : '')
+          : '');
     let dayLabel = rawNext.day || '';
     if (dayDifference === 0) {
       dayLabel = t('teacherDashboard.today', isRtl ? 'اليوم' : 'Today');

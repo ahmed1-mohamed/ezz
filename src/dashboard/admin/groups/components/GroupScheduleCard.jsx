@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Calendar, Trash2 } from 'lucide-react'
 import DaySelect from './fields/DaySelect'
+import Time12HourInput from '@/shared/components/Time12HourInput.jsx'
 import { formatGroupScheduleSlot, getTimeZonePlace } from '../utils/groupTimeUtils'
 
 const WEEK_DAYS = [
@@ -64,7 +65,7 @@ export default function GroupScheduleCard({
           </span>
         )}
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="relative">
           <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 text-start">
             {t('adminDashboard.groups.weeklyDaysLabel', 'أختر أيام الجدول الأسبوعي')}
@@ -79,22 +80,20 @@ export default function GroupScheduleCard({
           <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 text-start">
             {t('adminDashboard.groups.timeFromLabel', 'أختر الساعة من')}
           </label>
-          <input
-            type="time"
+          <Time12HourInput
             value={newTimeFrom || '16:00'}
-            onChange={(e) => setNewTimeFrom(e.target.value)}
-            className="w-full bg-[#f3f7f6] dark:bg-slate-950 border border-transparent focus:border-brand-500/20 rounded-2xl py-2.5 px-4 text-sm text-slate-800 dark:text-slate-100 outline-none transition-all text-start"
+            onChange={setNewTimeFrom}
+            isRtl={isRtl}
           />
         </div>
         <div className="relative">
           <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 text-start">
             {t('adminDashboard.groups.timeToLabel', 'أختر الساعة إلى')}
           </label>
-          <input
-            type="time"
+          <Time12HourInput
             value={newTimeTo || '17:30'}
-            onChange={(e) => setNewTimeTo(e.target.value)}
-            className="w-full bg-[#f3f7f6] dark:bg-slate-950 border border-transparent focus:border-brand-500/20 rounded-2xl py-2.5 px-4 text-sm text-slate-800 dark:text-slate-100 outline-none transition-all text-start"
+            onChange={setNewTimeTo}
+            isRtl={isRtl}
           />
         </div>
       </div>
@@ -132,8 +131,9 @@ export default function GroupScheduleCard({
                     <td className="px-5 py-3 text-start font-medium text-slate-700 dark:text-slate-300">
                       {t(`schedule.${days[formatted.dayIndex]}`, getDayLabel(slot.day))}
                     </td>
-                    <td className="px-5 py-3 text-start text-slate-600 dark:text-slate-400 dir-ltr">
-                      {formatted.range} <span className="text-xs">({t('common.timezoneLabel', 'بتوقيت {{place}}', { place })})</span>
+                    <td className="px-5 py-3 text-start text-slate-600 dark:text-slate-400">
+                      <span dir={isRtl ? 'rtl' : 'ltr'}>{formatted.range}</span>{' '}
+                      <span className="text-xs">({t('common.timezoneLabel', 'بتوقيت {{place}}', { place })})</span>
                     </td>
                     <td className="px-4 py-3">
                       <button

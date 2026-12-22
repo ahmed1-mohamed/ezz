@@ -1,3 +1,5 @@
+import { formatClock12h } from '@/shared/utils/timeFormatUtils.js';
+
 const DAYS_OF_WEEK = [
   { key: 'sunday', ar: 'الأحد', en: 'Sunday' },
   { key: 'monday', ar: 'الإثنين', en: 'Monday' },
@@ -21,11 +23,14 @@ const normalizeDayKey = (raw) => {
   return str;
 };
 
-const formatSlotTime = (slot) => {
+const formatSlotTime = (slot, isRtl = true) => {
   const start = slot.startTime || slot.start_time || slot.from || '';
   const end = slot.endTime || slot.end_time || slot.to || '';
   if (!start && !end) return '';
-  return `${start} - ${end}`;
+  const startFmt = formatClock12h(start, isRtl);
+  const endFmt = formatClock12h(end, isRtl);
+  if (startFmt && endFmt) return `${startFmt} - ${endFmt}`;
+  return startFmt || endFmt;
 };
 
 const getChipClass = (isActive) =>
@@ -59,9 +64,9 @@ export default function TeacherAvailabilityCard({ teacher, availability = [], is
             <span key={day.key} className={getChipClass(slots.length > 0)}>
               <span>{isRtl ? day.ar : day.en}</span>
               {slots.map((slot, idx) => {
-                const timeText = formatSlotTime(slot);
+                const timeText = formatSlotTime(slot, isRtl);
                 return timeText ? (
-                  <span key={idx} className="text-[11px] font-medium opacity-90" dir="ltr">
+                  <span key={idx} className="text-[11px] font-medium opacity-90" dir={isRtl ? 'rtl' : 'ltr'}>
                     {timeText}
                   </span>
                 ) : null;

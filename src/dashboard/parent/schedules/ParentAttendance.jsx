@@ -13,6 +13,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { formatTimeRange12hText } from '@/shared/utils/timeFormatUtils';
 import { useSearchParams } from 'react-router-dom';
 import { parentApi } from '@/shared/services/api/parentApi';
 import AppSelect from '@/shared/components/AppSelect';
@@ -479,7 +480,7 @@ export default function ParentAttendance() {
                   const teacherName = extractSafeText(session.teacher, isRtl);
                   const notesText = extractSafeText(session.notes, isRtl);
                   const excuseInfo = extractExcuseDetails(session.excuse, isRtl);
-                  const timeDisplay = extractSafeText(session.timeRange || session.startTime, isRtl);
+                  const timeDisplay = formatTimeRange12hText(extractSafeText(session.timeRange || session.startTime, isRtl), null, isRtl);
                   return (
                     <motion.div
                       whileHover={{ y: -2 }}

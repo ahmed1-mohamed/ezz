@@ -6,6 +6,7 @@ import {
   formatDateInputInTimeZone,
   formatClockInputInTimeZone,
 } from '@/shared/services/api/adminSessionsApi'
+import Time12HourInput from '@/shared/components/Time12HourInput.jsx'
 
 function calculateEndTime(startTimeStr, durationMinutes = 90) {
   if (!startTimeStr) return '18:30'
@@ -18,7 +19,8 @@ function calculateEndTime(startTimeStr, durationMinutes = 90) {
 }
 
 function RescheduleForm({ session, onConfirm, onCancel, timeZone, timeZonePlace }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const isRtl = i18n.language?.startsWith('ar') ?? true
   const getInitialValues = () => {
     const initialStart = formatClockInputInTimeZone(session.startTime, timeZone) || '17:00'
     return {
@@ -107,7 +109,7 @@ function RescheduleForm({ session, onConfirm, onCancel, timeZone, timeZonePlace 
       <p className="text-xs text-slate-500 dark:text-slate-400">
         {t('adminDashboard.sessions.inputTimeZone', 'مواعيد الإدخال بتوقيت {{place}}', { place: timeZonePlace || timeZone })}
       </p>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <div className="flex flex-col gap-1.5">
           <label className="text-xs font-bold text-slate-600 dark:text-slate-300 text-start flex items-center gap-1">
             <Calendar className="w-3.5 h-3.5 text-slate-400" />
@@ -128,11 +130,10 @@ function RescheduleForm({ session, onConfirm, onCancel, timeZone, timeZonePlace 
             <Clock className="w-3.5 h-3.5 text-slate-400" />
             <span>{t('adminDashboard.sessions.startTime', 'وقت البداية')}</span>
           </label>
-          <input
-            type="time"
+          <Time12HourInput
             value={startTime}
-            onChange={(e) => handleStartTimeChange(e.target.value)}
-            className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl py-2 px-3 text-sm text-slate-700 dark:text-slate-200 outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-400/20 transition-all font-medium"
+            onChange={handleStartTimeChange}
+            isRtl={isRtl}
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -140,14 +141,13 @@ function RescheduleForm({ session, onConfirm, onCancel, timeZone, timeZonePlace 
             <Clock className="w-3.5 h-3.5 text-slate-400" />
             <span>{t('adminDashboard.sessions.endTime', 'وقت النهاية')}</span>
           </label>
-          <input
-            type="time"
+          <Time12HourInput
             value={endTime}
-            onChange={(e) => {
-              setEndTime(e.target.value)
+            onChange={(val) => {
+              setEndTime(val)
               setError('')
             }}
-            className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl py-2 px-3 text-sm text-slate-700 dark:text-slate-200 outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-400/20 transition-all font-medium"
+            isRtl={isRtl}
           />
         </div>
       </div>

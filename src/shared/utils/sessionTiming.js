@@ -1,12 +1,12 @@
 import Swal from 'sweetalert2';
 
-export const EARLY_JOIN_WINDOW_MINUTES = 5;
+export const EARLY_JOIN_WINDOW_MINUTES = 1;
 export const LATE_JOIN_WINDOW_MINUTES = 30;
 
 export const SESSION_JOIN_RESTRICTION_MSG_AR =
-  'لا يمكنك الانضمام الآن، يمكنك الدخول قبل موعد الحصة بـ 5 دقائق وحتى 30 دقيقة بعد انتهائها';
+  'لا يمكنك الانضمام الآن، يمكنك الدخول قبل موعد الحصة بدقيقة واحدة وحتى 30 دقيقة بعد انتهائها';
 export const SESSION_JOIN_RESTRICTION_MSG_EN =
-  'You cannot join now. You can enter 5 minutes before the session starts and up to 30 minutes after it ends.';
+  'You cannot join now. You can enter 1 minute before the session starts and up to 30 minutes after it ends.';
 
 export function parseSessionDateTime(dateVal, timeVal) {
   if (!dateVal && !timeVal) return null;

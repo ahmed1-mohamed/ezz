@@ -7,11 +7,11 @@ import DataTable from '@/shared/components/DataTable.jsx'
 import { dashboardApi } from '@/shared/services/api/dashboardApi.js'
 import { useAdminPermissions } from '@/shared/hooks/useAdminPermissions'
 
-function utcToLocalTime(utcValue) {
+function utcToLocalTime(utcValue, isRtl = true) {
     if (!utcValue) return '—';
     const date = new Date(utcValue);
     if (isNaN(date.getTime())) return String(utcValue);
-    return date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+    return date.toLocaleTimeString(isRtl ? 'ar-EG' : 'en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
 }
 
 function utcToLocalDate(utcValue) {
@@ -46,7 +46,8 @@ function formatElapsedTime(session, t) {
 }
 
 export default function AdminDashboard() {
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
+    const isRtl = i18n.language?.startsWith('ar') ?? true
     const { hasPermission } = useAdminPermissions()
     const { data: statsRes, isLoading: isLoadingStats } = useQuery({
         queryKey: ['dashboard-stats'],
@@ -182,16 +183,16 @@ export default function AdminDashboard() {
             session.teacherName ||
             t('sessions.defaultTeacher', 'غير محدد');
         const localDate = utcToLocalDate(session.startTime || session.date);
-        const startStr = utcToLocalTime(session.startTime);
-        const endStr = utcToLocalTime(session.endTime);
+        const startStr = utcToLocalTime(session.startTime, isRtl);
+        const endStr = utcToLocalTime(session.endTime, isRtl);
         const localTime = startStr !== '—'
-            ? (endStr !== '—' ? `${startStr} – ${endStr}` : startStr)
+            ? (endStr !== '—' ? `${startStr} - ${endStr}` : startStr)
             : (session.time || session.startTime || '—');
         return [
             groupName,
             teacherName,
             localDate,
-            localTime,
+            <span key={`time-${session.id || session._id || idx}`} dir={isRtl ? 'rtl' : 'ltr'}>{localTime}</span>,
             <div key={session.id || session._id || idx}>
                 {renderStatusBadge(session.status)}
             </div>,

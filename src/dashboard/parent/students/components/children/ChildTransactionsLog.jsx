@@ -15,12 +15,13 @@ function formatTransactionDate(dateStr, isRtl) {
   try {
     const d = new Date(dateStr);
     if (!isNaN(d.getTime())) {
-      return new Intl.DateTimeFormat(isRtl ? 'ar-EG' : 'en-GB', {
+      return new Intl.DateTimeFormat(isRtl ? 'ar-EG' : 'en-US', {
         year: 'numeric',
         month: 'short',
         day: 'numeric',
         hour: '2-digit',
         minute: '2-digit',
+        hour12: true,
       }).format(d);
     }
   } catch {

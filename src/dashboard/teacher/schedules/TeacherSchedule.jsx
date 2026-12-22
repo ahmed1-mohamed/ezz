@@ -12,6 +12,7 @@ import {
   Timer,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { formatTimeRange12hText } from '@/shared/utils/timeFormatUtils.js';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { timetableApi } from '@/shared/services/api/timetableApi.js';
 import Spinner from '@/shared/components/Spinner.jsx';
@@ -56,23 +57,23 @@ function checkIsSameDay(dateA, dateB) {
 }
 
 function formatSessionTime(session, isRtl) {
-  if (session.timeRange) return session.timeRange;
+  if (session.timeRange) return formatTimeRange12hText(session.timeRange, null, isRtl);
   if (!session.startTime) return '-';
   if (!session.startTime.includes('T')) {
-    return session.endTime ? `${session.startTime} - ${session.endTime}` : session.startTime;
+    return formatTimeRange12hText(session.startTime, session.endTime || null, isRtl);
   }
   try {
-    const locale = isRtl ? 'ar-EG' : 'en-GB';
+    const locale = isRtl ? 'ar-EG' : 'en-US';
     const start = new Date(session.startTime).toLocaleTimeString(locale, {
       hour: '2-digit',
       minute: '2-digit',
-      hour12: false,
+      hour12: true,
     });
     const end = session.endTime
       ? new Date(session.endTime).toLocaleTimeString(locale, {
           hour: '2-digit',
           minute: '2-digit',
-          hour12: false,
+          hour12: true,
         })
       : '';
     return end ? `${start} - ${end}` : start;

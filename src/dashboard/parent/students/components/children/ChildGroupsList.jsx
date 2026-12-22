@@ -135,7 +135,7 @@ export default function ChildGroupsList({ groups = [] }) {
                     <div className="flex items-center gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-slate-700 dark:text-slate-300">
                       <Clock className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                       <span className="font-semibold text-slate-400 shrink-0">{t('parent.schedule.time', 'التوقيت')}:</span>
-                      <span className="font-mono font-bold truncate dir-ltr">{formatTimeRange(timeStr, isRtl)}</span>
+                      <span className="font-mono font-bold truncate" dir={isRtl ? 'rtl' : 'ltr'}>{formatTimeRange(timeStr, isRtl)}</span>
                     </div>
                   )}
                 </div>
@@ -165,7 +165,7 @@ export default function ChildGroupsList({ groups = [] }) {
                     {schedule.map((sch, sIdx) => (
                       <div key={sIdx} className="flex items-center justify-between">
                         <span className="font-bold text-slate-700 dark:text-slate-300">{sch.day}</span>
-                        <span className="font-mono text-slate-400">{formatTime12Hour(sch.startTime, isRtl)} - {formatTime12Hour(sch.endTime, isRtl)}</span>
+                        <span className="font-mono text-slate-400" dir={isRtl ? 'rtl' : 'ltr'}>{formatTime12Hour(sch.startTime, isRtl)} - {formatTime12Hour(sch.endTime, isRtl)}</span>
                       </div>
                     ))}
                   </div>

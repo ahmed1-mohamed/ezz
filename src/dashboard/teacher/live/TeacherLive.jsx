@@ -6,6 +6,7 @@ import BeforeSessionTab from './components/BeforeSessionTab';
 import DuringSessionTab from './components/DuringSessionTab';
 import AfterSessionTab from './components/AfterSessionTab';
 import { teacherSessionsApi } from '@/shared/services/api/teacherSessionsApi.js';
+import { useActiveMeeting } from '@/shared/context/useActiveMeeting.js';
 
 const STAGES = [
   { id: 'before', labelKey: 'teacherLive.stageBefore', defaultLabel: 'قبل الجلسة', icon: Clock },
@@ -21,6 +22,9 @@ export default function TeacherLive() {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const { activeMeeting, closeMeeting, minimizeMeeting, expandMeeting } = useActiveMeeting();
+  const hasActiveTeacherMeeting = Boolean(activeMeeting?.portal === 'teacher' && activeMeeting?.sessionId);
+
   const [activeStage, setActiveStage] = useState(() => {
     if (paramSessionId || location.pathname.includes('/live/room')) {
       return 'during';
@@ -29,21 +33,45 @@ export default function TeacherLive() {
     if (urlStage === 'during' || urlStage === 'after') {
       return urlStage;
     }
+    if (activeMeeting?.portal === 'teacher' && activeMeeting?.sessionId) {
+      return 'during';
+    }
     return 'before';
   });
 
   useEffect(() => {
     return () => {
+      if (activeMeeting?.portal === 'teacher' && activeMeeting?.sessionId) {
+        return;
+      }
       try {
         sessionStorage.removeItem('teacher_live_stage');
         sessionStorage.removeItem('teacher_live_session');
         sessionStorage.removeItem('teacher_live_joindata');
       } catch (err) { void err; }
     };
-  }, []);
+  }, [activeMeeting?.portal, activeMeeting?.sessionId]);
+
+  // If teacher navigates back to /dashboard/teacher/live/room/:id while meeting is active, re-dock smoothly
+  useEffect(() => {
+    if (
+      activeMeeting?.portal === 'teacher' &&
+      activeMeeting?.sessionId &&
+      location.pathname.includes('/live/room')
+    ) {
+      expandMeeting();
+    }
+  }, [location.pathname, activeMeeting?.portal, activeMeeting?.sessionId, expandMeeting]);
 
   const [currentLiveSession, setCurrentLiveSession] = useState(() => {
     const sid = paramSessionId || searchParams.get('sessionId') || searchParams.get('session');
+    if (
+      activeMeeting?.portal === 'teacher' &&
+      activeMeeting?.session &&
+      (!sid || String(activeMeeting.sessionId) === String(sid))
+    ) {
+      return activeMeeting.session;
+    }
     try {
       const stored = sessionStorage.getItem('teacher_live_session');
       if (stored) {
@@ -110,34 +138,45 @@ export default function TeacherLive() {
     }
   };
 
-  const handleEndSession = () => {
+  const handleEndSession = async () => {
+    await closeMeeting({ endTeacherSession: true });
     setActiveStage('after');
     try {
-      sessionStorage.removeItem('teacher_live_session');
-      sessionStorage.removeItem('teacher_live_joindata');
       sessionStorage.setItem('teacher_live_stage', 'after');
     } catch (err) { void err; }
     navigate('/dashboard/teacher/live?stage=after', { replace: true });
   };
 
   const handleBackToBefore = () => {
+    if (hasActiveTeacherMeeting) {
+      minimizeMeeting();
+    } else {
+      try {
+        sessionStorage.removeItem('teacher_live_session');
+        sessionStorage.removeItem('teacher_live_joindata');
+        sessionStorage.setItem('teacher_live_stage', 'before');
+      } catch (err) { void err; }
+      setCurrentLiveSession(null);
+    }
     setActiveStage('before');
-    try {
-      sessionStorage.removeItem('teacher_live_session');
-      sessionStorage.removeItem('teacher_live_joindata');
-      sessionStorage.setItem('teacher_live_stage', 'before');
-    } catch (err) { void err; }
-    setCurrentLiveSession(null);
     navigate('/dashboard/teacher/live', { replace: true });
   };
 
   const handleSelectStage = (stageId) => {
     if (stageId === 'during') {
+      if (hasActiveTeacherMeeting) {
+        setCurrentLiveSession(activeMeeting.session || { id: activeMeeting.sessionId, _id: activeMeeting.sessionId });
+        setActiveStage('during');
+        expandMeeting();
+      }
       return;
     }
     if (stageId === 'before') {
       handleBackToBefore();
       return;
+    }
+    if (hasActiveTeacherMeeting) {
+      minimizeMeeting();
     }
     setActiveStage(stageId);
     try {
@@ -178,21 +217,22 @@ export default function TeacherLive() {
               const StageIcon = stage.icon;
               const isActive = activeStage === stage.id;
               const isDuring = stage.id === 'during';
+              const isDuringDisabled = isDuring && !hasActiveTeacherMeeting;
               return (
                 <button
                   type="button"
                   key={stage.id}
-                  onClick={isDuring ? undefined : () => handleSelectStage(stage.id)}
-                  disabled={isDuring}
+                  onClick={isDuringDisabled ? undefined : () => handleSelectStage(stage.id)}
+                  disabled={isDuringDisabled}
                   title={
-                    isDuring
+                    isDuringDisabled
                       ? t('teacherLive.duringLockedHint', 'لا يمكن الدخول من هنا، يتم الدخول فقط عبر زر بدء الجلسة')
                       : undefined
                   }
                   className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
                     isActive
                       ? 'bg-white dark:bg-slate-900 text-[#0f7a6c] dark:text-emerald-400 shadow-sm'
-                      : isDuring
+                      : isDuringDisabled
                       ? 'text-slate-400 dark:text-slate-600 opacity-60 cursor-not-allowed select-none'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 cursor-pointer'
                   }`}
