@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Calendar } from 'lucide-react';
 import { landingApi } from '@/shared/services/api/landingApi';
+import { formatTimeRange12hText } from '@/shared/utils/timeFormatUtils.js';
 import CTASection from '@/shared/components/CTASection.jsx';
 import ScheduleHero from './components/Schedule/ScheduleHero.jsx';
 import ScheduleDayTabs from './components/Schedule/ScheduleDayTabs.jsx';
@@ -87,28 +88,28 @@ export default function SchedulePage() {
         return dayItem.dayName || dayItem.day || '';
     }, [t]);
     const formatSessionTime = useCallback((session) => {
-        if (session.timeRange) return session.timeRange;
+        if (session.timeRange) return formatTimeRange12hText(session.timeRange, null, isRtl);
         if (!session.startTime) return '';
         if (!session.startTime.includes('T')) {
-            return session.endTime ? `${session.startTime} - ${session.endTime}` : session.startTime;
+            return formatTimeRange12hText(session.startTime, session.endTime || null, isRtl);
         }
         try {
             const locale = isRtl ? 'ar-EG' : 'en-US';
             const start = new Date(session.startTime).toLocaleTimeString(locale, {
                 hour: '2-digit',
                 minute: '2-digit',
-                hour12: false,
+                hour12: true,
             });
             const end = session.endTime
                 ? new Date(session.endTime).toLocaleTimeString(locale, {
                     hour: '2-digit',
                     minute: '2-digit',
-                    hour12: false,
+                    hour12: true,
                 })
                 : '';
             return end ? `${start} - ${end}` : start;
         } catch {
-            return `${session.startTime} - ${session.endTime || ''}`;
+            return formatTimeRange12hText(session.startTime, session.endTime || null, isRtl);
         }
     }, [isRtl]);
     const activeDaySessions = useMemo(() => {

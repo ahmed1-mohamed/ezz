@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Clock, User } from 'lucide-react'
+import { formatTimeRange12hText } from '@/shared/utils/timeFormatUtils'
 
 function getLocalizedText(val, isRtl) {
   if (!val) return ''
@@ -11,15 +12,11 @@ function getLocalizedText(val, isRtl) {
 }
 
 function formatTimeRange(session, isRtl) {
-  let range = session?.timeRange
-  if (!range && session?.startTime) {
-    range = session.endTime ? `${session.startTime} - ${session.endTime}` : session.startTime
-  }
-  if (!range) return ''
-  if (isRtl) {
-    return range.replace(/\bAM\b/gi, 'ص').replace(/\bPM\b/gi, 'م')
-  }
-  return range.replace(/ص/g, 'AM').replace(/م/g, 'PM')
+  return formatTimeRange12hText(
+    session?.timeRange || session?.startTime,
+    session?.timeRange ? null : session?.endTime,
+    isRtl,
+  )
 }
 
 const STATUS_FALLBACKS = {
@@ -74,7 +71,7 @@ export default function SessionCard({ session }) {
       {localizedTime && (
         <div className="flex items-center gap-1.5 opacity-90">
           <Clock size={12} className="shrink-0" />
-          <span className="truncate text-[11px]" dir="auto">{localizedTime}</span>
+          <span className="truncate text-[11px]" dir={isRtl ? 'rtl' : 'ltr'}>{localizedTime}</span>
         </div>
       )}
       {localizedStatus && (

@@ -1,8 +1,10 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { studentPortalApi } from '@/shared/services/api/studentPortalApi.js';
+import { useActiveMeeting } from '@/shared/context/useActiveMeeting.js';
+import { useAuth } from '@/shared/context/useAuth.jsx';
 import { showErrorToast } from '@/shared/utils/sweetAlert.js';
 import Swal from 'sweetalert2';
 import Spinner from '@/shared/components/Spinner.jsx';
@@ -11,13 +13,17 @@ import StudentDuringSessionView from './components/StudentDuringSessionView.jsx'
 
 export default function StudentLive() {
   const { t, i18n } = useTranslation();
+  const { user } = useAuth();
+  const { activeMeeting, startMeeting, closeMeeting, expandMeeting } = useActiveMeeting();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const isRtl = i18n?.language?.startsWith('ar') ?? true;
   const initialSession = location.state?.session || null;
+  const hasActiveStudentMeeting = Boolean(activeMeeting?.portal === 'student' && activeMeeting?.sessionId);
 
   const [stage, setStage] = useState(() => {
+    if (hasActiveStudentMeeting) return 'during';
     const urlStage = searchParams.get('stage');
     const sid = searchParams.get('sessionId') || searchParams.get('session');
     if (urlStage === 'during' && sid && initialSession) return 'during';
@@ -25,75 +31,52 @@ export default function StudentLive() {
   });
 
   const [session, setSession] = useState(() => {
+    if (hasActiveStudentMeeting && activeMeeting.session) return activeMeeting.session;
     if (initialSession) return initialSession;
     const sid = searchParams.get('sessionId') || searchParams.get('session');
     if (sid) return { id: sid, _id: sid };
     return null;
   });
 
-  const [joinData, setJoinData] = useState(null);
+  const [joinData, setJoinData] = useState(() => {
+    if (hasActiveStudentMeeting) {
+      return {
+        meetingId: activeMeeting.meetingId,
+        passcode: activeMeeting.passcode,
+        role: activeMeeting.role,
+        sdkSignature: activeMeeting.sdkSignature,
+        joinUrl: activeMeeting.joinUrl,
+        zakToken: activeMeeting.zakToken,
+        userEmail: activeMeeting.userEmail,
+      };
+    }
+    return null;
+  });
 
   const [isLoading, setIsLoading] = useState(() => {
-    if (stage === 'during') return false;
+    if (stage === 'during' || hasActiveStudentMeeting) return false;
     return !initialSession;
   });
 
   const [isJoining, setIsJoining] = useState(false);
-  const currentMeetingIdRef = useRef(null);
-  const hasJoinMeetingId = Boolean(joinData?.meetingId || joinData?.meetingNumber);
 
+  // If student navigates back to /dashboard/student/live while meeting is running, re-dock smoothly
   useEffect(() => {
-    currentMeetingIdRef.current = joinData?.meetingId || joinData?.meetingNumber || null;
-  }, [joinData]);
-
-  useEffect(() => {
-    const sid = session?.id || session?._id;
-    if (stage !== 'during' || !sid || !hasJoinMeetingId) {
-      return undefined;
+    if (hasActiveStudentMeeting && stage === 'during') {
+      expandMeeting();
     }
-
-    let isCancelled = false;
-    let checkCount = 0;
-    const maxChecks = 15;
-
-    const intervalId = setInterval(async () => {
-      if (isCancelled || checkCount >= maxChecks) {
-        clearInterval(intervalId);
-        return;
-      }
-      checkCount += 1;
-      try {
-        const freshData = await studentPortalApi.joinSession(sid);
-        if (isCancelled || !freshData || freshData.canJoinNow === false) return;
-        const freshMeetingId = freshData.meetingId || freshData.meetingNumber || null;
-        if (
-          freshMeetingId &&
-          currentMeetingIdRef.current &&
-          String(freshMeetingId) !== String(currentMeetingIdRef.current)
-        ) {
-          currentMeetingIdRef.current = freshMeetingId;
-          setJoinData(freshData);
-        }
-      } catch {
-        // Silent background check during live class
-      }
-    }, 20 * 1000);
-
-    return () => {
-      isCancelled = true;
-      clearInterval(intervalId);
-    };
-  }, [stage, session, hasJoinMeetingId]);
+  }, [hasActiveStudentMeeting, stage, expandMeeting]);
 
   useEffect(() => {
     return () => {
+      if (hasActiveStudentMeeting) return;
       try {
         sessionStorage.removeItem('student_live_stage');
         sessionStorage.removeItem('student_live_session');
         sessionStorage.removeItem('student_live_joindata');
       } catch (err) { void err; }
     };
-  }, []);
+  }, [hasActiveStudentMeeting]);
 
   useEffect(() => {
     let isMounted = true;
@@ -150,6 +133,44 @@ export default function StudentLive() {
       setJoinData(data);
       setSession(targetSession);
       setStage('during');
+      const resolveLocalName = (field) => {
+        if (typeof field === 'object' && field !== null) {
+          return (isRtl ? field.ar || field.en : field.en || field.ar) || '';
+        }
+        return String(field || '');
+      };
+      const studentDisplayName = (() => {
+        if (!user) return 'الطالب';
+        const isSpecialRole = user.role === 'Admin' || user.role === 'super_admin' || user.role === 'Manager';
+        const rawName = resolveLocalName(user.name) || user.fullName;
+        if (isSpecialRole) {
+          return `${rawName || 'Admin'} ${isRtl ? '(إدارة)' : '(Admin)'}`;
+        }
+        return rawName || 'الطالب';
+      })();
+      const resolvedTitle = resolveLocalName(targetSession?.title) || targetSession?.className || t('studentDashboard.live.nextSessionTitle', 'الحصة المباشرة');
+      const resolvedGroup = resolveLocalName(targetSession?.group) || targetSession?.groupName || '-';
+      const resolvedTeacher = resolveLocalName(targetSession?.teacher) || targetSession?.teacherName || '-';
+      startMeeting({
+        portal: 'student',
+        sessionId: sid,
+        session: targetSession,
+        meetingId: data?.meetingId || data?.meetingNumber || targetSession?.meetingId || targetSession?.meetingNumber,
+        passcode: data?.passcode || data?.password || targetSession?.passcode || targetSession?.password,
+        role: data?.role !== undefined ? data.role : 0,
+        sdkSignature: data?.sdkSignature || targetSession?.sdkSignature || data?.signature || targetSession?.signature,
+        startUrl: '',
+        joinUrl: data?.joinUrl || targetSession?.joinUrl || targetSession?.zoomJoinUrl || targetSession?.zoom_join_url,
+        zakToken: data?.zak || data?.zakToken || data?.zak_token,
+        leaveUrl: '/dashboard/student/schedule',
+        returnPath: `/dashboard/student/live?stage=during&sessionId=${sid}`,
+        userName: studentDisplayName,
+        userEmail: data?.userEmail || user?.email || import.meta.env?.VITE_ZOOM_EMAIL || import.meta.env?.NEXT_PUBLIC_ZOOM_EMAIL || 'manartalezzacademy1@gmail.com',
+        sessionTitle: resolvedTitle,
+        groupName: resolvedGroup,
+        teacherName: resolvedTeacher,
+        showExternalJoinButton: true,
+      });
       const nextParams = new URLSearchParams(searchParams);
       nextParams.set('stage', 'during');
       nextParams.set('sessionId', sid);
@@ -160,7 +181,7 @@ export default function StudentLive() {
         err?.response?.data?.message ||
         err?.response?.data?.error ||
         err?.message ||
-        t('teacherLive.cannotJoinNow', 'لا يمكنك الانضمام الآن، يمكنك الدخول قبل موعد الحصة بـ 5 دقائق وحتى 30 دقيقة بعد انتهائها');
+        t('teacherLive.cannotJoinNow', 'لا يمكنك الانضمام الآن، يمكنك الدخول قبل موعد الحصة بدقيقة واحدة وحتى 30 دقيقة بعد انتهائها');
       const finalMsg = Array.isArray(serverMessage) ? serverMessage.join(', ') : serverMessage;
       Swal.fire({
         icon: 'warning',
@@ -174,14 +195,10 @@ export default function StudentLive() {
     }
   }
 
-  function handleLeaveSession() {
+  async function handleLeaveSession() {
+    await closeMeeting();
     setStage('before');
     setJoinData(null);
-    try {
-      sessionStorage.removeItem('student_live_session');
-      sessionStorage.removeItem('student_live_joindata');
-      sessionStorage.removeItem('student_live_stage');
-    } catch (err) { void err; }
     setSearchParams({}, { replace: true });
   }
   if (isLoading) {

@@ -148,7 +148,7 @@ export default function TeacherDateTimeDisplay({ dateTime = null }) {
   const hasValidDateTime = parsedDateTime && !Number.isNaN(parsedDateTime.getTime());
   const displayDate = hasValidDateTime ? parsedDateTime : new Date(now);
   const dateTimeHasTime = !dateTime || /T\d{2}:\d{2}/.test(String(dateTime));
-  const timeStr = new Intl.DateTimeFormat(isArabic ? 'ar-EG' : 'en-GB', {
+  const timeStr = new Intl.DateTimeFormat(isArabic ? 'ar-EG' : 'en-US', {
     timeZone,
     hour: '2-digit',
     minute: '2-digit',

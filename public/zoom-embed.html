@@ -61,48 +61,33 @@
         display: none !important;
       }
     }
-    #wc-footer, .footer {
-      position: fixed !important;
-      bottom: 0 !important;
-      left: 0 !important;
-      right: 0 !important;
-      width: 100% !important;
-      min-width: 0 !important;
-      height: 58px !important;
+    #zmmtg-root,
+    #meetingSDKElement,
+    #wc-footer {
+      direction: ltr !important;
+    }
+    #wc-footer {
       z-index: 2147483640 !important;
-      display: flex !important;
-      justify-content: center !important;
-      align-items: center !important;
-      background: rgba(11, 19, 30, 0.98) !important;
-      backdrop-filter: blur(16px) !important;
-      border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
-      padding: 0 8px !important;
-      margin: 0 !important;
+      background: rgba(11, 19, 30, 0.96) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+      box-sizing: border-box !important;
     }
-    .footer__btns-container {
-      display: flex !important;
-      justify-content: space-around !important;
-      align-items: center !important;
-      width: 100% !important;
-      max-width: 640px !important;
-      gap: 4px !important;
-      height: 100% !important;
+    #wc-footer.footer__hidden {
+      transform: translateY(0) !important;
     }
-    .footer__btns-container button,
-    .footer__btns-container .btn,
-    .audio-btn,
-    .video-btn,
-    .join-audio-container {
-      min-width: 44px !important;
-      min-height: 44px !important;
-      opacity: 1 !important;
-      visibility: visible !important;
-      display: inline-flex !important;
+    #wc-footer .footer__inner {
       align-items: center !important;
-      justify-content: center !important;
-      border-radius: 12px !important;
-      cursor: pointer !important;
-      touch-action: manipulation !important;
+    }
+    @media (max-width: 440px) {
+      #wc-footer {
+        height: 1px !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+        overflow: hidden !important;
+      }
     }
     .join-dialog,
     .audio-dialog,
@@ -435,39 +420,427 @@
       if (fallbackRetryBtnEl) fallbackRetryBtnEl.textContent = t.retryBtn;
       const fallbackPollingTextEl = document.getElementById('fallback-polling-text');
       if (fallbackPollingTextEl) fallbackPollingTextEl.textContent = t.pollingText;
+      const EXCLUDED_FOOTER_BTN_RE = /more|setting|option|up|arrow|chevron|menu|caret|drop|خيارات|إعدادات/i;
+      let lastBroadcastedMediaState = { isMuted: null, isVideoOff: null };
+      let sdkMediaState = { isMuted: null, isVideoOff: null };
+      let currentZoomUserId = null;
+      let footerStateObserver = null;
+      let observedFooterEl = null;
+
+      function applySdkUserSnapshot(userObj) {
+        if (!userObj || typeof userObj !== 'object') return false;
+        const isSelf =
+          userObj.self === true ||
+          (currentZoomUserId !== null && userObj.userId !== undefined && String(userObj.userId) === String(currentZoomUserId));
+        if (!isSelf) return false;
+        if (userObj.userId !== undefined && userObj.userId !== null) {
+          currentZoomUserId = userObj.userId;
+        }
+        let changed = false;
+        if (typeof userObj.video === 'boolean') {
+          const nextOff = !userObj.video;
+          if (sdkMediaState.isVideoOff !== nextOff) {
+            sdkMediaState.isVideoOff = nextOff;
+            changed = true;
+          }
+        } else if (typeof userObj.bVideoOn === 'boolean') {
+          const nextOff = !userObj.bVideoOn;
+          if (sdkMediaState.isVideoOff !== nextOff) {
+            sdkMediaState.isVideoOff = nextOff;
+            changed = true;
+          }
+        }
+        if (typeof userObj.muted === 'boolean') {
+          const nextMuted = userObj.audio === '' ? true : userObj.muted;
+          if (sdkMediaState.isMuted !== nextMuted) {
+            sdkMediaState.isMuted = nextMuted;
+            changed = true;
+          }
+        }
+        return changed;
+      }
+
+      function pollSdkMediaState(forceBroadcast) {
+        let joined = false;
+        let clientRef = null;
+        try { joined = Boolean(hasJoinedMeeting); } catch (e) { joined = false; }
+        try { clientRef = zoomClient; } catch (e) { clientRef = null; }
+        if (!joined && !document.getElementById('wc-footer')) return;
+
+        try {
+          if (window.ZoomMtg && typeof window.ZoomMtg.getCurrentUser === 'function') {
+            window.ZoomMtg.getCurrentUser({
+              success: function(res) {
+                const cu = res && res.result && res.result.currentUser;
+                if (cu) {
+                  applySdkUserSnapshot(Object.assign({}, cu, { self: true }));
+                  broadcastMediaState(Boolean(forceBroadcast));
+                }
+              },
+              error: function() {},
+            });
+            return;
+          }
+          if (clientRef && typeof clientRef.getCurrentUser === 'function') {
+            const cu = clientRef.getCurrentUser();
+            if (cu) {
+              applySdkUserSnapshot(Object.assign({}, cu, { self: true }));
+              broadcastMediaState(Boolean(forceBroadcast));
+            }
+          }
+        } catch (e) {}
+      }
+
+      function isExcludedFooterBtn(el) {
+        if (!el) return true;
+        const meta = [
+          el.getAttribute && el.getAttribute('aria-label'),
+          el.getAttribute && el.getAttribute('title'),
+          typeof el.className === 'string' ? el.className : '',
+        ].filter(Boolean).join(' ');
+        if (EXCLUDED_FOOTER_BTN_RE.test(meta)) return true;
+        return false;
+      }
+
+      function findFooterAudioBtn() {
+        const directSelectors = [
+          '#wc-footer button.join-audio-container__btn',
+          '#foot-bar button.join-audio-container__btn',
+          'button.join-audio-container__btn',
+          '#wc-footer .join-audio-container .footer-button-base__button',
+          '#wc-footer .send-audio-container .footer-button-base__button',
+          '#wc-footer button.join-audio-by-voip__join-btn',
+          '#wc-footer button.audio-btn',
+          '.footer .join-audio-container .footer-button-base__button',
+          '.footer .send-audio-container .footer-button-base__button',
+          '.footer button.audio-btn',
+        ];
+        for (let i = 0; i < directSelectors.length; i++) {
+          const el = document.querySelector(directSelectors[i]);
+          if (el && !isExcludedFooterBtn(el)) return el;
+        }
+        const candidates = document.querySelectorAll('#wc-footer button, #foot-bar button, .footer button');
+        for (let i = 0; i < candidates.length; i++) {
+          const btn = candidates[i];
+          if (isExcludedFooterBtn(btn)) continue;
+          const text = [
+            btn.getAttribute('aria-label'),
+            btn.getAttribute('title'),
+            btn.innerText,
+          ].filter(Boolean).join(' ');
+          if (/\b(mute|unmute|audio|join audio|mic|microphone)\b|كتم|صوت|المايك|تشغيل الصوت|الانضمام بالصوت/i.test(text)) {
+            return btn;
+          }
+        }
+        return null;
+      }
+
+      function findFooterVideoBtn() {
+        const directSelectors = [
+          '#wc-footer button.send-video-container__btn',
+          '#foot-bar button.send-video-container__btn',
+          'button.send-video-container__btn',
+          '#wc-footer .send-video-container .footer-button-base__button',
+          '#wc-footer .video-btn-container .footer-button-base__button',
+          '#wc-footer button.video-btn',
+          '.footer .send-video-container .footer-button-base__button',
+          '.footer button.video-btn',
+        ];
+        for (let i = 0; i < directSelectors.length; i++) {
+          const el = document.querySelector(directSelectors[i]);
+          if (el && !isExcludedFooterBtn(el)) return el;
+        }
+        const svgEl = document.querySelector(
+          '#wc-footer svg[class*="SvgVideoOn"], #wc-footer svg[class*="SvgVideoOff"], #foot-bar svg[class*="SvgVideoOn"], #foot-bar svg[class*="SvgVideoOff"], svg[class*="SvgVideoOn"], svg[class*="SvgVideoOff"]'
+        );
+        if (svgEl && typeof svgEl.closest === 'function') {
+          const svgBtn = svgEl.closest('button');
+          if (svgBtn && !isExcludedFooterBtn(svgBtn)) return svgBtn;
+        }
+        const candidates = document.querySelectorAll('#wc-footer button, #foot-bar button, .footer button');
+        for (let i = 0; i < candidates.length; i++) {
+          const btn = candidates[i];
+          if (isExcludedFooterBtn(btn)) continue;
+          const text = [
+            btn.getAttribute('aria-label'),
+            btn.getAttribute('title'),
+            btn.innerText,
+          ].filter(Boolean).join(' ');
+          if (/\b(start(?:\s+my)?\s+video|stop(?:\s+my)?\s+video|video|camera)\b|فيديو|كاميرا|تشغيل الفيديو|إيقاف الفيديو/i.test(text)) {
+            return btn;
+          }
+        }
+        return null;
+      }
+
+      function detectMediaState() {
+        let domMuted = null;
+        let domVideoOff = null;
+
+        const audioBtn = findFooterAudioBtn();
+        if (audioBtn) {
+          const audioText = [
+            audioBtn.getAttribute('aria-label'),
+            audioBtn.getAttribute('title'),
+            audioBtn.innerText,
+            typeof audioBtn.className === 'string' ? audioBtn.className : '',
+          ].filter(Boolean).join(' ');
+          if (/unmute|join audio|تشغيل الصوت|إلغاء كتم|الانضمام بالصوت|\bmuted\b|is-muted|audio-off/i.test(audioText)) {
+            domMuted = true;
+          } else if (/\bmute\b|كتم الصوت|كتم/i.test(audioText)) {
+            domMuted = false;
+          }
+        }
+
+        const videoBtn = findFooterVideoBtn();
+        if (videoBtn) {
+          const svgs = videoBtn.querySelectorAll('svg');
+          for (let i = 0; i < svgs.length; i++) {
+            const svgCls = svgs[i].getAttribute('class') || '';
+            if (/SvgVideoOff/i.test(svgCls)) {
+              domVideoOff = true;
+              break;
+            }
+            if (/SvgVideoOn/i.test(svgCls)) {
+              domVideoOff = false;
+              break;
+            }
+          }
+          if (domVideoOff === null) {
+            const videoText = [
+              videoBtn.getAttribute('aria-label'),
+              videoBtn.getAttribute('title'),
+              videoBtn.innerText,
+              typeof videoBtn.className === 'string' ? videoBtn.className : '',
+            ].filter(Boolean).join(' ');
+            if (/\bstart(?:\s+my)?\s+video\b|\bturn\s+on(?:\s+my)?\s+video\b|\bvideo\s+off\b|\bvideo\s+disabled\b|تشغيل الفيديو|تشغيل الكاميرا|بدء الفيديو|video-off|is-off/i.test(videoText)) {
+              domVideoOff = true;
+            } else if (/\bstop(?:\s+my)?\s+video\b|\bturn\s+off(?:\s+my)?\s+video\b|\bvideo\s+on\b|إيقاف الفيديو|إيقاف الكاميرا/i.test(videoText)) {
+              domVideoOff = false;
+            }
+          }
+          if (domVideoOff === null) {
+            const paths = videoBtn.querySelectorAll('svg path');
+            for (let i = 0; i < paths.length; i++) {
+              const d = paths[i].getAttribute('d') || '';
+              if (d.indexOf('20.53') !== -1) {
+                domVideoOff = true;
+                break;
+              }
+              if (d.indexOf('23.25') !== -1) {
+                domVideoOff = false;
+                break;
+              }
+            }
+          }
+        }
+
+        return {
+          isMuted: domMuted !== null ? domMuted : sdkMediaState.isMuted,
+          isVideoOff: domVideoOff !== null ? domVideoOff : sdkMediaState.isVideoOff,
+        };
+      }
+
+      function broadcastMediaState(force) {
+        try {
+          if (!window.parent || window.parent === window) return;
+          const state = detectMediaState();
+          if (!force && state.isMuted === null && state.isVideoOff === null) return;
+          if (
+            !force &&
+            state.isMuted === lastBroadcastedMediaState.isMuted &&
+            state.isVideoOff === lastBroadcastedMediaState.isVideoOff
+          ) {
+            return;
+          }
+          lastBroadcastedMediaState = state;
+          const targetOrigin = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : '*';
+          window.parent.postMessage(
+            {
+              type: 'ZOOM_MEDIA_STATE',
+              isMuted: state.isMuted,
+              isVideoOff: state.isVideoOff,
+            },
+            targetOrigin
+          );
+        } catch (e) {
+          console.warn('[ZoomEmbed] Broadcast media state error:', e);
+        }
+      }
+
+      function attachFooterObserver() {
+        const footer =
+          document.getElementById('wc-footer') ||
+          document.getElementById('foot-bar') ||
+          document.querySelector('.footer');
+        if (!footer) return false;
+        if (footerStateObserver && observedFooterEl === footer && footer.isConnected) return true;
+        if (footerStateObserver) {
+          try { footerStateObserver.disconnect(); } catch (e) {}
+          footerStateObserver = null;
+        }
+        try {
+          observedFooterEl = footer;
+          footerStateObserver = new MutationObserver(function() {
+            broadcastMediaState(false);
+          });
+          footerStateObserver.observe(footer, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['aria-label', 'title', 'class', 'aria-disabled'],
+          });
+          pollSdkMediaState(true);
+          broadcastMediaState(true);
+        } catch (e) {}
+        return true;
+      }
+
+      if (!attachFooterObserver()) {
+        try {
+          const footerWaitObserver = new MutationObserver(function() {
+            if (attachFooterObserver()) {
+              try { footerWaitObserver.disconnect(); } catch (e) {}
+            }
+          });
+          footerWaitObserver.observe(document.documentElement, { childList: true, subtree: true });
+        } catch (e) {}
+      }
+
+      document.addEventListener('click', function(e) {
+        try {
+          const target = e.target;
+          if (target && typeof target.closest === 'function' && target.closest('#wc-footer, #foot-bar, .footer, .send-video-container__btn, .join-audio-container__btn, [class*="footer"]')) {
+            setTimeout(function() { pollSdkMediaState(true); broadcastMediaState(true); }, 150);
+            setTimeout(function() { pollSdkMediaState(true); broadcastMediaState(true); }, 500);
+            setTimeout(function() { pollSdkMediaState(true); broadcastMediaState(true); }, 1200);
+          }
+        } catch (err) {}
+      }, true);
+
+      setInterval(function() {
+        attachFooterObserver();
+        pollSdkMediaState(false);
+        broadcastMediaState(false);
+      }, 1000);
+
+      function terminateZoomSession(endForAll) {
+        let notified = false;
+        const targetOrigin = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : '*';
+        const notifyEnded = function() {
+          if (notified) return;
+          notified = true;
+          try {
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({ type: 'ZOOM_MEETING_ENDED' }, targetOrigin);
+            }
+          } catch (e) {}
+        };
+
+        let joined = false;
+        let hostRole = false;
+        let clientRef = null;
+        try { joined = Boolean(hasJoinedMeeting); } catch (e) { joined = false; }
+        try { hostRole = Boolean(isHost); } catch (e) { hostRole = false; }
+        try { clientRef = zoomClient; } catch (e) { clientRef = null; }
+
+        if (!joined && !document.querySelector('#wc-footer')) {
+          notifyEnded();
+          return;
+        }
+
+        const failsafe = setTimeout(notifyEnded, 900);
+        const done = function() {
+          clearTimeout(failsafe);
+          notifyEnded();
+        };
+
+        try {
+          if (window.ZoomMtg) {
+            if (endForAll && hostRole && typeof window.ZoomMtg.endMeeting === 'function') {
+              window.ZoomMtg.endMeeting({
+                success: done,
+                error: function() {
+                  try {
+                    if (typeof window.ZoomMtg.leaveMeeting === 'function') {
+                      window.ZoomMtg.leaveMeeting({ confirm: false, success: done, error: done });
+                    } else {
+                      done();
+                    }
+                  } catch (err) {
+                    done();
+                  }
+                },
+              });
+              return;
+            }
+            if (typeof window.ZoomMtg.leaveMeeting === 'function') {
+              window.ZoomMtg.leaveMeeting({ confirm: false, success: done, error: done });
+              return;
+            }
+          }
+          if (clientRef) {
+            const actionPromise = (endForAll && hostRole && typeof clientRef.endMeeting === 'function')
+              ? clientRef.endMeeting()
+              : (typeof clientRef.leaveMeeting === 'function' ? clientRef.leaveMeeting() : null);
+            if (actionPromise && typeof actionPromise.then === 'function') {
+              actionPromise.then(done, done);
+              return;
+            }
+          }
+        } catch (e) {
+          console.warn('[ZoomEmbed] terminateZoomSession error:', e);
+        }
+        done();
+      }
+
       window.addEventListener('message', function(event) {
         if (!event.data || typeof event.data !== 'object') return;
         const type = event.data.type;
         if (type === 'ZOOM_TOGGLE_AUDIO') {
           try {
-            const btn = document.querySelector('.audio-btn') || document.querySelector('.join-audio-container') || document.querySelector('[aria-label*="Audio"]') || document.querySelector('[aria-label*="audio"]');
+            const btn = findFooterAudioBtn();
             if (btn) btn.click();
           } catch (e) {
             console.warn('[ZoomEmbed] Toggle audio error:', e);
           }
+          setTimeout(function() { pollSdkMediaState(true); broadcastMediaState(true); }, 150);
+          setTimeout(function() { pollSdkMediaState(true); broadcastMediaState(true); }, 500);
         } else if (type === 'ZOOM_TOGGLE_VIDEO') {
           try {
-            const btn = document.querySelector('.video-btn') || document.querySelector('[aria-label*="Video"]') || document.querySelector('[aria-label*="video"]');
+            const btn = findFooterVideoBtn();
             if (btn) btn.click();
           } catch (e) {
             console.warn('[ZoomEmbed] Toggle video error:', e);
           }
+          setTimeout(function() { pollSdkMediaState(true); broadcastMediaState(true); }, 150);
+          setTimeout(function() { pollSdkMediaState(true); broadcastMediaState(true); }, 500);
+          setTimeout(function() { pollSdkMediaState(true); broadcastMediaState(true); }, 1200);
+        } else if (type === 'ZOOM_REQUEST_MEDIA_STATE') {
+          pollSdkMediaState(true);
+          broadcastMediaState(true);
+        } else if (type === 'ZOOM_END_MEETING') {
+          terminateZoomSession(true);
+        } else if (type === 'ZOOM_LEAVE_MEETING') {
+          terminateZoomSession(false);
         }
       });
       if (urlParams.get('ended') === '1') {
         const leaveTo = urlParams.get('leaveTo') || (window.location.origin + '/dashboard/teacher/sessions');
-        console.log('[ZoomEmbed] Meeting left. Redirecting top window to:', leaveTo);
-        try {
-          if (window.parent && window.parent !== window) {
+        console.log('[ZoomEmbed] Meeting left. Notifying parent window:', leaveTo);
+        if (window.parent && window.parent !== window) {
+          try {
             window.parent.postMessage({ type: 'ZOOM_MEETING_LEFT', leaveUrl: leaveTo }, '*');
-          }
-        } catch (e) {}
-        try {
-          if (window.top && window.top !== window.self) {
-            window.top.location.href = leaveTo;
-            return;
-          }
-        } catch (e) {}
+          } catch (e) {}
+          setTimeout(function() {
+            try {
+              if (window.top && window.top !== window.self) {
+                window.top.location.href = leaveTo;
+              }
+            } catch (e) {}
+          }, 1500);
+          return;
+        }
         window.location.href = leaveTo;
         return;
       }
@@ -576,6 +949,10 @@
       function markMeetingJoined() {
         hasJoinedMeeting = true;
         try { previewObserver.disconnect(); } catch (e) {}
+        attachFooterObserver();
+        setTimeout(function() { pollSdkMediaState(true); broadcastMediaState(true); }, 200);
+        setTimeout(function() { pollSdkMediaState(true); broadcastMediaState(true); }, 800);
+        setTimeout(function() { pollSdkMediaState(true); broadcastMediaState(true); }, 2000);
       }
       let autoPollTimer = null;
       let autoPollAttempts = 0;
@@ -716,6 +1093,17 @@
                 markMeetingJoined();
                 if (statusBox) statusBox.style.display = 'none';
               }
+            });
+            window.ZoomMtg.inMeetingServiceListener('onUserUpdate', function(data) {
+              try {
+                const list = Array.isArray(data) ? data : (data ? [data] : []);
+                let updated = false;
+                for (let i = 0; i < list.length; i++) {
+                  if (applySdkUserSnapshot(list[i])) updated = true;
+                }
+                if (updated) broadcastMediaState(false);
+              } catch (e) {}
+              setTimeout(function() { pollSdkMediaState(false); broadcastMediaState(false); }, 150);
             });
           } catch (listenerErr) {
             console.warn('[ZoomEmbed v2] inMeetingServiceListener warning:', listenerErr);

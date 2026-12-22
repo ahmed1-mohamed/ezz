@@ -3,7 +3,8 @@ import { Users, BookOpen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 export default React.memo(function TeacherSessionsTable({ sessions }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n?.language?.startsWith('ar') ?? true;
   const renderBadge = (status) => {
     const st = (status || '').toLowerCase();
     if (st === 'rescheduled') {
@@ -72,7 +73,7 @@ export default React.memo(function TeacherSessionsTable({ sessions }) {
                 </td>
                 <td className="py-3.5 text-start font-mono text-xs">
                   <div>{item.date}</div>
-                  <div className="text-slate-400 text-[11px]" dir="ltr">{item.time}</div>
+                  <div className="text-slate-400 text-[11px]" dir={isRtl ? 'rtl' : 'ltr'}>{item.time}</div>
                 </td>
                 <td className="py-3.5 text-start">
                   <span className="inline-flex items-center gap-1 font-bold">

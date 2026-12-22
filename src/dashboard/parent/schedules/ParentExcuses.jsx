@@ -7,6 +7,7 @@ import toast from 'react-hot-toast';
 import { parentApi } from '@/shared/services/api/parentApi';
 import AppSelect from '@/shared/components/AppSelect';
 import ParentPagination from '../overview/components/ParentPagination';
+import { formatTimeRange12hText } from '@/shared/utils/timeFormatUtils';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -70,7 +71,7 @@ function formatSessionOptionLabel(sess, isRtl, t) {
   }
   const day = sess.day || '';
   const date = sess.formattedDate || sess.date || '';
-  const time = sess.timeRange || (sess.startTime ? `${sess.startTime} - ${sess.endTime || ''}` : '');
+  const time = formatTimeRange12hText(sess.timeRange || sess.startTime, sess.timeRange ? null : (sess.endTime || null), isRtl);
   const timezone = sess.timeZone
     ? ` · ${t('parent.excuses.timezoneLabel', {
       country: sess.timeZoneCountry || sess.timeZone,

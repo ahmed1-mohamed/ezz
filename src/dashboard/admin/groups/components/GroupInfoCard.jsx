@@ -1,7 +1,7 @@
 import {  useMemo, useState } from 'react'
 import { Upload } from 'lucide-react'
 import SelectField from './fields/SelectField'
- import { sortCountries, getCountryName } from '@/shared/utils/countryUtils'
+import CountrySelect from '@/shared/components/CountrySelect.jsx'
 
 const GROUP_TYPES = [
   { value: 'public', ar: 'عامة', en: 'General' },
@@ -36,18 +36,6 @@ export default function GroupInfoCard({
   const resolvedLevels = useMemo(() => Array.isArray(levels) ? levels : [], [levels])
   const resolvedTeachers = useMemo(() => Array.isArray(teachers) ? teachers : [], [teachers])
   const resolvedLanguages = useMemo(() => Array.isArray(languages) ? languages : [], [languages])
-  const countryOptions = useMemo(() => {
-    const sorted = sortCountries(resolvedCountries, isRtl)
-    return sorted.map((c) => {
-      const id = c.id || c._id
-      const name = getCountryName(c, isRtl)
-      const flag = c.flag ? `${c.flag} ` : ''
-      return {
-        value: id,
-        label: `${flag}${name || id}`,
-      }
-    })
-  }, [resolvedCountries, isRtl])
   const filteredCurricula = useMemo(() => {
     if (!formData.country) return resolvedCurricula
     const selectedCountryId = String(formData.country).trim()
@@ -313,28 +301,34 @@ export default function GroupInfoCard({
         </div>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <SelectField
-          label={t('adminDashboard.groups.country', 'الدولة')}
-          value={formData.country}
-          onChange={(val) => {
-            handleChange('country', val)
-            const countryMatches = resolvedCurricula.filter((cur) => {
-              const cCountry = cur.country || cur.countryId
-              if (!cCountry) return true
-              return String(cCountry.id || cCountry._id || cCountry) === String(val)
-            })
-            const currentCurStillValid = countryMatches.some((c) => String(c.id || c._id) === String(formData.curriculum))
-            if (!currentCurStillValid) {
-              handleChange('curriculum', '')
-              handleChange('studentLevel', '')
-            }
-          }}
-          options={countryOptions}
-          placeholder={isLoadingEndpoints && countryOptions.length === 0 ? t('common.loading', 'جاري التحميل...') : t('adminDashboard.groups.countryPlaceholder', 'اختر الدولة')}
-          isRtl={isRtl}
-          error={errors.country}
-          required
-        />
+        <div>
+          <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 text-start">
+            {t('adminDashboard.groups.country', 'الدولة')}
+            <span className="text-red-500 ms-0.5">*</span>
+          </label>
+          <CountrySelect
+            countries={resolvedCountries}
+            value={formData.country}
+            getOptionValue={(c) => String(c.id || c._id || '')}
+            onChange={(val) => {
+              handleChange('country', val)
+              const countryMatches = resolvedCurricula.filter((cur) => {
+                const cCountry = cur.country || cur.countryId
+                if (!cCountry) return true
+                return String(cCountry.id || cCountry._id || cCountry) === String(val)
+              })
+              const currentCurStillValid = countryMatches.some((c) => String(c.id || c._id) === String(formData.curriculum))
+              if (!currentCurStillValid) {
+                handleChange('curriculum', '')
+                handleChange('studentLevel', '')
+              }
+            }}
+            placeholder={isLoadingEndpoints && resolvedCountries.length === 0 ? t('common.loading', 'جاري التحميل...') : t('adminDashboard.groups.countryPlaceholder', 'اختر الدولة')}
+            error={Boolean(errors.country)}
+            buttonClassName="bg-[#f3f7f6] dark:bg-slate-950 border-transparent rounded-2xl py-3 px-4"
+          />
+          {errors.country && <span className="text-xs text-red-500 mt-1 block text-start">{errors.country}</span>}
+        </div>
         <SelectField
           label={t('adminDashboard.groups.curriculum', 'المنهج الدراسي')}
           value={formData.curriculum}

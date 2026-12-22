@@ -4,6 +4,7 @@ import { Calendar, Clock, ChevronRight, ChevronLeft, User, BookOpen } from 'luci
 import { useTranslation } from 'react-i18next';
 import { parentApi } from '@/shared/services/api/parentApi';
 import AppSelect from '@/shared/components/AppSelect';
+import { formatTimeRange12hText } from '@/shared/utils/timeFormatUtils';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -240,7 +241,7 @@ export default function ParentSchedule() {
                         <div className="flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-900/80 rounded-2xl px-4 py-3 shrink-0 min-w-[110px] text-center border border-slate-100 dark:border-slate-800">
                           <div className="flex items-center gap-1.5 text-amber-500 text-xs font-bold mb-1">
                             <Clock className="w-3.5 h-3.5" />
-                            <span>{session.timeRange || session.startTime}</span>
+                            <span dir={isRtl ? 'rtl' : 'ltr'}>{formatTimeRange12hText(session.timeRange || session.startTime, null, isRtl)}</span>
                           </div>
                           <span className="text-[11px] text-slate-400 font-medium">
                             {session.durationMinutes ? `${session.durationMinutes} ${isRtl ? 'دقيقة' : 'min'}` : (session.day || dayGroup.day)}

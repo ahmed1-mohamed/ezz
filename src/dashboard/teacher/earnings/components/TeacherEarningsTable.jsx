@@ -62,6 +62,7 @@ export default function TeacherEarningsTable({
       day: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
+      hour12: true,
     });
   };
   const filteredRecords = useMemo(() => {

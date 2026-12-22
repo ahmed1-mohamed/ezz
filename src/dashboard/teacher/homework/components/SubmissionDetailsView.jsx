@@ -332,7 +332,7 @@ export default function SubmissionDetailsView({
         month: 'short',
         year: 'numeric',
       }).format(d);
-      const timePart = new Intl.DateTimeFormat(isRtl ? 'ar-EG' : 'en-GB', {
+      const timePart = new Intl.DateTimeFormat(isRtl ? 'ar-EG' : 'en-US', {
         hour: '2-digit',
         minute: '2-digit',
         hour12: true,

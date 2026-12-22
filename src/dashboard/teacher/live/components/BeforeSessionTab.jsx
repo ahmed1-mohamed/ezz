@@ -66,7 +66,7 @@ function formatSessionTime(timeValue, timeZone, language) {
   if (/^\d{4}-\d{2}-\d{2}T/.test(str)) {
     const d = new Date(str);
     if (!isNaN(d.getTime())) {
-      return new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-GB', {
+      return new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-US', {
         timeZone,
         hour: 'numeric',
         minute: '2-digit',
@@ -215,7 +215,7 @@ export default function BeforeSessionTab({ onStartSession }) {
         err?.response?.data?.message ||
         err?.response?.data?.error ||
         err?.message ||
-        t('teacherLive.cannotJoinNow', 'لا يمكنك الانضمام الآن، يمكنك الدخول قبل موعد الحصة بـ 5 دقائق وحتى 30 دقيقة بعد انتهائها');
+        t('teacherLive.cannotJoinNow', 'لا يمكنك الانضمام الآن، يمكنك الدخول قبل موعد الحصة بدقيقة واحدة وحتى 30 دقيقة بعد انتهائها');
       const finalMsg = Array.isArray(serverMessage) ? serverMessage.join(', ') : serverMessage;
       Swal.fire({
         icon: 'warning',

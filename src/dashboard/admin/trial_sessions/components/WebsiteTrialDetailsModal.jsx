@@ -49,12 +49,13 @@ function formatDate(dateStr, isRtl = true) {
   try {
     const d = new Date(dateStr)
     if (!isNaN(d.getTime())) {
-      return new Intl.DateTimeFormat(isRtl ? 'ar-EG' : 'en-GB', {
+      return new Intl.DateTimeFormat(isRtl ? 'ar-EG' : 'en-US', {
         year: 'numeric',
         month: 'long',
         day: 'numeric',
         hour: '2-digit',
         minute: '2-digit',
+        hour12: true,
       }).format(d)
     }
   } catch {

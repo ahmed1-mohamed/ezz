@@ -5,6 +5,7 @@ import { useMutation } from '@tanstack/react-query';
 import { X, Calendar, Clock, Upload, Trash2, AlertCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { teacherComplaintsApi } from '@/shared/services/api/teacherComplaintsApi';
+import Time12HourInput from '@/shared/components/Time12HourInput.jsx';
 
 const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024;
 
@@ -158,12 +159,10 @@ export default function RescheduleSessionModal({ isOpen, onClose, session }) {
                 <Clock className="w-4 h-4 text-[#0f7a6c]" />
                 <span>{t('teacherLive.proposedStartTime', 'وقت البدء المقترح')} *</span>
               </label>
-              <input
-                type="time"
+              <Time12HourInput
                 value={proposedStartTime}
-                onChange={(e) => setProposedStartTime(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f7a6c]"
-                required
+                onChange={setProposedStartTime}
+                isRtl={isRtl}
               />
             </div>
           </div>

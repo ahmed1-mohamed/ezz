@@ -18,21 +18,13 @@ import {
   CalendarDays,
 } from 'lucide-react';
 import { teacherGroupsApi } from '@/shared/services/api/teacherGroupsApi.js';
+import { formatClock12h } from '@/shared/utils/timeFormatUtils.js';
 import { getApiErrorText } from '@/shared/utils/errorHandler.js';
 import TabErrorState from '@/shared/components/TabErrorState.jsx';
 
-function formatTime(val) {
+function formatTime(val, isRtl = true) {
   if (!val) return '—';
-  if (typeof val === 'string') {
-    if (val.includes('T')) {
-      const d = new Date(val);
-      if (!isNaN(d.getTime())) {
-        return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
-      }
-    }
-    return val.length > 5 ? val.substring(0, 5) : val;
-  }
-  return String(val);
+  return formatClock12h(val, isRtl) || String(val);
 }
 
 function StudentCard({ student, idx, isRtl, t }) {
@@ -325,7 +317,7 @@ export default function TeacherGroupDetails() {
                         <Clock size={13} className="text-emerald-500" />
                         <span>{item.day}:</span>
                         <span className="font-mono text-emerald-600 dark:text-emerald-400">
-                          {formatTime(item.startTime)} - {formatTime(item.endTime)}
+                          <span dir={isRtl ? 'rtl' : 'ltr'}>{formatTime(item.startTime, isRtl)} - {formatTime(item.endTime, isRtl)}</span>
                         </span>
                       </div>
                     ))}
@@ -456,7 +448,7 @@ export default function TeacherGroupDetails() {
                                   <div className="flex items-center gap-1.5">
                                     <Clock size={14} className="text-slate-400" />
                                     <span>
-                                      {formatTime(session.startTime)} - {formatTime(session.endTime)}
+                                      <span dir={isRtl ? 'rtl' : 'ltr'}>{formatTime(session.startTime, isRtl)} - {formatTime(session.endTime, isRtl)}</span>
                                     </span>
                                   </div>
                                 </td>

@@ -134,7 +134,7 @@ export default function GroupCard({ group, onEdit, onViewStudents, onDelete, onC
                 >
                   <Clock size={10} className="opacity-60" />
                   <span>{dayLabel}</span>
-                  <span className="text-[9px] opacity-75 dir-ltr">{formatted.range}</span>
+                  <span className="text-[9px] opacity-75" dir={isRtl ? 'rtl' : 'ltr'}>{formatted.range}</span>
                   <span className="text-[9px] opacity-75">({t('common.timezoneLabel', 'بتوقيت {{place}}', { place })})</span>
                 </span>
               )

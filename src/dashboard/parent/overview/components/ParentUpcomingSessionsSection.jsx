@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import ParentPagination from './ParentPagination';
+import { formatTimeRange12hText } from '@/shared/utils/timeFormatUtils';
 
 function formatSessionDate(session, isRtl, t) {
   const timezoneLabel = session?.timeZone
@@ -9,7 +10,8 @@ function formatSessionDate(session, isRtl, t) {
     })
     : '';
   if (!session?.date && !session?.day) {
-    return [session?.timeRange, timezoneLabel].filter(Boolean).join(' · ');
+    const onlyTime = formatTimeRange12hText(session?.timeRange || session?.startTime, session?.timeRange ? null : session?.endTime, isRtl);
+    return [onlyTime, timezoneLabel].filter(Boolean).join(' · ');
   }
   let dayPart = '';
   if (session?.date) {
@@ -42,7 +44,11 @@ function formatSessionDate(session, isRtl, t) {
   } else {
     dayPart = session.day || '';
   }
-  const timePart = session.timeRange || (session.startTime ? `${session.startTime} ${session.endTime ? `- ${session.endTime}` : ''}` : '');
+  const timePart = formatTimeRange12hText(
+    session.timeRange || session.startTime,
+    session.timeRange ? null : (session.endTime || null),
+    isRtl,
+  );
   const dateAndTime = dayPart && timePart ? `${dayPart} - ${timePart}` : dayPart || timePart;
   return [dateAndTime, timezoneLabel].filter(Boolean).join(' · ');
 }

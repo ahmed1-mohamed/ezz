@@ -815,7 +815,7 @@
     "evaluationRecorded": "This student has been evaluated",
     "notesOptionalPlaceholder": "Evaluation and recitation notes (optional)...",
     "duringLockedHint": "During session cannot be opened directly. Use the Start Session button.",
-    "joinRestrictionNotice": "You cannot join now. You can enter 5 minutes before the session starts and up to 30 minutes after it ends.",
+    "joinRestrictionNotice": "You cannot join now. You can enter 1 minute before the session starts and up to 30 minutes after it ends.",
     "hostTeacherBadge": "Meeting Host (Teacher)",
     "loadingZoomSdk": "Initializing embedded Zoom player...",
     "preferDesktopApp": "Prefer using the installed Zoom Desktop App?",
